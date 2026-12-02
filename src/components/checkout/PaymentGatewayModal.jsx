@@ -13,12 +13,15 @@ import {
   Sparkles,
   RefreshCw
 } from "lucide-react";
+import { generateSecureRandomDigits, sanitizeText } from "../../utils/security";
+import { apiPost } from "../../utils/api";
 
 export default function PaymentGatewayModal({
   isOpen,
   onClose,
   amount,
   customerInfo,
+  paymentIntent,
   onPaymentSuccess
 }) {
   const [activeTab, setActiveTab] = useState("upi"); // 'upi' | 'card' | 'netbanking'
@@ -33,7 +36,7 @@ export default function PaymentGatewayModal({
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
-  const [cardName, setCardName] = useState(customerInfo?.name || "Kiara Sharma");
+  const [cardName, setCardName] = useState(customerInfo?.name || "");
   const [cardBrand, setCardBrand] = useState("visa");
 
   // Bank State
@@ -41,14 +44,24 @@ export default function PaymentGatewayModal({
 
   // OTP State
   const [otp, setOtp] = useState("");
+  const [gatewayError, setGatewayError] = useState("");
   const DEMO_OTP = "749210";
 
-  // Reset when opened
+  // Reset sensitive card/OTP fields whenever opened or closed
   useEffect(() => {
     if (isOpen) {
       setPaymentState("ready");
       setOtp("");
-      if (customerInfo?.name) setCardName(customerInfo.name);
+      setGatewayError("");
+      setCardName(sanitizeText(customerInfo?.name || "", 100));
+    } else {
+      setCardNumber("");
+      setCardExpiry("");
+      setCardCvv("");
+      setOtp("");
+      setGatewayError("");
+      setUpiId("");
+      setUpiVerified(false);
     }
   }, [isOpen, customerInfo]);
 
@@ -76,44 +89,101 @@ export default function PaymentGatewayModal({
     setCardExpiry(val);
   };
 
-  // Trigger Payment
+  // Trigger Payment with strict input validation
   const initiatePayment = () => {
+    setGatewayError("");
+
+    if (activeTab === "upi" && upiOption === "id") {
+      if (!upiId.trim() || !/^[^\s@]+@[^\s@]+$/.test(upiId.trim())) {
+        setGatewayError("Please enter a valid UPI ID (e.g. name@okaxis).");
+        return;
+      }
+    }
+
+    if (activeTab === "card") {
+      const digits = cardNumber.replace(/\s/g, "");
+      if (digits.length < 13 || digits.length > 16) {
+        setGatewayError("Please enter a valid 13-16 digit card number.");
+        return;
+      }
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExpiry)) {
+        setGatewayError("Please enter a valid expiry date (MM/YY).");
+        return;
+      }
+      if (cardCvv.length < 3 || cardCvv.length > 4) {
+        setGatewayError("Please enter a valid 3 or 4 digit CVV.");
+        return;
+      }
+      if (!cardName.trim()) {
+        setGatewayError("Please enter the cardholder name.");
+        return;
+      }
+    }
+
     setPaymentState("processing");
 
     if (activeTab === "card") {
-      // Cards prompt 3D Secure OTP
       setTimeout(() => {
         setPaymentState("otp");
-      }, 1000);
-    } else {
-      // UPI / NetBanking process directly
+      }, 900);
+    } else if (activeTab === "netbanking") {
       setTimeout(() => {
-        completePayment("Instant UPI Verified");
-      }, 1600);
+        completePayment(`NetBanking (${selectedBank})`);
+      }, 1200);
+    } else {
+      setTimeout(() => {
+        completePayment(
+          upiOption === "id" ? `UPI (${upiId.trim()})` : "Instant UPI Verified"
+        );
+      }, 1200);
     }
   };
 
-  // Complete Payment Success
-  const completePayment = (methodLabel) => {
+  // Complete Payment Success (verifies payment intent on backend)
+  const completePayment = async (methodLabel) => {
+    let verifiedPaymentId = `PAY_${generateSecureRandomDigits(8)}`;
+    const intentId = paymentIntent?.intentId;
+
+    if (intentId) {
+      const verifyRes = await apiPost("/api/payments/verify", { intentId });
+      if (!verifyRes?.success) {
+        setGatewayError(verifyRes?.error || "Payment verification failed. Please retry.");
+        setPaymentState("ready");
+        return;
+      }
+      verifiedPaymentId = verifyRes.verifiedPaymentId || verifiedPaymentId;
+    }
+
     setPaymentState("success");
-    const paymentId = `PAY_${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+
+    // Clear sensitive card inputs immediately
+    setCardNumber("");
+    setCardExpiry("");
+    setCardCvv("");
+    setOtp("");
 
     setTimeout(() => {
       onPaymentSuccess({
-        paymentId,
+        paymentIntentId: intentId,
+        paymentId: verifiedPaymentId,
         paymentMethod: methodLabel || activeTab.toUpperCase(),
-        amount,
+        amount: paymentIntent?.amount ?? amount,
       });
-    }, 1200);
+    }, 900);
   };
 
   // Handle OTP Submit
   const handleOtpSubmit = (e) => {
     e.preventDefault();
+    if (otp.replace(/\D/g, "").length !== 6) {
+      setGatewayError("Please enter a valid 6-digit OTP.");
+      return;
+    }
+    setGatewayError("");
     setPaymentState("processing");
     setTimeout(() => {
       completePayment(`Card (${cardBrand.toUpperCase()} ending in ${cardNumber.slice(-4) || "4242"})`);
-    }, 1400);
+    }, 1000);
   };
 
   return (
@@ -428,6 +498,12 @@ export default function PaymentGatewayModal({
 
               {/* Bottom Pay Action */}
               <div className="pt-4 border-t border-sand-200 mt-4 space-y-2">
+                {gatewayError && (
+                  <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-[11px] flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{gatewayError}</span>
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={initiatePayment}
@@ -532,3 +608,4 @@ export default function PaymentGatewayModal({
     </div>
   );
 }
+

@@ -191,7 +191,7 @@ export default function RingSizeGuideModal() {
             <a
               href="https://wa.me/919876543210?text=Hello%20Aura%20Atelier,%20I'd%20like%20help%20confirming%20my%20ring%20size"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="text-xs uppercase tracking-wider text-noir-900 hover:text-gold-600 flex items-center gap-1 font-medium whitespace-nowrap"
             >
               <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />

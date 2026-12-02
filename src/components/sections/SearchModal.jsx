@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Search, X, ArrowRight, ShoppingBag } from "lucide-react";
-import { PRODUCTS } from "../../data/products";
 import { useCart } from "../../context/CartContext";
+import { useProducts } from "../../context/ProductContext";
 
 export default function SearchModal() {
   const { isSearchOpen, setIsSearchOpen, setQuickViewProduct, addToCart } = useCart();
+  const { products } = useProducts();
   const [searchTerm, setSearchTerm] = useState("");
   const inputRef = useRef(null);
 
@@ -19,13 +20,13 @@ export default function SearchModal() {
   if (!isSearchOpen) return null;
 
   const results = searchTerm.trim()
-    ? PRODUCTS.filter((item) => {
+    ? products.filter((item) => {
         const query = searchTerm.toLowerCase();
         return (
           item.name.toLowerCase().includes(query) ||
           item.category.toLowerCase().includes(query) ||
-          item.description.toLowerCase().includes(query) ||
-          item.metals.some((m) => m.toLowerCase().includes(query))
+          item.description?.toLowerCase().includes(query) ||
+          item.metals?.some((m) => m.toLowerCase().includes(query))
         );
       })
     : [];

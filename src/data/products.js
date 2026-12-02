@@ -10,7 +10,7 @@ export const PRODUCTS = [
     badge: "Bestseller",
     images: [
       "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=900&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1611591475152-4c09113eab81?q=80&w=900&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1618522755367-bcbb050438b6?q=80&w=900&auto=format&fit=crop",
       "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=900&auto=format&fit=crop"
     ],
     metals: ["18K Gold Vermeil", "925 Sterling Silver"],
@@ -123,7 +123,8 @@ export const PRODUCTS = [
       "Chain: Paperclip link chain with modular clasp",
       "Harvested through sustainable pearl aquaculture"
     ],
-    inStock: true,
+    inStock: false,
+    badge: "Sold Out",
     isFeatured: false
   },
   {
@@ -136,8 +137,8 @@ export const PRODUCTS = [
     reviewsCount: 112,
     badge: "Bestseller",
     images: [
-      "https://images.unsplash.com/photo-1611591475152-4c09113eab81?q=80&w=900&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=900&auto=format&fit=crop"
+      "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=900&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1618522755367-bcbb050438b6?q=80&w=900&auto=format&fit=crop"
     ],
     metals: ["18K Gold Vermeil", "925 Sterling Silver"],
     sizes: ["6.5 Inch (Small)", "7.0 Inch (Medium)", "7.5 Inch (Large)"],
@@ -173,7 +174,8 @@ export const PRODUCTS = [
       "Weight: Solid weighted feel (approx. 5.6g)",
       "Unisex fit suitable for pinky or index finger"
     ],
-    inStock: true,
+    inStock: false,
+    badge: "Sold Out",
     isFeatured: false
   },
   {
@@ -184,10 +186,10 @@ export const PRODUCTS = [
     originalPrice: 4500,
     rating: 4.8,
     reviewsCount: 46,
-    badge: "Architectural",
+    badge: "Sold Out",
     images: [
-      "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=900&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1611591475152-4c09113eab81?q=80&w=900&auto=format&fit=crop"
+      "https://images.unsplash.com/photo-1618522755367-bcbb050438b6?q=80&w=900&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=900&auto=format&fit=crop"
     ],
     metals: ["18K Gold Vermeil", "925 Sterling Silver"],
     sizes: ["Adjustable One-Size"],
@@ -198,7 +200,7 @@ export const PRODUCTS = [
       "Smooth rounded interior edges to protect wrists",
       "Anti-fingerprint nano ceramic protective sealant"
     ],
-    inStock: true,
+    inStock: false,
     isFeatured: false
   },
   {
@@ -286,7 +288,7 @@ export const PRODUCTS = [
     badge: "Stylist Pick",
     images: [
       "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=900&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1611591475152-4c09113eab81?q=80&w=900&auto=format&fit=crop"
+      "https://images.unsplash.com/photo-1618522755367-bcbb050438b6?q=80&w=900&auto=format&fit=crop"
     ],
     metals: ["18K Gold Vermeil", "925 Sterling Silver"],
     sizes: ["18 Inch"],
@@ -331,7 +333,7 @@ export const CATEGORIES = [
     id: "bracelets",
     label: "Bracelets & Cuffs",
     count: 2,
-    image: "https://images.unsplash.com/photo-1611591475152-4c09113eab81?q=80&w=600&auto=format&fit=crop"
+    image: "https://images.unsplash.com/photo-1618522755367-bcbb050438b6?q=80&w=600&auto=format&fit=crop"
   },
   {
     id: "unisex",

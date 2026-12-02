@@ -1,16 +1,20 @@
 import React, { useState, useEffect } from "react";
-import { X, Heart, Star, ShieldCheck, Truck, Sparkles, MessageCircle, Ruler } from "lucide-react";
+import { X, Heart, Star, ShieldCheck, Truck, Sparkles, MessageCircle, Ruler, AlertCircle, Edit3, Layers } from "lucide-react";
 import { useCart } from "../../context/CartContext";
+import { useProducts } from "../../context/ProductContext";
 
 export default function QuickViewModal() {
   const {
     quickViewProduct,
     setQuickViewProduct,
     addToCart,
+    addToRequestCart,
     toggleWishlist,
     isInWishlist,
     setIsRingGuideOpen
   } = useCart();
+
+  const { setEditingProduct, isOwnerMode } = useProducts();
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedMetal, setSelectedMetal] = useState("");
@@ -31,6 +35,9 @@ export default function QuickViewModal() {
   if (!quickViewProduct) return null;
 
   const inWishlist = isInWishlist(quickViewProduct.id);
+  const isSoldOut = !quickViewProduct.inStock;
+  const halfPrice = Math.round(quickViewProduct.price / 2);
+
   const discountPercent = quickViewProduct.originalPrice
     ? Math.round(
         ((quickViewProduct.originalPrice - quickViewProduct.price) /
@@ -39,15 +46,23 @@ export default function QuickViewModal() {
       )
     : 0;
 
-  // WhatsApp Order Link generator
+  // WhatsApp Order / Request Link generator
   const getWhatsAppLink = () => {
     const text = encodeURIComponent(
-      `Hello AURA Atelier! I'd like to order:\n` +
-      `Product: ${quickViewProduct.name}\n` +
-      `Metal: ${selectedMetal}\n` +
-      `Size: ${selectedSize}\n` +
-      `Price: ₹${quickViewProduct.price}\n` +
-      `Quantity: ${quantity}`
+      isSoldOut
+        ? `Hello AURA Atelier! I'd like to place a Bespoke Made-to-Order Request:\n` +
+          `Product: ${quickViewProduct.name} (Sold Out)\n` +
+          `Metal: ${selectedMetal}\n` +
+          `Size: ${selectedSize}\n` +
+          `Full Retail: ₹${quickViewProduct.price}\n` +
+          `50% Advance Booking Deposit: ₹${halfPrice * quantity}\n` +
+          `Quantity: ${quantity}`
+        : `Hello AURA Atelier! I'd like to order:\n` +
+          `Product: ${quickViewProduct.name}\n` +
+          `Metal: ${selectedMetal}\n` +
+          `Size: ${selectedSize}\n` +
+          `Price: ₹${quickViewProduct.price}\n` +
+          `Quantity: ${quantity}`
     );
     return `https://wa.me/919876543210?text=${text}`;
   };
@@ -62,15 +77,34 @@ export default function QuickViewModal() {
 
       {/* Modal Container */}
       <div className="relative bg-sand-50 w-full max-w-4xl shadow-2xl z-10 overflow-hidden my-auto border border-sand-200">
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={() => setQuickViewProduct(null)}
-          className="absolute top-4 right-4 z-20 w-9 h-9 bg-sand-100/90 hover:bg-noir-950 hover:text-sand-50 rounded-full flex items-center justify-center text-noir-900 transition-colors shadow-sm"
-          aria-label="Close modal"
-        >
-          <X className="w-5 h-5 stroke-[1.5]" />
-        </button>
+        {/* Top Header Actions */}
+        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+          {isOwnerMode && (
+            <button
+              type="button"
+              onClick={() => {
+                const target = quickViewProduct;
+                setQuickViewProduct(null);
+                setEditingProduct(target);
+              }}
+              className="px-3 py-1.5 bg-amber-100 hover:bg-noir-950 hover:text-sand-50 text-amber-950 border border-amber-300 text-xs uppercase tracking-wider font-medium flex items-center gap-1.5 transition-colors shadow-sm"
+              title="Edit this piece in Store Manager"
+            >
+              <Edit3 className="w-3.5 h-3.5 text-amber-700" />
+              <span>Edit Piece</span>
+            </button>
+          )}
+
+          {/* Close Button */}
+          <button
+            type="button"
+            onClick={() => setQuickViewProduct(null)}
+            className="w-9 h-9 bg-sand-100/90 hover:bg-noir-950 hover:text-sand-50 rounded-full flex items-center justify-center text-noir-900 transition-colors shadow-sm"
+            aria-label="Close modal"
+          >
+            <X className="w-5 h-5 stroke-[1.5]" />
+          </button>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Left: Image Gallery */}
@@ -80,12 +114,26 @@ export default function QuickViewModal() {
               <img
                 src={quickViewProduct.images[activeImageIndex] || quickViewProduct.images[0]}
                 alt={quickViewProduct.name}
-                className="w-full h-full object-cover object-center transition-all duration-300"
+                className={`w-full h-full object-cover object-center transition-all duration-300 ${
+                  isSoldOut ? "filter blur-[2px] opacity-80 grayscale-[20%]" : ""
+                }`}
               />
-              {quickViewProduct.badge && (
-                <span className="absolute top-3 left-3 bg-noir-950 text-sand-50 text-[9px] uppercase tracking-widest px-2.5 py-1 font-light">
-                  {quickViewProduct.badge}
-                </span>
+
+              {isSoldOut ? (
+                <div className="absolute inset-0 bg-noir-950/20 backdrop-blur-[1px] flex flex-col items-center justify-center p-4 text-center pointer-events-none">
+                  <span className="bg-noir-950 text-sand-50 text-xs uppercase tracking-[0.25em] px-4 py-1.5 font-light border border-white/20 shadow-md">
+                    Sold Out
+                  </span>
+                  <span className="text-[10px] text-gold-300 mt-1.5 font-light bg-black/60 px-2.5 py-0.5">
+                    Made-to-Order on Request
+                  </span>
+                </div>
+              ) : (
+                quickViewProduct.badge && (
+                  <span className="absolute top-3 left-3 bg-noir-950 text-sand-50 text-[9px] uppercase tracking-widest px-2.5 py-1 font-light">
+                    {quickViewProduct.badge}
+                  </span>
+                )
               )}
             </div>
 
@@ -132,22 +180,66 @@ export default function QuickViewModal() {
                 {quickViewProduct.name}
               </h2>
 
-              {/* Pricing */}
-              <div className="flex items-center gap-3 mt-2.5 pb-4 border-b border-sand-200">
-                <span className="text-xl sm:text-2xl font-medium text-noir-950">
-                  ₹{quickViewProduct.price.toLocaleString("en-IN")}
-                </span>
-                {quickViewProduct.originalPrice && (
-                  <span className="text-sm text-stone-600 line-through font-light">
-                    ₹{quickViewProduct.originalPrice.toLocaleString("en-IN")}
+              {/* Live Inventory Status Strip */}
+              <div className="flex items-center gap-2 mt-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] uppercase tracking-wider font-medium border ${
+                    isSoldOut
+                      ? "bg-rose-100 text-rose-800 border-rose-300"
+                      : "bg-emerald-100 text-emerald-800 border-emerald-300"
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${isSoldOut ? "bg-rose-600" : "bg-emerald-600"}`} />
+                  <span>
+                    {isSoldOut
+                      ? "Sold Out • Made-to-Order on Request"
+                      : `In Stock (${quickViewProduct.stockQuantity ?? 10} Units in Atelier)`}
                   </span>
-                )}
-                {discountPercent > 0 && (
-                  <span className="text-[10px] uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 font-medium">
-                    Save {discountPercent}%
+                </span>
+                {quickViewProduct.availabilityMode && quickViewProduct.availabilityMode !== "auto" && (
+                  <span className="text-[9px] uppercase tracking-wider bg-purple-100 text-purple-800 px-2 py-0.5 border border-purple-200 font-medium">
+                    Manual Override
                   </span>
                 )}
               </div>
+
+              {/* Pricing or 50% Deposit Notice */}
+              {isSoldOut ? (
+                <div className="mt-3 p-3 bg-sand-100 border border-sand-300 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs text-stone-500">
+                    <span>Full Retail Price:</span>
+                    <span className="line-through">₹{quickViewProduct.price.toLocaleString("en-IN")}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm sm:text-base font-semibold text-gold-800 pt-1 border-t border-sand-200">
+                    <span className="flex items-center gap-1.5 text-xs uppercase tracking-wider">
+                      <Sparkles className="w-4 h-4 text-gold-600" />
+                      <span>50% Advance Booking Deposit:</span>
+                    </span>
+                    <span className="font-serif text-lg">
+                      ₹{halfPrice.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-stone-600 font-light leading-relaxed pt-1">
+                    This piece is currently sold out in ready stock. You can request custom casting by paying a <strong>50% advance booking deposit</strong> today. Remaining 50% balance is payable upon final inspection before dispatch.
+                  </p>
+                </div>
+              ) : (
+                <div className="flex items-center gap-3 mt-2.5 pb-4 border-b border-sand-200">
+                  <span className="text-xl sm:text-2xl font-medium text-noir-950">
+                    ₹{quickViewProduct.price.toLocaleString("en-IN")}
+                  </span>
+                  {quickViewProduct.originalPrice && (
+                    <span className="text-sm text-stone-600 line-through font-light">
+                      ₹{quickViewProduct.originalPrice.toLocaleString("en-IN")}
+                    </span>
+                  )}
+                  {discountPercent > 0 && (
+                    <span className="text-[10px] uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 font-medium">
+                      Save {discountPercent}%
+                    </span>
+                  )}
+                </div>
+              )}
 
               {/* Description */}
               <p className="text-xs sm:text-sm text-stone-600 font-light leading-relaxed mt-4">
@@ -236,10 +328,18 @@ export default function QuickViewModal() {
                     +
                   </button>
                 </div>
-                <span className="text-[11px] text-emerald-800 flex items-center gap-1 font-light ml-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  In Stock — Dispatches Tomorrow
-                </span>
+
+                {isSoldOut ? (
+                  <span className="text-[11px] text-gold-700 flex items-center gap-1 font-medium ml-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-gold-500 animate-pulse" />
+                    Made to Order (7-10 Days Casting)
+                  </span>
+                ) : (
+                  <span className="text-[11px] text-emerald-800 flex items-center gap-1 font-light ml-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    In Stock — Dispatches Tomorrow
+                  </span>
+                )}
               </div>
 
               {/* Craftsmanship Highlights */}
@@ -263,16 +363,31 @@ export default function QuickViewModal() {
             {/* Bottom Actions */}
             <div className="mt-6 pt-4 border-t border-sand-200 space-y-2.5">
               <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    addToCart(quickViewProduct, selectedMetal, selectedSize, quantity);
-                    setQuickViewProduct(null);
-                  }}
-                  className="flex-1 bg-noir-950 hover:bg-gold-600 text-sand-50 py-3.5 px-4 text-xs uppercase tracking-widest font-medium transition-colors shadow-md"
-                >
-                  Add to Shopping Bag
-                </button>
+                {isSoldOut ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addToRequestCart(quickViewProduct, selectedMetal, selectedSize, quantity);
+                      setQuickViewProduct(null);
+                    }}
+                    className="flex-1 bg-gold-500 hover:bg-gold-600 text-noir-950 py-3.5 px-4 text-xs uppercase tracking-widest font-semibold transition-colors shadow-md flex items-center justify-center gap-2"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Request Piece (Pay 50% Deposit: ₹{(halfPrice * quantity).toLocaleString("en-IN")})</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addToCart(quickViewProduct, selectedMetal, selectedSize, quantity);
+                      setQuickViewProduct(null);
+                    }}
+                    className="flex-1 bg-noir-950 hover:bg-gold-600 text-sand-50 py-3.5 px-4 text-xs uppercase tracking-widest font-medium transition-colors shadow-md"
+                  >
+                    Add to Shopping Bag
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => toggleWishlist(quickViewProduct)}
@@ -287,15 +402,17 @@ export default function QuickViewModal() {
                 </button>
               </div>
 
-              {/* Direct WhatsApp Order Button */}
+              {/* Direct WhatsApp Order / Request Button */}
               <a
                 href={getWhatsAppLink()}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-2 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] border border-[#25D366]/30 py-2.5 text-xs uppercase tracking-wider font-medium transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>Order Directly on WhatsApp</span>
+                <span>
+                  {isSoldOut ? "Send Bespoke Request on WhatsApp" : "Order Directly on WhatsApp"}
+                </span>
               </a>
 
               {/* Guarantees */}
@@ -305,7 +422,7 @@ export default function QuickViewModal() {
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
-                  <Truck className="w-3 h-3 text-gold-500" /> Free Pan-India Shipping
+                  <Truck className="w-3 h-3 text-gold-500" /> Free Pan-India Insured Shipping
                 </span>
               </div>
             </div>
@@ -315,4 +432,3 @@ export default function QuickViewModal() {
     </div>
   );
 }
-

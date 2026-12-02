@@ -1,14 +1,16 @@
 import React from "react";
 import { ShoppingBag, ArrowUpRight } from "lucide-react";
 import { InstagramIcon } from "../common/Icons";
-import { INSTAGRAM_POSTS, PRODUCTS } from "../../data/products";
+import { INSTAGRAM_POSTS } from "../../data/products";
 import { useCart } from "../../context/CartContext";
+import { useProducts } from "../../context/ProductContext";
 
 export default function InstagramFeed() {
   const { setQuickViewProduct } = useCart();
+  const { products } = useProducts();
 
   const handlePostClick = (productId) => {
-    const product = PRODUCTS.find((p) => p.id === productId);
+    const product = products.find((p) => p.id === productId);
     if (product) {
       setQuickViewProduct(product);
     }
@@ -34,7 +36,7 @@ export default function InstagramFeed() {
           <a
             href="https://instagram.com"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-noir-900 hover:text-gold-600 font-light transition-colors self-start sm:self-auto border-b border-noir-900 hover:border-gold-600 pb-0.5"
           >
             <InstagramIcon className="w-3.5 h-3.5" />

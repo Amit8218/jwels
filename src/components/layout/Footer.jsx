@@ -2,17 +2,23 @@ import React, { useState } from "react";
 import { ArrowRight, ShieldCheck, RefreshCw, Sparkles, Check } from "lucide-react";
 import { InstagramIcon } from "../common/Icons";
 import { useCart } from "../../context/CartContext";
+import { apiPost } from "../../utils/api";
 
 export default function Footer({ onOpenRingGuide }) {
   const { showToast } = useCart();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
     if (!email || !email.includes("@")) return;
-    setSubscribed(true);
-    showToast("Welcome to the Atelier! Use code WELCOME10 for 10% off.");
+    const res = await apiPost("/api/newsletter", { email });
+    if (res?.success) {
+      setSubscribed(true);
+      showToast(`Welcome to the Atelier! Use code ${res.promoCode || "WELCOME10"} for 10% off.`);
+    } else {
+      showToast(res?.error || "Could not subscribe.", "error");
+    }
   };
 
   return (
@@ -88,7 +94,7 @@ export default function Footer({ onOpenRingGuide }) {
               <a
                 href="https://instagram.com"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-sand-300 hover:text-gold-300 hover:border-gold-400/50 transition-colors"
                 aria-label="Instagram Profile"
               >
@@ -160,7 +166,7 @@ export default function Footer({ onOpenRingGuide }) {
                 <a
                   href="https://wa.me/919876543210?text=Hello%20Aura%20Atelier,%20I'd%20like%20to%20track%20my%20order"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="hover:text-gold-300 transition-colors"
                 >
                   Track Order on WhatsApp

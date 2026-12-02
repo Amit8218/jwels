@@ -1,18 +1,26 @@
 import React from "react";
-import { X, Trash2, Heart, ShoppingBag } from "lucide-react";
+import { X, Trash2, Heart, ShoppingBag, Sparkles } from "lucide-react";
 import { useCart } from "../../context/CartContext";
+import { useProducts } from "../../context/ProductContext";
 
 export default function WishlistDrawer() {
   const {
     wishlist,
     toggleWishlist,
     addToCart,
+    addToRequestCart,
     isWishlistOpen,
     setIsWishlistOpen,
     setQuickViewProduct
   } = useCart();
+  const { products } = useProducts();
 
   if (!isWishlistOpen) return null;
+
+  // Resolve against live catalog so price edits and Sold Out states reflect immediately
+  const resolvedWishlist = wishlist.map(
+    (item) => products.find((p) => p.id === item.id) || item
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -67,10 +75,12 @@ export default function WishlistDrawer() {
               </button>
             </div>
           ) : (
-            wishlist.map((item) => (
+            resolvedWishlist.map((item) => {
+              const isSoldOut = item.inStock === false;
+              return (
               <div key={item.id} className="py-4 flex gap-3.5 items-start">
                 <div
-                  className="w-20 h-24 bg-sand-200 shrink-0 overflow-hidden cursor-pointer"
+                  className="w-20 h-24 bg-sand-200 shrink-0 overflow-hidden cursor-pointer relative"
                   onClick={() => {
                     setIsWishlistOpen(false);
                     setQuickViewProduct(item);
@@ -79,8 +89,15 @@ export default function WishlistDrawer() {
                   <img
                     src={item.images[0]}
                     alt={item.name}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform"
+                    className={`w-full h-full object-cover hover:scale-105 transition-transform ${
+                      isSoldOut ? "filter blur-[1.5px] opacity-75 grayscale-[25%]" : ""
+                    }`}
                   />
+                  {isSoldOut && (
+                    <span className="absolute inset-x-1 bottom-1 text-center bg-noir-950/90 text-sand-50 text-[8px] uppercase tracking-widest py-0.5">
+                      Sold Out
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex-1 min-w-0">
@@ -113,21 +130,36 @@ export default function WishlistDrawer() {
                       ₹{item.price.toLocaleString("en-IN")}
                     </span>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        addToCart(item, item.metals[0], item.sizes ? item.sizes[0] : "One Size");
-                        toggleWishlist(item);
-                      }}
-                      className="bg-noir-950 hover:bg-gold-600 text-sand-50 px-3 py-1.5 text-[10px] uppercase tracking-wider transition-colors flex items-center gap-1 font-light"
-                    >
-                      <ShoppingBag className="w-3 h-3" />
-                      <span>Move to Bag</span>
-                    </button>
+                    {isSoldOut ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          addToRequestCart(item, item.metals[0], item.sizes ? item.sizes[0] : "One Size");
+                          toggleWishlist(item);
+                        }}
+                        className="bg-gold-500 hover:bg-gold-600 text-noir-950 px-3 py-1.5 text-[10px] uppercase tracking-wider transition-colors flex items-center gap-1 font-semibold"
+                      >
+                        <Sparkles className="w-3 h-3" />
+                        <span>Request (50%)</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          addToCart(item, item.metals[0], item.sizes ? item.sizes[0] : "One Size");
+                          toggleWishlist(item);
+                        }}
+                        className="bg-noir-950 hover:bg-gold-600 text-sand-50 px-3 py-1.5 text-[10px] uppercase tracking-wider transition-colors flex items-center gap-1 font-light"
+                      >
+                        <ShoppingBag className="w-3 h-3" />
+                        <span>Move to Bag</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
 

@@ -37,6 +37,11 @@ export default function CategoryShowcase({ categories, onSelectCategory }) {
                 src={cat.image}
                 alt={cat.label}
                 loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src =
+                    "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=600&auto=format&fit=crop";
+                }}
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-noir-950/70 via-noir-950/20 to-transparent flex flex-col justify-end p-4 transition-opacity group-hover:from-noir-950/80">

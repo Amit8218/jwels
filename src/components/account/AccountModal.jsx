@@ -13,19 +13,33 @@ import {
   Plus,
   Trash2,
   Printer,
-  ShoppingBag
+  ShoppingBag,
+  MessageCircle,
+  Info,
+  Sliders
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
+import { useProducts } from "../../context/ProductContext";
 
 export default function AccountModal() {
-  const { currentUser, isAccountModalOpen, setIsAccountModalOpen, logout, addAddress, deleteAddress, setDefaultAddress } = useAuth();
-  const { addToCart, showToast } = useCart();
+  const {
+    currentUser,
+    isAccountModalOpen,
+    setIsAccountModalOpen,
+    logout,
+    addAddress,
+    deleteAddress,
+    setDefaultAddress,
+  } = useAuth();
 
-  const [activeTab, setActiveTab] = useState("orders"); // 'orders' | 'addresses' | 'rewards'
+  const { addToCart, addToRequestCart, showToast } = useCart();
+  const { products, setIsStoreManagerOpen, isAdminLoggedIn } = useProducts();
+
+  const [activeTab, setActiveTab] = useState("orders"); // 'orders' | 'requests' | 'addresses' | 'rewards'
   const [selectedOrder, setSelectedOrder] = useState(null);
 
-  // New address state
+  // New address form state
   const [isAddingAddress, setIsAddingAddress] = useState(false);
   const [newAddr, setNewAddr] = useState({
     tag: "Home",
@@ -38,25 +52,33 @@ export default function AccountModal() {
 
   if (!isAccountModalOpen || !currentUser) return null;
 
-  const handleCreateAddress = (e) => {
+  const handleCreateAddress = async (e) => {
     e.preventDefault();
     if (!newAddr.street || !newAddr.city || !newAddr.pincode) return;
-    addAddress(newAddr);
-    setIsAddingAddress(false);
-    setNewAddr({
-      tag: "Home",
-      name: currentUser.name,
-      street: "",
-      city: "",
-      state: "Maharashtra",
-      pincode: "",
-    });
-    showToast("New delivery address added.");
+    const res = await addAddress(newAddr);
+    if (res?.success) {
+      setIsAddingAddress(false);
+      setNewAddr({
+        tag: "Home",
+        name: currentUser.name || "Patron",
+        street: "",
+        city: "",
+        state: "Maharashtra",
+        pincode: "",
+      });
+      showToast("New delivery address added.");
+    } else {
+      showToast(res?.error || "Failed to add address.", "error");
+    }
   };
 
   const handlePrintInvoice = (order) => {
     window.print();
   };
+
+  const customRequestsList = currentUser?.customRequests || [];
+  const ordersList = currentUser?.orders || [];
+  const addressesList = currentUser?.addresses || [];
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-3 sm:p-6 md:p-8">
@@ -71,13 +93,13 @@ export default function AccountModal() {
         {/* Top User Profile Header */}
         <div className="p-5 sm:p-6 bg-sand-100 border-b border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 bg-noir-950 text-gold-400 rounded-full flex items-center justify-center font-serif text-xl shadow-sm border border-gold-400/30">
+            <div className="w-12 h-12 bg-noir-950 text-gold-400 rounded-full flex items-center justify-center font-serif text-xl shadow-sm border border-gold-400/30 shrink-0">
               {currentUser.name ? currentUser.name.charAt(0) : "P"}
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-serif text-lg sm:text-xl text-noir-950 font-normal">
-                  {currentUser.name}
+                  {currentUser.name || "Valued Patron"}
                 </h3>
                 <span className="bg-gold-400/20 text-gold-700 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-medium border border-gold-400/40">
                   {currentUser.tier || "Atelier Patron"}
@@ -120,21 +142,37 @@ export default function AccountModal() {
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-sand-200 bg-sand-50 text-xs uppercase tracking-widest font-light">
+        <div className="flex border-b border-sand-200 bg-sand-50 text-xs uppercase tracking-widest font-light overflow-x-auto scrollbar-none">
           <button
             type="button"
             onClick={() => {
               setActiveTab("orders");
               setSelectedOrder(null);
             }}
-            className={`flex items-center gap-2 px-5 py-3.5 transition-colors ${
+            className={`flex items-center gap-2 px-5 py-3.5 transition-colors whitespace-nowrap ${
               activeTab === "orders"
                 ? "border-b-2 border-noir-950 text-noir-950 font-medium bg-sand-100/50"
                 : "text-stone-500 hover:text-noir-900"
             }`}
           >
             <Package className="w-3.5 h-3.5" />
-            <span>Past Orders ({currentUser.orders?.length || 0})</span>
+            <span>Orders ({ordersList.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("requests");
+              setSelectedOrder(null);
+            }}
+            className={`flex items-center gap-2 px-5 py-3.5 transition-colors whitespace-nowrap ${
+              activeTab === "requests"
+                ? "border-b-2 border-gold-600 text-gold-800 font-medium bg-sand-100/50"
+                : "text-stone-500 hover:text-gold-700"
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-gold-600" />
+            <span>Bespoke Requests ({customRequestsList.length})</span>
           </button>
 
           <button
@@ -143,14 +181,14 @@ export default function AccountModal() {
               setActiveTab("addresses");
               setSelectedOrder(null);
             }}
-            className={`flex items-center gap-2 px-5 py-3.5 transition-colors ${
+            className={`flex items-center gap-2 px-5 py-3.5 transition-colors whitespace-nowrap ${
               activeTab === "addresses"
                 ? "border-b-2 border-noir-950 text-noir-950 font-medium bg-sand-100/50"
                 : "text-stone-500 hover:text-noir-900"
             }`}
           >
             <MapPin className="w-3.5 h-3.5" />
-            <span>Saved Addresses ({currentUser.addresses?.length || 0})</span>
+            <span>Saved Addresses ({addressesList.length})</span>
           </button>
 
           <button
@@ -159,7 +197,7 @@ export default function AccountModal() {
               setActiveTab("rewards");
               setSelectedOrder(null);
             }}
-            className={`flex items-center gap-2 px-5 py-3.5 transition-colors ${
+            className={`flex items-center gap-2 px-5 py-3.5 transition-colors whitespace-nowrap ${
               activeTab === "rewards"
                 ? "border-b-2 border-noir-950 text-noir-950 font-medium bg-sand-100/50"
                 : "text-stone-500 hover:text-noir-900"
@@ -168,13 +206,29 @@ export default function AccountModal() {
             <Sparkles className="w-3.5 h-3.5" />
             <span>Privileges & Perks</span>
           </button>
+
+          {/* Direct link to Store Manager - Strictly only rendered when logged in as authorized admin */}
+          {isAdminLoggedIn && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsAccountModalOpen(false);
+                setIsStoreManagerOpen(true);
+              }}
+              className="flex items-center gap-1.5 px-4 py-3.5 transition-colors whitespace-nowrap font-medium ml-auto text-gold-800 hover:text-gold-950 bg-gold-400/15"
+              title="Open Atelier Store & Inventory Manager"
+            >
+              <Sliders className="w-3.5 h-3.5 text-gold-600" />
+              <span>Store Manager</span>
+            </button>
+          )}
         </div>
 
-        {/* Tab 1: Orders History */}
+        {/* Tab Content Body */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+          {/* -------------------- TAB 1: ORDERS -------------------- */}
           {activeTab === "orders" && (
             <div>
-              {/* If Single Order is Selected (Detail View) */}
               {selectedOrder ? (
                 <div className="space-y-6 animate-fade-in">
                   <button
@@ -185,7 +239,6 @@ export default function AccountModal() {
                     <span>← Back to all orders</span>
                   </button>
 
-                  {/* Order Overview Header */}
                   <div className="bg-sand-100 p-4 sm:p-5 border border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
@@ -193,11 +246,11 @@ export default function AccountModal() {
                           Order {selectedOrder.id}
                         </h4>
                         <span className="bg-emerald-100 text-emerald-800 text-[10px] uppercase tracking-wider px-2 py-0.5 font-medium rounded">
-                          {selectedOrder.status}
+                          {selectedOrder.status || "Confirmed"}
                         </span>
                       </div>
                       <p className="text-xs text-stone-500 font-light mt-0.5">
-                        Placed on {selectedOrder.date} • Paid via {selectedOrder.paymentMethod}
+                        Placed on {selectedOrder.date} • Paid via {selectedOrder.paymentMethod || "Gateway"}
                       </p>
                     </div>
 
@@ -211,7 +264,6 @@ export default function AccountModal() {
                     </button>
                   </div>
 
-                  {/* 4-Step Order Progress Timeline */}
                   <div className="p-5 bg-white border border-sand-200 space-y-3">
                     <p className="text-[11px] uppercase tracking-widest text-stone-400 font-medium">
                       Real-Time Atelier Tracking
@@ -248,11 +300,16 @@ export default function AccountModal() {
                     </div>
                     {selectedOrder.trackingNumber && (
                       <div className="pt-3 border-t border-sand-200 text-xs text-stone-600 flex items-center justify-between font-light">
-                        <span>Courier Waybill: <strong className="font-mono text-noir-900">{selectedOrder.trackingNumber}</strong></span>
+                        <span>
+                          Courier Waybill:{" "}
+                          <strong className="font-mono text-noir-900">
+                            {selectedOrder.trackingNumber}
+                          </strong>
+                        </span>
                         <a
                           href="https://wa.me/919876543210?text=Tracking%20Update%20Request"
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="text-gold-600 hover:underline flex items-center gap-1 text-[11px]"
                         >
                           <span>Live WhatsApp Sync</span>
@@ -262,7 +319,6 @@ export default function AccountModal() {
                     )}
                   </div>
 
-                  {/* Items breakdown */}
                   <div className="border border-sand-200 bg-white divide-y divide-sand-200">
                     {selectedOrder.items?.map((item, idx) => (
                       <div key={idx} className="p-4 flex items-center justify-between gap-4">
@@ -284,18 +340,28 @@ export default function AccountModal() {
 
                         <div className="text-right">
                           <p className="text-xs font-medium text-noir-950">
-                            ₹{(item.price * item.quantity).toLocaleString("en-IN")}
+                            ₹{((item.price || 0) * (item.quantity || 1)).toLocaleString("en-IN")}
                           </p>
                           <button
                             type="button"
                             onClick={() => {
-                              addToCart(
-                                { id: item.id, name: item.name, price: item.price, images: [item.image], metals: [item.metal] },
-                                item.metal,
-                                item.size,
-                                item.quantity
-                              );
-                              showToast(`Added ${item.name} to bag.`);
+                              const liveProduct = products.find((p) => p.id === item.id);
+                              if (liveProduct && liveProduct.inStock === false) {
+                                addToRequestCart(liveProduct, item.metal, item.size, item.quantity || 1);
+                              } else {
+                                addToCart(
+                                  liveProduct || {
+                                    id: item.id,
+                                    name: item.name,
+                                    price: item.price,
+                                    images: [item.image],
+                                    metals: [item.metal],
+                                  },
+                                  item.metal,
+                                  item.size,
+                                  item.quantity || 1
+                                );
+                              }
                             }}
                             className="text-[10px] text-gold-600 hover:text-gold-700 underline font-light mt-1"
                           >
@@ -306,21 +372,19 @@ export default function AccountModal() {
                     ))}
                   </div>
 
-                  {/* Delivery destination */}
                   <div className="p-4 bg-sand-100 text-xs space-y-1 border border-sand-200 font-light">
                     <p className="text-[10px] uppercase tracking-wider text-stone-400 font-medium">
                       Delivered To:
                     </p>
                     <p className="text-noir-900 font-normal">
-                      {selectedOrder.shippingAddress}
+                      {selectedOrder.shippingAddress || "Registered Destination"}
                     </p>
                   </div>
                 </div>
               ) : (
-                /* Orders List */
                 <div className="space-y-4">
-                  {(!currentUser.orders || currentUser.orders.length === 0) ? (
-                    <div className="py-12 text-center">
+                  {ordersList.length === 0 ? (
+                    <div className="py-12 text-center bg-white border border-sand-200 p-6">
                       <Package className="w-10 h-10 text-stone-300 mx-auto mb-2" />
                       <p className="font-serif text-base text-stone-600">
                         No orders recorded yet.
@@ -330,7 +394,7 @@ export default function AccountModal() {
                       </p>
                     </div>
                   ) : (
-                    currentUser.orders.map((order) => (
+                    ordersList.map((order) => (
                       <div
                         key={order.id}
                         onClick={() => setSelectedOrder(order)}
@@ -343,7 +407,7 @@ export default function AccountModal() {
                                 Order {order.id}
                               </span>
                               <span className="text-[10px] uppercase tracking-wider bg-sand-100 px-2 py-0.5 text-stone-700 font-light">
-                                {order.status}
+                                {order.status || "Confirmed"}
                               </span>
                             </div>
                             <span className="text-xs text-stone-400 font-light">
@@ -353,13 +417,12 @@ export default function AccountModal() {
 
                           <div className="flex items-center gap-2">
                             <span className="font-serif text-base font-semibold text-noir-950">
-                              ₹{order.total.toLocaleString("en-IN")}
+                              ₹{(order.total || 0).toLocaleString("en-IN")}
                             </span>
                             <ChevronRight className="w-4 h-4 text-stone-400 group-hover:translate-x-1 group-hover:text-gold-600 transition-all" />
                           </div>
                         </div>
 
-                        {/* Thumbnail previews */}
                         <div className="flex items-center gap-3 pt-3 overflow-x-auto">
                           {order.items?.map((item, idx) => (
                             <div key={idx} className="flex items-center gap-2 shrink-0">
@@ -387,9 +450,185 @@ export default function AccountModal() {
             </div>
           )}
 
-          {/* Tab 2: Addresses */}
+          {/* -------------------- TAB 2: BESPOKE REQUESTS -------------------- */}
+          {activeTab === "requests" && (
+            <div className="space-y-4 animate-fade-in">
+              <div className="bg-sand-100 p-4 border border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 className="font-serif text-base text-noir-950 font-medium flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-gold-600" />
+                    <span>Bespoke & Made-to-Order Commissions</span>
+                  </h4>
+                  <p className="text-xs text-stone-500 font-light mt-0.5">
+                    Track your 50% deposit requests and artisan casting status. Linked to: <strong>{currentUser.email}</strong>
+                  </p>
+                </div>
+              </div>
+
+              {customRequestsList.length === 0 ? (
+                <div className="py-12 text-center bg-white border border-sand-200 p-6">
+                  <Sparkles className="w-10 h-10 text-stone-300 mx-auto mb-2" />
+                  <p className="font-serif text-base text-stone-600">
+                    No custom made-to-order requests yet.
+                  </p>
+                  <p className="text-xs text-stone-400 font-light mt-1 max-w-sm mx-auto">
+                    When you request a sold-out piece by placing a 50% advance booking deposit, your commission and casting tracking will appear here.
+                  </p>
+                </div>
+              ) : (
+                customRequestsList.map((req) => {
+                  const fullAmount = Number(req.fullAmount) || 0;
+                  const advancePaid = Number(req.advancePaid) || Math.round(fullAmount / 2);
+                  const balanceDue = Number(req.balanceDue) || (fullAmount - advancePaid);
+
+                  return (
+                    <div
+                      key={req.id}
+                      className="p-5 bg-white border border-sand-300 shadow-sm space-y-4"
+                    >
+                      {/* Header */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-sand-200">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-serif text-base font-medium text-noir-900">
+                              Request {req.id}
+                            </span>
+                            <span className="text-[10px] uppercase tracking-wider bg-gold-100 text-gold-800 px-2.5 py-0.5 font-medium border border-gold-300">
+                              {req.status || "Atelier Casting Initiated"}
+                            </span>
+                          </div>
+                          <p className="text-xs text-stone-500 font-light mt-0.5">
+                            Commissioned on {req.date} • Registered to <strong>{req.userEmail || currentUser.email}</strong>
+                          </p>
+                        </div>
+
+                        <div className="text-left sm:text-right">
+                          <span className="text-[10px] uppercase tracking-wider text-stone-400 block font-light">
+                            50% Advance Paid
+                          </span>
+                          <span className="font-serif text-base font-semibold text-emerald-800">
+                            ₹{advancePaid.toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* 4-Stage Casting progress */}
+                      <div className="p-3.5 bg-sand-50 border border-sand-200 space-y-2">
+                        <p className="text-[10px] uppercase tracking-widest text-stone-400 font-medium">
+                          Atelier Handcrafting Stages
+                        </p>
+                        <div className="grid grid-cols-4 gap-2 text-center text-xs">
+                          {[
+                            { step: 1, label: "50% Paid & Booked" },
+                            { step: 2, label: "Atelier Casting" },
+                            { step: 3, label: "Hallmark Assay" },
+                            { step: 4, label: "Final 50% & Dispatch" }
+                          ].map((s) => {
+                            const isDone = (req.statusStep || 1) >= s.step;
+                            return (
+                              <div key={s.step} className="flex flex-col items-center">
+                                <div
+                                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold mb-1 ${
+                                    isDone
+                                      ? "bg-noir-950 text-gold-400 ring-1 ring-gold-400"
+                                      : "bg-sand-200 text-stone-400"
+                                  }`}
+                                >
+                                  {s.step}
+                                </div>
+                                <span className="text-[10px] font-medium text-noir-900 leading-tight">
+                                  {s.label}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Financial breakdown */}
+                      <div className="grid grid-cols-3 gap-2 p-3 bg-sand-100/60 border border-sand-200 text-xs">
+                        <div>
+                          <span className="text-[10px] text-stone-400 block uppercase font-light">Total Value:</span>
+                          <span className="font-medium text-noir-900">₹{fullAmount.toLocaleString("en-IN")}</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-stone-400 block uppercase font-light">Advance Paid (50%):</span>
+                          <span className="font-semibold text-emerald-800">₹{advancePaid.toLocaleString("en-IN")} (Verified)</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-stone-400 block uppercase font-light">Balance on Dispatch:</span>
+                          <span className="font-semibold text-noir-900">₹{balanceDue.toLocaleString("en-IN")}</span>
+                        </div>
+                      </div>
+
+                      {/* Items requested */}
+                      <div className="divide-y divide-sand-200 pt-1">
+                        {req.items?.map((item, idx) => {
+                          const itemPrice = Number(item.price) || 0;
+                          const itemQty = Number(item.quantity) || 1;
+                          const itemHalfPrice = Number(item.halfPrice) || Math.round(itemPrice / 2);
+
+                          return (
+                            <div key={idx} className="py-2.5 flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-3">
+                                <img
+                                  src={item.image}
+                                  alt={item.name}
+                                  className="w-12 h-14 object-cover bg-sand-100 border border-sand-200"
+                                />
+                                <div>
+                                  <h5 className="font-serif text-sm text-noir-900 font-medium">
+                                    {item.name}
+                                  </h5>
+                                  <p className="text-xs text-stone-500 font-light">
+                                    {item.metal} • {item.size} • Qty: {itemQty}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="text-right text-xs">
+                                <span className="font-medium text-noir-900">
+                                  ₹{(itemPrice * itemQty).toLocaleString("en-IN")}
+                                </span>
+                                <span className="block text-[10px] text-gold-700 font-medium">
+                                  50% Dep: ₹{(itemHalfPrice * itemQty).toLocaleString("en-IN")}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Footer & WhatsApp sync */}
+                      <div className="pt-3 border-t border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-stone-600">
+                        <span>
+                          Delivery Destination:{" "}
+                          <strong className="font-normal text-noir-900">
+                            {req.shippingAddress || "Recorded Destination"}
+                          </strong>
+                        </span>
+                        <a
+                          href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                            `Hello AURA Atelier! Inquiring about status for Bespoke Request #${req.id} (Registered to ${req.userEmail || currentUser.email}).`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-gold-700 hover:text-gold-800 underline flex items-center gap-1 font-medium text-[11px]"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
+                          <span>Chat with Artisan on WhatsApp</span>
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
+
+          {/* -------------------- TAB 3: ADDRESSES -------------------- */}
           {activeTab === "addresses" && (
-            <div className="space-y-4">
+            <div className="space-y-4 animate-fade-in">
               <div className="flex items-center justify-between">
                 <p className="text-xs text-stone-500 font-light">
                   Manage your saved shipping and billing destinations.
@@ -404,7 +643,6 @@ export default function AccountModal() {
                 </button>
               </div>
 
-              {/* Add Address Form Modal / Box */}
               {isAddingAddress && (
                 <form
                   onSubmit={handleCreateAddress}
@@ -518,9 +756,8 @@ export default function AccountModal() {
                 </form>
               )}
 
-              {/* Address list */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {currentUser.addresses?.map((addr) => (
+                {addressesList.map((addr) => (
                   <div
                     key={addr.id}
                     className={`p-4 border bg-white relative transition-colors ${
@@ -567,9 +804,9 @@ export default function AccountModal() {
             </div>
           )}
 
-          {/* Tab 3: Rewards & Privileges */}
+          {/* -------------------- TAB 4: REWARDS -------------------- */}
           {activeTab === "rewards" && (
-            <div className="space-y-6">
+            <div className="space-y-6 animate-fade-in">
               <div className="p-6 bg-gradient-to-br from-noir-950 via-noir-900 to-stone-900 text-sand-50 border border-gold-400/30">
                 <div className="flex justify-between items-start">
                   <div>
@@ -594,7 +831,7 @@ export default function AccountModal() {
                     </p>
                   </div>
                   <span className="text-xs font-mono text-sand-400">
-                    ID: {currentUser.id.slice(0, 10).toUpperCase()}
+                    ID: {currentUser.id?.slice(0, 10).toUpperCase() || "ATELIER"}
                   </span>
                 </div>
               </div>

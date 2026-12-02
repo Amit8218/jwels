@@ -18,6 +18,8 @@ export default function CartDrawer() {
     isCartOpen,
     setIsCartOpen,
     setIsCheckoutOpen,
+    requestCount,
+    setIsRequestCartOpen,
     promoCode,
     setPromoCode,
     applyPromoCode,
@@ -72,6 +74,28 @@ export default function CartDrawer() {
 
       {/* Slide-over Container */}
       <div className="relative w-full max-w-md bg-sand-50 h-full shadow-2xl flex flex-col justify-between z-10 border-l border-sand-200">
+        {/* Dual Bag Type Toggle Tabs */}
+        <div className="flex border-b border-sand-200 bg-sand-100/50 text-[11px] uppercase tracking-wider font-light">
+          <button
+            type="button"
+            className="flex-1 py-3 text-center border-b-2 border-noir-950 font-medium text-noir-950 bg-sand-50 flex items-center justify-center gap-1.5"
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span>Ready Stock ({cartCount})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIsCartOpen(false);
+              setIsRequestCartOpen(true);
+            }}
+            className="flex-1 py-3 text-center text-stone-500 hover:text-gold-700 hover:bg-sand-100 transition-colors flex items-center justify-center gap-1.5"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-gold-600" />
+            <span>Request Bag (50% Dep) {requestCount > 0 ? `(${requestCount})` : ""}</span>
+          </button>
+        </div>
+
         {/* Header */}
         <div className="p-5 border-b border-sand-200 bg-sand-50/90 backdrop-blur-sm">
           <div className="flex items-center justify-between">
@@ -297,7 +321,7 @@ export default function CartDrawer() {
               <a
                 href={generateWhatsAppCheckout()}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-2 bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#128C7E] border border-[#25D366]/30 py-2.5 px-3 text-xs uppercase tracking-wider font-medium transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />

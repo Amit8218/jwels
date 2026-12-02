@@ -1,0 +1,944 @@
+import React, { useState } from "react";
+import {
+  IndianRupee,
+  ShoppingBag,
+  Users,
+  Mail,
+  Sparkles,
+  AlertTriangle,
+  Search,
+  Download,
+  Copy,
+  Trash2,
+  PackageCheck,
+  Truck,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Plus,
+  RefreshCw,
+  Award,
+  X,
+} from "lucide-react";
+import { downloadCsv } from "../../utils/exportCsv";
+
+const ORDER_STAGES = [
+  { step: 1, label: "Order Placed" },
+  { step: 2, label: "Handcrafting in Atelier" },
+  { step: 3, label: "Out for Delivery" },
+  { step: 4, label: "Delivered" },
+];
+
+const BESPOKE_STAGES = [
+  { step: 1, label: "Deposit Received" },
+  { step: 2, label: "Atelier Handcrafting in Progress" },
+  { step: 3, label: "Assay Complete — Balance Requested" },
+  { step: 4, label: "Dispatched & Delivered" },
+];
+
+const PATRON_TIERS = [
+  "Atelier Silver Patron",
+  "Atelier Gold Patron",
+  "Atelier VIP Circle",
+];
+
+// ------------------------------------------------------------------
+// 1. OVERVIEW PANEL
+// ------------------------------------------------------------------
+export function DashboardOverviewPanel({
+  metrics,
+  orders,
+  products,
+  onNavigateTab,
+  onQuickRestock,
+  onRefresh,
+  isRefreshing,
+}) {
+  const lowOrOutProducts = products
+    .filter((p) => !p.inStock || (Number(p.stockQuantity) || 0) <= 3)
+    .slice(0, 6);
+
+  const recentOrders = (orders || []).slice(0, 5);
+
+  return (
+    <div className="p-4 sm:p-7 space-y-6">
+      {/* Friendly Welcome Strip */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-sand-200 p-4 sm:p-5">
+        <div>
+          <h3 className="font-serif text-lg sm:text-xl text-noir-950 font-normal">
+            Live SQLite Store Command Center
+          </h3>
+          <p className="text-xs text-stone-500 font-light mt-0.5">
+            Real-time snapshot of revenue, orders, bespoke commissions, registered users, newsletter subscribers &amp; stock levels.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={isRefreshing}
+          className="self-start sm:self-auto px-3.5 py-2 bg-sand-100 hover:bg-noir-950 hover:text-sand-50 border border-sand-300 text-xs uppercase tracking-wider font-light flex items-center gap-1.5 transition-colors disabled:opacity-50"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
+          <span>{isRefreshing ? "Syncing..." : "Sync Live DB"}</span>
+        </button>
+      </div>
+
+      {/* Primary KPI Grid */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div
+          onClick={() => onNavigateTab("orders")}
+          className="p-4 bg-white border border-sand-200 hover:border-gold-400 transition-colors cursor-pointer"
+        >
+          <div className="flex items-center justify-between text-stone-400">
+            <span className="text-[10px] uppercase tracking-wider font-medium">Total Revenue</span>
+            <IndianRupee className="w-3.5 h-3.5 text-gold-600" />
+          </div>
+          <p className="font-serif text-xl sm:text-2xl text-noir-950 mt-1.5">
+            ₹{(metrics?.totalRevenue || 0).toLocaleString("en-IN")}
+          </p>
+          <span className="text-[10px] text-emerald-700 font-light block mt-0.5">
+            Orders + 50% Deposits
+          </span>
+        </div>
+
+        <div
+          onClick={() => onNavigateTab("orders")}
+          className="p-4 bg-white border border-sand-200 hover:border-gold-400 transition-colors cursor-pointer"
+        >
+          <div className="flex items-center justify-between text-stone-400">
+            <span className="text-[10px] uppercase tracking-wider font-medium">Orders</span>
+            <ShoppingBag className="w-3.5 h-3.5 text-noir-800" />
+          </div>
+          <p className="font-serif text-xl sm:text-2xl text-noir-950 mt-1.5">
+            {metrics?.totalOrders || 0}
+          </p>
+          <span className="text-[10px] text-amber-700 font-light block mt-0.5">
+            {metrics?.pendingOrders || 0} in progress
+          </span>
+        </div>
+
+        <div
+          onClick={() => onNavigateTab("requests")}
+          className="p-4 bg-white border border-sand-200 hover:border-gold-400 transition-colors cursor-pointer"
+        >
+          <div className="flex items-center justify-between text-stone-400">
+            <span className="text-[10px] uppercase tracking-wider font-medium">Bespoke (50%)</span>
+            <Sparkles className="w-3.5 h-3.5 text-gold-600" />
+          </div>
+          <p className="font-serif text-xl sm:text-2xl text-noir-950 mt-1.5">
+            {metrics?.totalBespokeRequests || 0}
+          </p>
+          <span className="text-[10px] text-stone-500 font-light block mt-0.5">
+            ₹{(metrics?.pendingBespokeBalance || 0).toLocaleString("en-IN")} balance due
+          </span>
+        </div>
+
+        <div
+          onClick={() => onNavigateTab("users")}
+          className="p-4 bg-white border border-sand-200 hover:border-gold-400 transition-colors cursor-pointer"
+        >
+          <div className="flex items-center justify-between text-stone-400">
+            <span className="text-[10px] uppercase tracking-wider font-medium">Registered Users</span>
+            <Users className="w-3.5 h-3.5 text-stone-600" />
+          </div>
+          <p className="font-serif text-xl sm:text-2xl text-noir-950 mt-1.5">
+            {metrics?.totalUsers || 0}
+          </p>
+          <span className="text-[10px] text-stone-500 font-light block mt-0.5">
+            {metrics?.totalCustomers || 0} Patrons • {metrics?.totalAdmins || 1} Admins
+          </span>
+        </div>
+
+        <div
+          onClick={() => onNavigateTab("subscribers")}
+          className="p-4 bg-white border border-sand-200 hover:border-gold-400 transition-colors cursor-pointer"
+        >
+          <div className="flex items-center justify-between text-stone-400">
+            <span className="text-[10px] uppercase tracking-wider font-medium">Subscriptions</span>
+            <Mail className="w-3.5 h-3.5 text-gold-600" />
+          </div>
+          <p className="font-serif text-xl sm:text-2xl text-noir-950 mt-1.5">
+            {metrics?.totalSubscribers || 0}
+          </p>
+          <span className="text-[10px] text-stone-500 font-light block mt-0.5">
+            Newsletter emails
+          </span>
+        </div>
+
+        <div
+          onClick={() => onNavigateTab("inventory")}
+          className="p-4 bg-white border border-sand-200 hover:border-gold-400 transition-colors cursor-pointer"
+        >
+          <div className="flex items-center justify-between text-stone-400">
+            <span className="text-[10px] uppercase tracking-wider font-medium">Catalog Value</span>
+            <Award className="w-3.5 h-3.5 text-emerald-600" />
+          </div>
+          <p className="font-serif text-xl sm:text-2xl text-noir-950 mt-1.5">
+            ₹{(metrics?.catalogValue || 0).toLocaleString("en-IN")}
+          </p>
+          <span className="text-[10px] text-stone-500 font-light block mt-0.5">
+            {metrics?.totalStockUnits || 0} units across {metrics?.totalProducts || 0} pieces
+          </span>
+        </div>
+      </div>
+
+      {/* Two-Column Action Feed */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Low Stock / Restock Radar */}
+        <div className="bg-white border border-sand-200 flex flex-col">
+          <div className="px-4 py-3.5 border-b border-sand-200 bg-amber-50/60 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-700" />
+              <span className="text-xs uppercase tracking-wider font-medium text-amber-950">
+                Stock Attention Needed
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab("inventory")}
+              className="text-[11px] text-amber-900 underline hover:text-noir-950 font-light"
+            >
+              Manage All Stocks →
+            </button>
+          </div>
+          <div className="divide-y divide-sand-100 flex-1">
+            {lowOrOutProducts.length === 0 ? (
+              <div className="p-6 text-center text-xs text-stone-500 font-light">
+                All jewellery pieces are well-stocked!
+              </div>
+            ) : (
+              lowOrOutProducts.map((p) => (
+                <div key={p.id} className="p-3.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={p.images?.[0]}
+                      alt={p.name}
+                      className="w-10 h-12 object-cover bg-sand-200 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-noir-950 truncate">{p.name}</p>
+                      <span
+                        className={`text-[10px] font-light ${
+                          !p.inStock ? "text-rose-700 font-medium" : "text-amber-700"
+                        }`}
+                      >
+                        {!p.inStock
+                          ? `Sold Out (Stock: ${p.stockQuantity})`
+                          : `Low Stock: ${p.stockQuantity} left`}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onQuickRestock(p.id, 5)}
+                    className="px-2.5 py-1.5 bg-noir-950 hover:bg-gold-600 text-sand-50 text-[10px] uppercase tracking-wider flex items-center gap-1 shrink-0 transition-colors"
+                  >
+                    <Plus className="w-3 h-3 text-gold-400" />
+                    <span>Restock +5</span>
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Latest Customer Orders */}
+        <div className="bg-white border border-sand-200 flex flex-col">
+          <div className="px-4 py-3.5 border-b border-sand-200 bg-sand-50 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <PackageCheck className="w-4 h-4 text-gold-600" />
+              <span className="text-xs uppercase tracking-wider font-medium text-noir-950">
+                Recent Orders
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab("orders")}
+              className="text-[11px] text-gold-700 underline hover:text-noir-950 font-light"
+            >
+              View All Orders →
+            </button>
+          </div>
+          <div className="divide-y divide-sand-100 flex-1">
+            {recentOrders.length === 0 ? (
+              <div className="p-6 text-center text-xs text-stone-500 font-light">
+                No orders recorded in database yet.
+              </div>
+            ) : (
+              recentOrders.map((ord) => (
+                <div key={ord.id} className="p-3.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-noir-950">{ord.id}</span>
+                      <span className="text-[10px] text-stone-400">• {ord.createdAt}</span>
+                    </div>
+                    <p className="text-xs text-stone-600 font-light truncate">
+                      {ord.customerName} ({ord.items?.length || 0} item
+                      {(ord.items?.length || 0) !== 1 ? "s" : ""})
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-xs font-semibold text-noir-950">
+                      ₹{(ord.total || 0).toLocaleString("en-IN")}
+                    </p>
+                    <span className="text-[10px] px-1.5 py-0.5 bg-sand-100 border border-sand-200 text-stone-700">
+                      {ord.status}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------
+// 2. ORDERS MANAGEMENT PANEL
+// ------------------------------------------------------------------
+export function OrdersManagementPanel({ orders, onUpdateOrderStatus, showToast }) {
+  const [search, setSearch] = useState("");
+  const [stageFilter, setStageFilter] = useState("all");
+  const [editingTrackId, setEditingTrackId] = useState(null);
+  const [trackDraft, setTrackDraft] = useState("");
+
+  const filtered = (orders || []).filter((o) => {
+    if (stageFilter !== "all" && String(o.statusStep) !== stageFilter) return false;
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      o.id?.toLowerCase().includes(q) ||
+      o.customerName?.toLowerCase().includes(q) ||
+      o.customerEmail?.toLowerCase().includes(q) ||
+      o.customerPhone?.toLowerCase().includes(q) ||
+      o.trackingNumber?.toLowerCase().includes(q)
+    );
+  });
+
+  const handleExport = () => {
+    downloadCsv(
+      `aura-orders-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        { label: "Order ID", key: "id" },
+        { label: "Date", key: "createdAt" },
+        { label: "Customer", key: "customerName" },
+        { label: "Email", key: "customerEmail" },
+        { label: "Phone", key: "customerPhone" },
+        { label: "Address", key: "shippingAddress" },
+        { label: "Items", get: (r) => (r.items || []).map((i) => `${i.name} x${i.quantity}`).join("; ") },
+        { label: "Total (INR)", key: "total" },
+        { label: "Payment Method", key: "paymentMethod" },
+        { label: "Status", key: "status" },
+        { label: "Tracking Number", key: "trackingNumber" },
+      ],
+      filtered
+    );
+    showToast(`Exported ${filtered.length} order(s) to CSV.`);
+  };
+
+  return (
+    <div className="p-4 sm:p-7 space-y-4">
+      {/* Search & Controls */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 border border-sand-200">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
+          <input
+            type="text"
+            placeholder="Search by Order ID, customer name, email, tracking..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full bg-sand-50 border border-sand-200 pl-9 pr-8 py-1.5 text-xs text-noir-950 focus:outline-none focus:border-gold-500"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="absolute right-2.5 top-2 text-stone-400 hover:text-stone-700"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <select
+            value={stageFilter}
+            onChange={(e) => setStageFilter(e.target.value)}
+            className="bg-white border border-sand-200 px-3 py-1.5 text-xs text-noir-900 font-light focus:outline-none focus:border-gold-500"
+          >
+            <option value="all">All Stages ({orders?.length || 0})</option>
+            {ORDER_STAGES.map((st) => (
+              <option key={st.step} value={String(st.step)}>
+                {st.label}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={handleExport}
+            className="px-3 py-1.5 bg-noir-950 hover:bg-gold-600 text-sand-50 text-xs uppercase tracking-wider font-light flex items-center gap-1.5 transition-colors"
+          >
+            <Download className="w-3.5 h-3.5 text-gold-400" />
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Orders List */}
+      {filtered.length === 0 ? (
+        <div className="py-12 text-center bg-white border border-sand-200 text-xs text-stone-500">
+          No orders found matching your filters.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((ord) => (
+            <div key={ord.id} className="bg-white border border-sand-200 p-4 space-y-3 hover:border-gold-400 transition-colors">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-sand-100 pb-3">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono text-sm font-semibold text-noir-950">{ord.id}</span>
+                    <span className="text-[11px] text-stone-400">• {ord.createdAt}</span>
+                    <span
+                      className={`text-[10px] px-2 py-0.5 rounded font-medium ${
+                        ord.statusStep === 4
+                          ? "bg-emerald-100 text-emerald-800"
+                          : ord.statusStep === 3
+                          ? "bg-blue-100 text-blue-800"
+                          : "bg-amber-100 text-amber-900"
+                      }`}
+                    >
+                      {ord.status}
+                    </span>
+                    <span className="text-[10px] bg-sand-100 text-stone-700 border border-sand-200 px-2 py-0.5">
+                      {ord.paymentMethod}
+                    </span>
+                  </div>
+                  <p className="text-xs text-stone-700 mt-1">
+                    <strong>{ord.customerName}</strong> • {ord.customerEmail || "Guest"} • {ord.customerPhone}
+                  </p>
+                  <p className="text-[11px] text-stone-500 font-light mt-0.5">
+                    Ship to: {ord.shippingAddress}
+                  </p>
+                </div>
+
+                {/* Live Status & Tracking Controls */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="text-right">
+                    <span className="text-[10px] uppercase text-stone-400 block">Order Total</span>
+                    <span className="font-serif text-base font-semibold text-noir-950">
+                      ₹{(ord.total || 0).toLocaleString("en-IN")}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[9px] uppercase tracking-wider text-stone-400">
+                      Fulfillment Stage
+                    </label>
+                    <select
+                      value={ord.statusStep || 2}
+                      onChange={(e) => {
+                        const step = Number(e.target.value);
+                        const stageObj = ORDER_STAGES.find((s) => s.step === step) || ORDER_STAGES[1];
+                        onUpdateOrderStatus(ord.id, stageObj.label, stageObj.step, ord.trackingNumber);
+                      }}
+                      className="bg-sand-50 border border-sand-300 px-2.5 py-1 text-xs text-noir-950 focus:outline-none focus:border-gold-500"
+                    >
+                      {ORDER_STAGES.map((st) => (
+                        <option key={st.step} value={st.step}>
+                          {st.step}. {st.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[9px] uppercase tracking-wider text-stone-400">
+                      Tracking Number
+                    </label>
+                    {editingTrackId === ord.id ? (
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="text"
+                          value={trackDraft}
+                          onChange={(e) => setTrackDraft(e.target.value)}
+                          className="w-36 border border-gold-500 px-2 py-0.5 text-xs font-mono"
+                          autoFocus
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onUpdateOrderStatus(ord.id, ord.status, ord.statusStep, trackDraft);
+                            setEditingTrackId(null);
+                          }}
+                          className="bg-noir-950 text-white text-[10px] px-2 py-1"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingTrackId(ord.id);
+                          setTrackDraft(ord.trackingNumber || "");
+                        }}
+                        className="text-left font-mono text-xs bg-sand-50 hover:bg-sand-100 border border-sand-200 px-2.5 py-1 text-noir-800 flex items-center gap-1.5"
+                        title="Click to edit courier tracking code"
+                      >
+                        <Truck className="w-3 h-3 text-gold-600" />
+                        <span>{ord.trackingNumber || "Assign AWB"}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Line Items */}
+              <div className="flex flex-wrap gap-2.5">
+                {(ord.items || []).map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center gap-2 bg-sand-50 border border-sand-200 p-1.5 pr-3 text-xs"
+                  >
+                    {item.image && (
+                      <img src={item.image} alt={item.name} className="w-8 h-9 object-cover bg-sand-200" />
+                    )}
+                    <div>
+                      <p className="font-medium text-noir-950 text-[11px]">{item.name}</p>
+                      <p className="text-[10px] text-stone-500">
+                        {item.metal} • {item.size} • Qty {item.quantity} × ₹{(item.price || 0).toLocaleString("en-IN")}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------
+// 3. BESPOKE 50% DEPOSIT REQUESTS PANEL
+// ------------------------------------------------------------------
+export function BespokeRequestsPanel({ customRequests, onUpdateRequestStatus, showToast }) {
+  const [search, setSearch] = useState("");
+
+  const filtered = (customRequests || []).filter((r) => {
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      r.id?.toLowerCase().includes(q) ||
+      r.userName?.toLowerCase().includes(q) ||
+      r.userEmail?.toLowerCase().includes(q) ||
+      r.userPhone?.toLowerCase().includes(q)
+    );
+  });
+
+  const handleExport = () => {
+    downloadCsv(
+      `aura-bespoke-requests-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        { label: "Request ID", key: "id" },
+        { label: "Date", key: "createdAt" },
+        { label: "Patron", key: "userName" },
+        { label: "Email", key: "userEmail" },
+        { label: "Phone", key: "userPhone" },
+        { label: "Full Price", key: "fullAmount" },
+        { label: "50% Advance Paid", key: "advancePaid" },
+        { label: "50% Balance Due", key: "balanceDue" },
+        { label: "Status", key: "status" },
+      ],
+      filtered
+    );
+    showToast(`Exported ${filtered.length} bespoke request(s).`);
+  };
+
+  return (
+    <div className="p-4 sm:p-7 space-y-4">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 border border-sand-200">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
+          <input
+            type="text"
+            placeholder="Search Bespoke ID, patron name, email..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full bg-sand-50 border border-sand-200 pl-9 pr-3 py-1.5 text-xs text-noir-950 focus:outline-none focus:border-gold-500"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={handleExport}
+          className="px-3 py-1.5 bg-noir-950 hover:bg-gold-600 text-sand-50 text-xs uppercase tracking-wider font-light flex items-center gap-1.5 self-start sm:self-auto"
+        >
+          <Download className="w-3.5 h-3.5 text-gold-400" />
+          <span>Export CSV</span>
+        </button>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="py-12 text-center bg-white border border-sand-200 text-xs text-stone-500">
+          No bespoke 50% deposit requests found.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((req) => (
+            <div key={req.id} className="bg-white border border-sand-200 p-4 space-y-3">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-sand-100 pb-3">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono text-sm font-semibold text-noir-950">{req.id}</span>
+                    <span className="text-[11px] text-stone-400">• {req.createdAt}</span>
+                    <span className="text-[10px] bg-gold-400/20 text-gold-900 border border-gold-400/40 px-2 py-0.5 font-medium">
+                      {req.status}
+                    </span>
+                  </div>
+                  <p className="text-xs text-stone-700 mt-1">
+                    <strong>{req.userName}</strong> • {req.userEmail} • {req.userPhone}
+                  </p>
+                  <p className="text-[11px] text-stone-500 font-light">
+                    Address: {req.shippingAddress} • ETA: {req.estimatedReady}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="flex items-center gap-3 text-xs bg-sand-50 border border-sand-200 px-3 py-1.5">
+                    <div>
+                      <span className="text-[9px] uppercase text-stone-400 block">50% Paid</span>
+                      <span className="font-semibold text-emerald-800">
+                        ₹{(req.advancePaid || 0).toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                    <div className="border-l border-sand-300 pl-3">
+                      <span className="text-[9px] uppercase text-stone-400 block">Balance Due</span>
+                      <span className="font-semibold text-amber-800">
+                        ₹{(req.balanceDue || 0).toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  </div>
+
+                  <select
+                    value={req.statusStep || 2}
+                    onChange={(e) => {
+                      const step = Number(e.target.value);
+                      const stage = BESPOKE_STAGES.find((s) => s.step === step) || BESPOKE_STAGES[1];
+                      onUpdateRequestStatus(req.id, stage.label, stage.step);
+                    }}
+                    className="bg-white border border-sand-300 px-2.5 py-1.5 text-xs text-noir-950 focus:outline-none focus:border-gold-500"
+                  >
+                    {BESPOKE_STAGES.map((st) => (
+                      <option key={st.step} value={st.step}>
+                        {st.step}. {st.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <a
+                    href={`https://wa.me/${String(req.userPhone || "").replace(/\D/g, "") || "919876543210"}?text=${encodeURIComponent(
+                      `Hello ${req.userName}, update regarding your AURA Atelier Bespoke Request #${req.id}: ${req.status}.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1.5 bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#128C7E] text-[11px] font-medium flex items-center gap-1"
+                  >
+                    <span>WhatsApp</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {(req.items || []).map((it, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center gap-2 bg-sand-50 border border-sand-200 p-1.5 pr-3 text-xs"
+                  >
+                    {it.image && (
+                      <img src={it.image} alt={it.name} className="w-8 h-9 object-cover bg-sand-200" />
+                    )}
+                    <div>
+                      <p className="font-medium text-noir-950 text-[11px]">{it.name}</p>
+                      <p className="text-[10px] text-stone-500">
+                        {it.metal} • {it.size} • Qty {it.quantity}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------
+// 4. USERS & CUSTOMERS DATABASE PANEL
+// ------------------------------------------------------------------
+export function UsersDatabasePanel({ users, onUpdateUser, showToast }) {
+  const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
+
+  const filtered = (users || []).filter((u) => {
+    if (roleFilter !== "all" && u.role !== roleFilter) return false;
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      u.name?.toLowerCase().includes(q) ||
+      u.email?.toLowerCase().includes(q) ||
+      u.phone?.toLowerCase().includes(q) ||
+      u.tier?.toLowerCase().includes(q)
+    );
+  });
+
+  const handleExport = () => {
+    downloadCsv(
+      `aura-users-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        { label: "User ID", key: "id" },
+        { label: "Name", key: "name" },
+        { label: "Email", key: "email" },
+        { label: "Phone", key: "phone" },
+        { label: "Role", key: "role" },
+        { label: "Tier", key: "tier" },
+        { label: "Aura Points", key: "auraPoints" },
+        { label: "Orders Count", key: "ordersCount" },
+        { label: "Lifetime Spend (INR)", key: "totalSpent" },
+        { label: "Joined", key: "createdAt" },
+      ],
+      filtered
+    );
+    showToast(`Exported ${filtered.length} user record(s) to CSV.`);
+  };
+
+  return (
+    <div className="p-4 sm:p-7 space-y-4">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 border border-sand-200">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
+          <input
+            type="text"
+            placeholder="Search user name, email, phone, tier..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full bg-sand-50 border border-sand-200 pl-9 pr-3 py-1.5 text-xs text-noir-950 focus:outline-none focus:border-gold-500"
+          />
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <select
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            className="bg-white border border-sand-200 px-3 py-1.5 text-xs text-noir-900 font-light"
+          >
+            <option value="all">All Users ({users?.length || 0})</option>
+            <option value="customer">Customers Only</option>
+            <option value="admin">Admins Only</option>
+          </select>
+          <button
+            type="button"
+            onClick={handleExport}
+            className="px-3 py-1.5 bg-noir-950 hover:bg-gold-600 text-sand-50 text-xs uppercase tracking-wider font-light flex items-center gap-1.5"
+          >
+            <Download className="w-3.5 h-3.5 text-gold-400" />
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="bg-white border border-sand-200 overflow-x-auto">
+        <table className="w-full text-left border-collapse min-w-[720px]">
+          <thead>
+            <tr className="bg-sand-100/80 border-b border-sand-200 text-[10px] uppercase tracking-wider text-stone-500">
+              <th className="py-3 px-4 font-medium">Patron / Account</th>
+              <th className="py-3 px-4 font-medium">Role</th>
+              <th className="py-3 px-4 font-medium">Membership Tier</th>
+              <th className="py-3 px-4 font-medium">Aura Points</th>
+              <th className="py-3 px-4 font-medium">Orders / Spend</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-sand-100 text-xs">
+            {filtered.map((u) => (
+              <tr key={u.id} className="hover:bg-sand-50/50 transition-colors">
+                <td className="py-3.5 px-4">
+                  <p className="font-medium text-noir-950">{u.name}</p>
+                  <p className="text-[11px] text-stone-500 font-light">
+                    {u.email} • {u.phone || "No phone"}
+                  </p>
+                </td>
+                <td className="py-3.5 px-4">
+                  {u.isSuperAdmin ? (
+                    <span className="text-[10px] bg-gold-400/20 text-gold-900 border border-gold-400/40 px-2 py-0.5 rounded font-medium">
+                      Super Admin
+                    </span>
+                  ) : u.role === "admin" ? (
+                    <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-medium">
+                      Staff Admin
+                    </span>
+                  ) : (
+                    <span className="text-[10px] bg-sand-200 text-stone-700 px-2 py-0.5 rounded">
+                      Customer
+                    </span>
+                  )}
+                </td>
+                <td className="py-3.5 px-4">
+                  {u.role === "admin" ? (
+                    <span className="text-[11px] text-stone-600">{u.tier}</span>
+                  ) : (
+                    <select
+                      value={u.tier}
+                      onChange={(e) => onUpdateUser(u.id, { tier: e.target.value })}
+                      className="bg-sand-50 border border-sand-200 px-2 py-1 text-[11px] text-noir-900 focus:outline-none focus:border-gold-500"
+                    >
+                      {PATRON_TIERS.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </td>
+                <td className="py-3.5 px-4">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-semibold text-gold-700">
+                      {u.auraPoints} pts
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onUpdateUser(u.id, { auraPoints: u.auraPoints + 100 })}
+                      className="text-[10px] px-1.5 py-0.5 bg-sand-100 hover:bg-gold-500 hover:text-white border border-sand-300 transition-colors"
+                      title="Gift +100 Aura Reward Points"
+                    >
+                      +100
+                    </button>
+                  </div>
+                </td>
+                <td className="py-3.5 px-4">
+                  <p className="font-medium text-noir-950">
+                    {u.ordersCount} order{u.ordersCount === 1 ? "" : "s"}
+                  </p>
+                  <p className="text-[11px] text-stone-500">
+                    ₹{(u.totalSpent || 0).toLocaleString("en-IN")} spent
+                  </p>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------
+// 5. NEWSLETTER SUBSCRIPTIONS PANEL
+// ------------------------------------------------------------------
+export function SubscribersPanel({ subscribers, onDeleteSubscriber, showToast }) {
+  const [search, setSearch] = useState("");
+
+  const filtered = (subscribers || []).filter((s) =>
+    !search.trim() ? true : s.email.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const handleCopyAll = async () => {
+    const list = filtered.map((s) => s.email).join(", ");
+    if (!list) return;
+    try {
+      await navigator.clipboard.writeText(list);
+      showToast(`Copied ${filtered.length} email(s) to clipboard.`);
+    } catch {
+      showToast("Clipboard permission unavailable.", "error");
+    }
+  };
+
+  const handleExport = () => {
+    downloadCsv(
+      `aura-subscribers-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        { label: "Email Address", key: "email" },
+        { label: "Subscribed At", key: "subscribedAt" },
+      ],
+      filtered
+    );
+    showToast(`Exported ${filtered.length} subscriber(s).`);
+  };
+
+  return (
+    <div className="p-4 sm:p-7 space-y-4">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 border border-sand-200">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
+          <input
+            type="text"
+            placeholder="Search subscriber email..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full bg-sand-50 border border-sand-200 pl-9 pr-3 py-1.5 text-xs text-noir-950 focus:outline-none focus:border-gold-500"
+          />
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={handleCopyAll}
+            className="px-3 py-1.5 bg-sand-100 hover:bg-sand-200 border border-sand-300 text-noir-900 text-xs uppercase tracking-wider font-light flex items-center gap-1.5"
+          >
+            <Copy className="w-3.5 h-3.5" />
+            <span>Copy All Emails</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExport}
+            className="px-3 py-1.5 bg-noir-950 hover:bg-gold-600 text-sand-50 text-xs uppercase tracking-wider font-light flex items-center gap-1.5"
+          >
+            <Download className="w-3.5 h-3.5 text-gold-400" />
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="py-12 text-center bg-white border border-sand-200 text-xs text-stone-500">
+          No newsletter subscribers found yet.
+        </div>
+      ) : (
+        <div className="bg-white border border-sand-200 divide-y divide-sand-100">
+          {filtered.map((sub) => (
+            <div
+              key={sub.email}
+              className="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-sand-50/50"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-full bg-gold-400/15 text-gold-700 flex items-center justify-center shrink-0">
+                  <Mail className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-noir-950 truncate">{sub.email}</p>
+                  <p className="text-[10px] text-stone-400 font-light">
+                    Subscribed: {new Date(sub.subscribedAt).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onDeleteSubscriber(sub.email)}
+                className="p-1.5 text-stone-400 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors"
+                title="Remove subscriber"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

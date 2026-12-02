@@ -16,27 +16,35 @@ import {
 import confetti from "canvas-confetti";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
+import { useProducts } from "../../context/ProductContext";
 import PaymentGatewayModal from "../checkout/PaymentGatewayModal";
+import { apiPost } from "../../utils/api";
 
 export default function CheckoutModal() {
   const {
     cart,
     subtotal,
     discountAmount,
+    promoCode,
     shippingFee,
     total,
     isFreeShipping,
     clearCart,
     isCheckoutOpen,
-    setIsCheckoutOpen
+    setIsCheckoutOpen,
+    showToast
   } = useCart();
 
-  const { currentUser, addOrder, setIsAccountModalOpen } = useAuth();
+  const { currentUser, refreshProfile, setIsAccountModalOpen, setIsAuthModalOpen } = useAuth();
+  const { refreshProducts } = useProducts();
 
   const [step, setStep] = useState("form"); // 'form' | 'success'
   const [paymentMethod, setPaymentMethod] = useState("upi"); // 'upi' | 'card' | 'cod'
   const [orderId, setOrderId] = useState("");
+  const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [isGatewayOpen, setIsGatewayOpen] = useState(false);
+  const [activeIntent, setActiveIntent] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -83,65 +91,82 @@ export default function CheckoutModal() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     if (paymentMethod === "upi" || paymentMethod === "card") {
-      // Launch Interactive Payment Gateway
-      setIsGatewayOpen(true);
+      setIsSubmitting(true);
+      try {
+        const intentRes = await apiPost("/api/payments/create-intent", {
+          items: cart.map((i) => ({ id: i.id, quantity: i.quantity, metal: i.metal, size: i.size })),
+          promoCode,
+          purpose: "order",
+        });
+        if (!intentRes?.success) {
+          showToast(intentRes?.error || "Unable to initialize payment.", "error");
+          return;
+        }
+        setActiveIntent(intentRes);
+        setIsGatewayOpen(true);
+      } finally {
+        setIsSubmitting(false);
+      }
     } else {
-      // COD directly processes
-      finishOrderSuccess({
-        paymentId: `COD-${Date.now().toString(36).toUpperCase()}`,
+      await finishOrderSuccess({
         paymentMethod: "Cash on Delivery",
       });
     }
   };
 
   // Called when payment succeeds through Gateway or COD
-  const finishOrderSuccess = (paymentDetails) => {
+  const finishOrderSuccess = async (paymentDetails) => {
     setIsGatewayOpen(false);
-    const newOrderId = `AUR-${Math.floor(100000 + Math.random() * 900000)}`;
-    setOrderId(newOrderId);
-
-    // Save order in AuthContext
-    addOrder({
-      id: newOrderId,
-      total,
-      subtotal,
-      shippingFee,
-      discount: discountAmount,
-      paymentMethod: paymentDetails?.paymentMethod || paymentMethod.toUpperCase(),
-      paymentId: paymentDetails?.paymentId,
-      shippingAddress: `${formData.address}, ${formData.city} (${formData.pincode})`,
-      items: cart.map((item) => ({
-        id: item.id,
-        name: item.name,
-        price: item.price,
-        metal: item.metal,
-        size: item.size,
-        quantity: item.quantity,
-        image: item.image,
-      })),
-    });
-
-    setStep("success");
-
-    // Celebration Confetti
+    setIsSubmitting(true);
     try {
-      confetti({
-        particleCount: 120,
-        spread: 80,
-        origin: { y: 0.6 },
-        colors: ["#D4AF37", "#111111", "#F4E7C4", "#25D366"],
+      const orderRes = await apiPost("/api/orders", {
+        items: cart.map((i) => ({ id: i.id, quantity: i.quantity, metal: i.metal, size: i.size })),
+        promoCode,
+        paymentMethod,
+        paymentMethodLabel: paymentDetails?.paymentMethod || paymentMethod.toUpperCase(),
+        paymentIntentId: paymentDetails?.paymentIntentId || activeIntent?.intentId,
+        paymentId: paymentDetails?.paymentId,
+        customer: {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          shippingAddress: `${formData.address}, ${formData.city} (${formData.pincode})`,
+        },
       });
-    } catch (err) {
-      // safe fallback
+
+      if (!orderRes?.success || !orderRes.order) {
+        showToast(orderRes?.error || "Could not complete order.", "error");
+        return;
+      }
+
+      setOrderId(orderRes.order.id);
+      setConfirmedOrder(orderRes.order);
+      setStep("success");
+      await Promise.all([refreshProducts(), refreshProfile()]);
+
+      try {
+        confetti({
+          particleCount: 120,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: ["#D4AF37", "#111111", "#F4E7C4", "#25D366"],
+        });
+      } catch (err) {
+        // safe fallback
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleFinish = () => {
     clearCart();
+    setConfirmedOrder(null);
     setIsCheckoutOpen(false);
     setStep("form");
   };
@@ -489,7 +514,9 @@ export default function CheckoutModal() {
               <div className="bg-sand-100 border border-sand-200 p-4 max-w-sm mx-auto text-left text-xs space-y-2">
                 <div className="flex justify-between">
                   <span className="text-stone-500 font-light">Payment Method:</span>
-                  <span className="font-medium text-noir-900 uppercase">{paymentMethod}</span>
+                  <span className="font-medium text-noir-900 uppercase">
+                    {confirmedOrder?.paymentMethod || paymentMethod}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-stone-500 font-light">Delivery to:</span>
@@ -501,28 +528,42 @@ export default function CheckoutModal() {
                 </div>
                 <div className="flex justify-between pt-2 border-t border-sand-200 text-sm font-serif">
                   <span>Total Amount:</span>
-                  <span>₹{total.toLocaleString("en-IN")}</span>
+                  <span>₹{(confirmedOrder?.total ?? total).toLocaleString("en-IN")}</span>
                 </div>
               </div>
 
               {/* Actions */}
               <div className="space-y-2.5 max-w-sm mx-auto pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleFinish();
-                    setIsAccountModalOpen(true);
-                  }}
-                  className="w-full bg-noir-950 hover:bg-gold-600 text-sand-50 py-3 px-4 text-xs uppercase tracking-widest font-medium transition-colors shadow-sm flex items-center justify-center gap-2"
-                >
-                  <span>View in My Past Orders</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                {currentUser ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleFinish();
+                      setIsAccountModalOpen(true);
+                    }}
+                    className="w-full bg-noir-950 hover:bg-gold-600 text-sand-50 py-3 px-4 text-xs uppercase tracking-widest font-medium transition-colors shadow-sm flex items-center justify-center gap-2"
+                  >
+                    <span>View in My Past Orders</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleFinish();
+                      setIsAuthModalOpen(true);
+                    }}
+                    className="w-full bg-noir-950 hover:bg-gold-600 text-sand-50 py-3 px-4 text-xs uppercase tracking-widest font-medium transition-colors shadow-sm flex items-center justify-center gap-2"
+                  >
+                    <span>Sign In to Track Future Orders</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
 
                 <a
                   href={getWhatsAppConfirmationLink()}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white py-2.5 px-4 text-xs uppercase tracking-wider font-medium transition-colors"
                 >
                   <MessageCircle className="w-4 h-4" />
@@ -546,8 +587,9 @@ export default function CheckoutModal() {
       <PaymentGatewayModal
         isOpen={isGatewayOpen}
         onClose={() => setIsGatewayOpen(false)}
-        amount={total}
+        amount={activeIntent?.amount ?? total}
         customerInfo={formData}
+        paymentIntent={activeIntent}
         onPaymentSuccess={finishOrderSuccess}
       />
     </>

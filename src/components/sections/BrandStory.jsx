@@ -17,7 +17,7 @@ export default function BrandStory() {
             </div>
             <div className="aspect-[3/4] bg-sand-200 overflow-hidden translate-y-6">
               <img
-                src="https://images.unsplash.com/photo-1611591475152-4c09113eab81?q=80&w=600&auto=format&fit=crop"
+                src="https://images.unsplash.com/photo-1618522755367-bcbb050438b6?q=80&w=600&auto=format&fit=crop"
                 alt="Hand Finishing Details"
                 className="w-full h-full object-cover"
               />

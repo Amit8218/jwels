@@ -1,19 +1,23 @@
 import React, { useState, useEffect } from "react";
-import { Search, Heart, ShoppingBag, Menu, X, Compass, HelpCircle, User } from "lucide-react";
+import { Search, Heart, ShoppingBag, Menu, X, Compass, HelpCircle, User, Sparkles, Sliders } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
+import { useProducts } from "../../context/ProductContext";
 
 export default function Navbar({ onSelectCategory, activeCategory }) {
   const {
     cartCount,
     wishlist,
+    requestCount,
     setIsCartOpen,
+    setIsRequestCartOpen,
     setIsWishlistOpen,
     setIsSearchOpen,
     setIsRingGuideOpen
   } = useCart();
 
   const { currentUser, setIsAuthModalOpen, setIsAccountModalOpen } = useAuth();
+  const { setIsStoreManagerOpen, isAdminLoggedIn } = useProducts();
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -47,11 +51,10 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
-          isScrolled
-            ? "glass-header shadow-sm border-b border-sand-200/80 py-3.5"
-            : "bg-sand-50/90 backdrop-blur-sm border-b border-sand-200/40 py-4 sm:py-5"
-        }`}
+        className={`sticky top-0 z-40 transition-all duration-300 ${isScrolled
+          ? "glass-header shadow-sm border-b border-sand-200/80 py-3.5"
+          : "bg-sand-50/90 backdrop-blur-sm border-b border-sand-200/40 py-4 sm:py-5"
+          }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
@@ -71,11 +74,10 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                   <button
                     key={link.id}
                     onClick={() => handleCategoryClick(link.id)}
-                    className={`transition-colors relative py-1 hover:text-gold-600 ${
-                      activeCategory === link.id
-                        ? "text-gold-600 font-medium after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-gold-500"
-                        : "text-noir-800"
-                    }`}
+                    className={`transition-colors relative py-1 hover:text-gold-600 ${activeCategory === link.id
+                      ? "text-gold-600 font-medium after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-gold-500"
+                      : "text-noir-800"
+                      }`}
                   >
                     {link.label}
                   </button>
@@ -102,8 +104,23 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
               </a>
             </div>
 
-            {/* Right: Actions (Search, Sizer, Wishlist, Bag) */}
-            <div className="flex items-center space-x-3 sm:space-x-5">
+            {/* Right: Actions (Search, Sizer, Wishlist, Bag, Store Manager) */}
+            <div className="flex items-center space-x-2.5 sm:space-x-4">
+              {/* Store Manager Button (Strictly only visible when logged in as authorized admin) */}
+              {isAdminLoggedIn && (
+                <button
+                  type="button"
+                  onClick={() => setIsStoreManagerOpen(true)}
+                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-noir-950 text-gold-400 hover:bg-gold-600 hover:text-white transition-all text-[10px] sm:text-[11px] uppercase tracking-wider font-medium shadow-sm border border-gold-400/40"
+                  title="Atelier Store Manager"
+                >
+                  <Sliders className="w-3.5 h-3.5 text-gold-400" />
+                  <span className="hidden sm:inline">Store Manager</span>
+                  <span className="sm:hidden">Manage</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse ml-0.5" />
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => setIsRingGuideOpen(true)}
@@ -149,6 +166,22 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                 {wishlist.length > 0 && (
                   <span className="absolute 0 top-0.5 right-0.5 w-4 h-4 bg-gold-500 text-white rounded-full text-[9px] font-sans flex items-center justify-center font-medium shadow-sm">
                     {wishlist.length}
+                  </span>
+                )}
+              </button>
+
+              {/* Bespoke Request Bag Trigger */}
+              <button
+                type="button"
+                onClick={() => setIsRequestCartOpen(true)}
+                className="p-1.5 text-noir-900 hover:text-gold-600 transition-colors relative flex items-center gap-1"
+                title="Bespoke Request Bag (Made-to-Order 50% Deposit)"
+                aria-label="Open Request Bag"
+              >
+                <Sparkles className="w-5 h-5 stroke-[1.5] text-gold-600" />
+                {requestCount > 0 && (
+                  <span className="absolute 0 top-0.5 right-0.5 w-4 h-4 bg-gold-600 text-sand-50 rounded-full text-[9px] font-sans flex items-center justify-center font-medium shadow-sm">
+                    {requestCount}
                   </span>
                 )}
               </button>
@@ -210,11 +243,10 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                   <button
                     key={link.id}
                     onClick={() => handleCategoryClick(link.id)}
-                    className={`block w-full text-left text-base uppercase tracking-wider py-1.5 font-light transition-colors ${
-                      activeCategory === link.id
-                        ? "text-gold-600 font-normal pl-2 border-l-2 border-gold-500"
-                        : "text-noir-900 hover:text-gold-600"
-                    }`}
+                    className={`block w-full text-left text-base uppercase tracking-wider py-1.5 font-light transition-colors ${activeCategory === link.id
+                      ? "text-gold-600 font-normal pl-2 border-l-2 border-gold-500"
+                      : "text-noir-900 hover:text-gold-600"
+                      }`}
                   >
                     {link.label}
                   </button>
@@ -223,6 +255,25 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
 
               {/* Quick Utility Links */}
               <div className="pt-4 border-t border-sand-200/80 space-y-3">
+                {/* Store Manager Mobile Trigger (Strictly only visible when logged in as authorized admin) */}
+                {isAdminLoggedIn && (
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setIsStoreManagerOpen(true);
+                    }}
+                    className="w-full flex items-center justify-between text-xs uppercase tracking-widest text-gold-900 bg-gold-400/15 border border-gold-400/40 p-2.5 font-medium transition-colors hover:bg-gold-400/25"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Sliders className="w-4 h-4 text-gold-600" />
+                      <span>Store Manager &amp; Inventory</span>
+                    </span>
+                    <span className="text-[10px] bg-emerald-700 text-white px-2 py-0.5 rounded-full font-sans font-normal">
+                      Admin
+                    </span>
+                  </button>
+                )}
+
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
@@ -251,6 +302,24 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                 >
                   <Compass className="w-4 h-4 text-gold-500" />
                   <span>Ring & Size Guide</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setIsRequestCartOpen(true);
+                  }}
+                  className="flex items-center justify-between w-full text-xs uppercase tracking-widest text-gold-800 hover:text-gold-900 py-1 font-medium"
+                >
+                  <span className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-gold-600" />
+                    <span>Request Bag (50% Deposit)</span>
+                  </span>
+                  {requestCount > 0 && (
+                    <span className="bg-gold-500 text-white text-[10px] px-2 py-0.5 rounded-full font-sans">
+                      {requestCount}
+                    </span>
+                  )}
                 </button>
                 <a
                   href="#brand-philosophy"

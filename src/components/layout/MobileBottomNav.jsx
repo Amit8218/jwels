@@ -1,7 +1,8 @@
 import React from "react";
-import { Sparkles, Grid, Heart, ShoppingBag, User } from "lucide-react";
+import { Sparkles, Grid, Heart, ShoppingBag, User, Sliders } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
+import { useProducts } from "../../context/ProductContext";
 
 export default function MobileBottomNav({ onSelectCategory, activeCategory }) {
   const {
@@ -12,6 +13,7 @@ export default function MobileBottomNav({ onSelectCategory, activeCategory }) {
   } = useCart();
 
   const { currentUser, setIsAccountModalOpen, setIsAuthModalOpen } = useAuth();
+  const { setIsStoreManagerOpen, isAdminLoggedIn } = useProducts();
 
   const scrollToShop = () => {
     const el = document.getElementById("shop-collection");
@@ -34,7 +36,7 @@ export default function MobileBottomNav({ onSelectCategory, activeCategory }) {
 
   return (
     <nav aria-label="Mobile Navigation" className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-sand-50/95 backdrop-blur-md border-t border-sand-200/90 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-safe">
-      <div className="grid grid-cols-5 h-14">
+      <div className={`grid ${isAdminLoggedIn ? "grid-cols-6" : "grid-cols-5"} h-14`}>
         {/* Home */}
         <button
           onClick={scrollToTop}
@@ -58,6 +60,20 @@ export default function MobileBottomNav({ onSelectCategory, activeCategory }) {
             Catalog
           </span>
         </button>
+
+        {/* Admin Store Manager - Strictly only rendered when logged in as admin */}
+        {isAdminLoggedIn && (
+          <button
+            onClick={() => setIsStoreManagerOpen(true)}
+            className="flex flex-col items-center justify-center transition-colors border-x border-sand-200/50 text-gold-700 hover:text-gold-900 bg-gold-400/15"
+            title="Store Manager (Admin Privileges Active)"
+          >
+            <Sliders className="w-4 h-4 stroke-[1.8] text-gold-600" />
+            <span className="text-[9px] uppercase tracking-wider font-medium mt-1">
+              Manage
+            </span>
+          </button>
+        )}
 
         {/* Saved (Wishlist) */}
         <button

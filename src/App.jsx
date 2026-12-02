@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { CartProvider, useCart } from "./context/CartContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ProductProvider, useProducts } from "./context/ProductContext";
 import AnnouncementBar from "./components/layout/AnnouncementBar";
 import Navbar from "./components/layout/Navbar";
 import MobileBottomNav from "./components/layout/MobileBottomNav";
@@ -16,13 +17,17 @@ import FilterSort from "./components/product/FilterSort";
 import QuickViewModal from "./components/product/QuickViewModal";
 import RingSizeGuideModal from "./components/product/RingSizeGuideModal";
 import CartDrawer from "./components/cart/CartDrawer";
+import RequestCartDrawer from "./components/cart/RequestCartDrawer";
 import WishlistDrawer from "./components/cart/WishlistDrawer";
 import CheckoutModal from "./components/cart/CheckoutModal";
+import RequestCheckoutModal from "./components/cart/RequestCheckoutModal";
 import AuthModal from "./components/account/AuthModal";
 import AccountModal from "./components/account/AccountModal";
+import StoreManagerModal from "./components/admin/StoreManagerModal";
+import ProductEditModal from "./components/admin/ProductEditModal";
 import Toast from "./components/common/Toast";
 
-import { PRODUCTS, CATEGORIES } from "./data/products";
+import { CATEGORIES } from "./data/products";
 
 function ShopContent() {
   const [activeCategory, setActiveCategory] = useState("all");
@@ -31,10 +36,11 @@ function ShopContent() {
   const [showInStockOnly, setShowInStockOnly] = useState(false);
 
   const { setIsRingGuideOpen } = useCart();
+  const { products, isOwnerMode, setIsStoreManagerOpen } = useProducts();
 
-  // Filtered and Sorted Products
+  // Filtered and Sorted Products from dynamic ProductContext
   const filteredProducts = useMemo(() => {
-    let result = [...PRODUCTS];
+    let result = [...products];
 
     // Filter by Category
     if (activeCategory !== "all") {
@@ -63,7 +69,7 @@ function ShopContent() {
     }
 
     return result;
-  }, [activeCategory, selectedMetal, sortBy, showInStockOnly]);
+  }, [products, activeCategory, selectedMetal, sortBy, showInStockOnly]);
 
   const scrollToShop = () => {
     const el = document.getElementById("shop-collection");
@@ -187,13 +193,17 @@ function ShopContent() {
 
       {/* Global Modals & Drawers */}
       <CartDrawer />
+      <RequestCartDrawer />
       <WishlistDrawer />
       <QuickViewModal />
       <CheckoutModal />
+      <RequestCheckoutModal />
       <RingSizeGuideModal />
       <SearchModal />
       <AuthModal />
       <AccountModal />
+      <StoreManagerModal />
+      <ProductEditModal />
     </div>
   );
 }
@@ -201,9 +211,11 @@ function ShopContent() {
 export default function App() {
   return (
     <AuthProvider>
-      <CartProvider>
-        <ShopContent />
-      </CartProvider>
+      <ProductProvider>
+        <CartProvider>
+          <ShopContent />
+        </CartProvider>
+      </ProductProvider>
     </AuthProvider>
   );
 }

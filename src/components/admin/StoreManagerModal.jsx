@@ -313,10 +313,10 @@ export default function StoreManagerModal() {
   const handleQuickRestock = async (productId, delta) => {
     const res = await adjustStock(productId, delta);
     if (res && res.success === false) {
-      showToast(res.error || "Failed to restock item.", "error");
+      showToast(res.error || "Failed to add stock.", "error");
       return;
     }
-    showToast(`Restocked +${delta} units to inventory.`);
+    showToast(`Added +${delta} unit${delta === 1 ? "" : "s"} to inventory.`);
     await loadDashboard();
   };
 
@@ -350,32 +350,43 @@ export default function StoreManagerModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-2 sm:p-4 md:p-6 bg-noir-950/80 backdrop-blur-md">
-      <div className="relative bg-sand-50 w-full max-w-7xl shadow-2xl border border-sand-300 overflow-hidden my-auto max-h-[94vh] flex flex-col animate-scale-up">
+    <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-1.5 sm:p-4 md:p-6 bg-noir-950/80 backdrop-blur-md">
+      <div className="relative bg-sand-50 w-full max-w-7xl shadow-2xl border border-sand-300 overflow-hidden my-auto h-[94dvh] sm:h-auto max-h-[94dvh] sm:max-h-[92vh] flex flex-col animate-scale-up">
         {/* Top Header */}
-        <div className="px-5 sm:px-7 py-4 sm:py-5 bg-sand-100/90 border-b border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-noir-950 text-gold-400 flex items-center justify-center font-serif text-lg font-bold shadow-sm border border-gold-400/30">
+        <div className="shrink-0 px-3.5 sm:px-7 py-3 sm:py-4 bg-sand-100/90 border-b border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-noir-950 text-gold-400 flex items-center justify-center font-serif text-base sm:text-lg font-bold shadow-sm border border-gold-400/30 shrink-0">
               ✦
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="font-serif text-xl sm:text-2xl text-noir-950 font-light">
-                  Atelier Admin &amp; Database Dashboard
+                <h2 className="font-serif text-lg sm:text-2xl text-noir-950 font-light truncate">
+                  Atelier Admin Dashboard
                 </h2>
-                <span className="bg-emerald-500/15 text-emerald-800 text-[10px] uppercase tracking-wider px-2.5 py-0.5 font-medium border border-emerald-400/40 flex items-center gap-1">
+                <span className="bg-emerald-500/15 text-emerald-800 text-[10px] uppercase tracking-wider px-2 py-0.5 font-medium border border-emerald-400/40 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                  <span>Admin: {adminUser?.name || "Authenticated"}</span>
+                  <span>{adminUser?.name || "Admin"}</span>
                 </span>
               </div>
-              <p className="text-xs text-stone-500 font-light mt-0.5">
+              <p className="hidden sm:block text-xs text-stone-500 font-light mt-0.5">
                 Direct SQLite control for users, stock inventory, orders, bespoke deposits, subscriptions &amp; staff
               </p>
             </div>
           </div>
 
-          {/* Top Actions: Add Piece & Toggle Owner Mode & Logout & Close */}
-          <div className="flex items-center gap-2.5 flex-wrap">
+          {/* Top Actions: Sync, Quick Edit, Add Piece, Logout & Close */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+            <button
+              type="button"
+              onClick={loadDashboard}
+              disabled={isDashboardLoading}
+              className="px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs uppercase tracking-wider bg-white text-noir-900 border border-sand-200 hover:bg-sand-100 flex items-center gap-1.5 transition-colors disabled:opacity-50"
+              title="Refresh live SQLite records"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-gold-600 ${isDashboardLoading ? "animate-spin" : ""}`} />
+              <span className="hidden md:inline">{isDashboardLoading ? "Syncing..." : "Sync DB"}</span>
+            </button>
+
             {/* Quick Edit Mode on Storefront Toggle */}
             <button
               type="button"
@@ -387,7 +398,7 @@ export default function StoreManagerModal() {
                     : "Storefront Quick-Edit Mode: HIDDEN (Clean customer view)"
                 );
               }}
-              className={`px-3 py-2 text-xs uppercase tracking-wider flex items-center gap-1.5 border transition-all ${
+              className={`px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs uppercase tracking-wider flex items-center gap-1.5 border transition-all ${
                 isOwnerMode
                   ? "bg-amber-100 text-amber-900 border-amber-300 font-medium"
                   : "bg-white text-stone-600 border-sand-200 hover:bg-sand-100"
@@ -395,24 +406,24 @@ export default function StoreManagerModal() {
               title="Toggle Quick Edit buttons on live product cards"
             >
               <Edit3 className="w-3.5 h-3.5 text-amber-600" />
-              <span>Quick Edit on Shop: {isOwnerMode ? "ON" : "OFF"}</span>
+              <span>Quick Edit: {isOwnerMode ? "ON" : "OFF"}</span>
             </button>
 
             {/* Add New Piece Button */}
             <button
               type="button"
               onClick={handleOpenAdd}
-              className="bg-noir-950 text-sand-50 hover:bg-gold-600 px-4 py-2 text-xs uppercase tracking-widest font-light flex items-center gap-1.5 transition-colors shadow-sm"
+              className="bg-noir-950 text-sand-50 hover:bg-gold-600 px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest font-light flex items-center gap-1.5 transition-colors shadow-sm"
             >
-              <Plus className="w-4 h-4 text-gold-400" />
-              <span>+ Add New Piece</span>
+              <Plus className="w-3.5 h-3.5 text-gold-400" />
+              <span>Add New Piece</span>
             </button>
 
             {/* Admin Logout Button */}
             <button
               type="button"
               onClick={handleAdminLogout}
-              className="px-3 py-2 text-xs uppercase tracking-wider text-stone-600 hover:text-rose-700 bg-sand-200/70 hover:bg-rose-50 border border-sand-300 transition-colors flex items-center gap-1"
+              className="px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs uppercase tracking-wider text-stone-600 hover:text-rose-700 bg-sand-200/70 hover:bg-rose-50 border border-sand-300 transition-colors flex items-center gap-1"
               title="Lock Admin session and return to customer view"
             >
               <LogOut className="w-3.5 h-3.5 text-stone-500 hover:text-rose-600" />
@@ -423,40 +434,40 @@ export default function StoreManagerModal() {
             <button
               type="button"
               onClick={() => setIsStoreManagerOpen(false)}
-              className="w-8 h-8 rounded-full bg-sand-200/80 hover:bg-noir-950 hover:text-sand-50 flex items-center justify-center text-noir-800 transition-colors"
+              className="w-8 h-8 rounded-full bg-sand-200/80 hover:bg-noir-950 hover:text-sand-50 flex items-center justify-center text-noir-800 transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* View Switcher Tabs: Overview, Inventory, Orders, Bespoke, Users, Subscribers, Staff */}
-        <div className="flex overflow-x-auto whitespace-nowrap border-b border-sand-200 bg-sand-100/50 text-[11px] uppercase tracking-wider font-light px-4 sm:px-7">
+        {/* View Switcher Tabs: Wraps cleanly on narrow phones so every tab stays 100% visible */}
+        <div className="shrink-0 flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-sand-200 bg-sand-100/70 px-3 sm:px-7 py-2 sm:py-2.5 text-[10px] sm:text-[11px] uppercase tracking-wider font-light">
           <button
             type="button"
             onClick={() => setActiveView("overview")}
-            className={`py-3 px-3.5 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-sm border transition-all flex items-center gap-1.5 ${
               activeView === "overview"
-                ? "border-noir-950 text-noir-950 font-medium bg-sand-50"
-                : "border-transparent text-stone-500 hover:text-stone-900"
+                ? "bg-noir-950 text-sand-50 border-noir-950 font-medium shadow-sm"
+                : "bg-white text-stone-600 border-sand-200 hover:border-gold-400 hover:text-noir-950"
             }`}
           >
-            <LayoutDashboard className="w-3.5 h-3.5 text-gold-600" />
+            <LayoutDashboard className={`w-3.5 h-3.5 ${activeView === "overview" ? "text-gold-400" : "text-gold-600"}`} />
             <span>Overview</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveView("inventory")}
-            className={`py-3 px-3.5 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-sm border transition-all flex items-center gap-1.5 ${
               activeView === "inventory"
-                ? "border-noir-950 text-noir-950 font-medium bg-sand-50"
-                : "border-transparent text-stone-500 hover:text-stone-900"
+                ? "bg-noir-950 text-sand-50 border-noir-950 font-medium shadow-sm"
+                : "bg-white text-stone-600 border-sand-200 hover:border-gold-400 hover:text-noir-950"
             }`}
           >
-            <Package className="w-3.5 h-3.5 text-gold-600" />
-            <span>Catalogue &amp; Stock</span>
-            <span className="text-[10px] bg-sand-200 text-stone-600 px-1.5 py-0.5 rounded font-sans">
+            <Package className={`w-3.5 h-3.5 ${activeView === "inventory" ? "text-gold-400" : "text-gold-600"}`} />
+            <span>Stock</span>
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-sans ${activeView === "inventory" ? "bg-white/15 text-sand-100" : "bg-sand-200 text-stone-700"}`}>
               {products.length}
             </span>
           </button>
@@ -464,15 +475,15 @@ export default function StoreManagerModal() {
           <button
             type="button"
             onClick={() => setActiveView("orders")}
-            className={`py-3 px-3.5 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-sm border transition-all flex items-center gap-1.5 ${
               activeView === "orders"
-                ? "border-noir-950 text-noir-950 font-medium bg-sand-50"
-                : "border-transparent text-stone-500 hover:text-stone-900"
+                ? "bg-noir-950 text-sand-50 border-noir-950 font-medium shadow-sm"
+                : "bg-white text-stone-600 border-sand-200 hover:border-gold-400 hover:text-noir-950"
             }`}
           >
-            <Receipt className="w-3.5 h-3.5 text-gold-600" />
+            <Receipt className={`w-3.5 h-3.5 ${activeView === "orders" ? "text-gold-400" : "text-gold-600"}`} />
             <span>Orders</span>
-            <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-sans font-medium">
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-sans font-medium ${activeView === "orders" ? "bg-emerald-500/30 text-emerald-200" : "bg-emerald-100 text-emerald-800"}`}>
               {dashboardData.orders.length}
             </span>
           </button>
@@ -480,15 +491,15 @@ export default function StoreManagerModal() {
           <button
             type="button"
             onClick={() => setActiveView("requests")}
-            className={`py-3 px-3.5 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-sm border transition-all flex items-center gap-1.5 ${
               activeView === "requests"
-                ? "border-noir-950 text-noir-950 font-medium bg-sand-50"
-                : "border-transparent text-stone-500 hover:text-stone-900"
+                ? "bg-noir-950 text-sand-50 border-noir-950 font-medium shadow-sm"
+                : "bg-white text-stone-600 border-sand-200 hover:border-gold-400 hover:text-noir-950"
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-gold-600" />
-            <span>Bespoke 50%</span>
-            <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-sans font-medium">
+            <Sparkles className={`w-3.5 h-3.5 ${activeView === "requests" ? "text-gold-400" : "text-gold-600"}`} />
+            <span>Bespoke</span>
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-sans font-medium ${activeView === "requests" ? "bg-amber-500/30 text-amber-200" : "bg-amber-100 text-amber-800"}`}>
               {dashboardData.customRequests.length}
             </span>
           </button>
@@ -496,15 +507,15 @@ export default function StoreManagerModal() {
           <button
             type="button"
             onClick={() => setActiveView("users")}
-            className={`py-3 px-3.5 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-sm border transition-all flex items-center gap-1.5 ${
               activeView === "users"
-                ? "border-noir-950 text-noir-950 font-medium bg-sand-50"
-                : "border-transparent text-stone-500 hover:text-stone-900"
+                ? "bg-noir-950 text-sand-50 border-noir-950 font-medium shadow-sm"
+                : "bg-white text-stone-600 border-sand-200 hover:border-gold-400 hover:text-noir-950"
             }`}
           >
-            <Users className="w-3.5 h-3.5 text-gold-600" />
-            <span>Users DB</span>
-            <span className="text-[10px] bg-sand-200 text-stone-600 px-1.5 py-0.5 rounded font-sans">
+            <Users className={`w-3.5 h-3.5 ${activeView === "users" ? "text-gold-400" : "text-gold-600"}`} />
+            <span>Users</span>
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-sans ${activeView === "users" ? "bg-white/15 text-sand-100" : "bg-sand-200 text-stone-700"}`}>
               {dashboardData.users.length}
             </span>
           </button>
@@ -512,15 +523,15 @@ export default function StoreManagerModal() {
           <button
             type="button"
             onClick={() => setActiveView("subscribers")}
-            className={`py-3 px-3.5 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-sm border transition-all flex items-center gap-1.5 ${
               activeView === "subscribers"
-                ? "border-noir-950 text-noir-950 font-medium bg-sand-50"
-                : "border-transparent text-stone-500 hover:text-stone-900"
+                ? "bg-noir-950 text-sand-50 border-noir-950 font-medium shadow-sm"
+                : "bg-white text-stone-600 border-sand-200 hover:border-gold-400 hover:text-noir-950"
             }`}
           >
-            <Mail className="w-3.5 h-3.5 text-gold-600" />
-            <span>Subscriptions</span>
-            <span className="text-[10px] bg-sand-200 text-stone-600 px-1.5 py-0.5 rounded font-sans">
+            <Mail className={`w-3.5 h-3.5 ${activeView === "subscribers" ? "text-gold-400" : "text-gold-600"}`} />
+            <span>Subscribers</span>
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-sans ${activeView === "subscribers" ? "bg-white/15 text-sand-100" : "bg-sand-200 text-stone-700"}`}>
               {dashboardData.subscribers.length}
             </span>
           </button>
@@ -528,36 +539,34 @@ export default function StoreManagerModal() {
           <button
             type="button"
             onClick={() => setActiveView("staff")}
-            className={`py-3 px-3.5 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-sm border transition-all flex items-center gap-1.5 ${
               activeView === "staff"
-                ? "border-noir-950 text-noir-950 font-medium bg-sand-50"
-                : "border-transparent text-stone-500 hover:text-stone-900"
+                ? "bg-noir-950 text-sand-50 border-noir-950 font-medium shadow-sm"
+                : "bg-white text-stone-600 border-sand-200 hover:border-gold-400 hover:text-noir-950"
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-gold-600" />
-            <span>Staff Access</span>
-            <span className="text-[10px] bg-gold-400/20 text-gold-800 px-1.5 py-0.5 rounded font-sans font-medium">
+            <ShieldCheck className={`w-3.5 h-3.5 ${activeView === "staff" ? "text-gold-400" : "text-gold-600"}`} />
+            <span>Staff</span>
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-sans font-medium ${activeView === "staff" ? "bg-gold-500/30 text-gold-200" : "bg-gold-400/20 text-gold-800"}`}>
               {authorizedAdmins?.length || 1}
             </span>
           </button>
         </div>
 
         {activeView === "overview" && (
-          <div className="flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto">
             <DashboardOverviewPanel
               metrics={dashboardData.metrics}
               orders={dashboardData.orders}
               products={products}
               onNavigateTab={setActiveView}
               onQuickRestock={handleQuickRestock}
-              onRefresh={loadDashboard}
-              isRefreshing={isDashboardLoading}
             />
           </div>
         )}
 
         {activeView === "inventory" && (
-          <>
+          <div className="min-h-0 flex-1 overflow-y-auto">
             {/* Live KPI Metric Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 p-4 sm:px-7 bg-white border-b border-sand-200">
           <div className="p-3 bg-sand-50 border border-sand-200">
@@ -736,7 +745,7 @@ export default function StoreManagerModal() {
         </div>
 
         {/* Product Items Table / List */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-7">
+        <div className="p-4 sm:p-7">
           {adminFilteredProducts.length === 0 ? (
             <div className="py-16 text-center bg-white border border-sand-200">
               <p className="font-serif text-lg text-stone-600">No jewellery pieces match your criteria.</p>
@@ -1012,11 +1021,11 @@ export default function StoreManagerModal() {
             </div>
           )}
         </div>
-      </>
+      </div>
     )}
 
     {activeView === "orders" && (
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <OrdersManagementPanel
           orders={dashboardData.orders}
           onUpdateOrderStatus={handleUpdateOrderStatus}
@@ -1026,7 +1035,7 @@ export default function StoreManagerModal() {
     )}
 
     {activeView === "requests" && (
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <BespokeRequestsPanel
           customRequests={dashboardData.customRequests}
           onUpdateRequestStatus={handleUpdateRequestStatus}
@@ -1036,7 +1045,7 @@ export default function StoreManagerModal() {
     )}
 
     {activeView === "users" && (
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <UsersDatabasePanel
           users={dashboardData.users}
           onUpdateUser={handleUpdateUser}
@@ -1046,7 +1055,7 @@ export default function StoreManagerModal() {
     )}
 
     {activeView === "subscribers" && (
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <SubscribersPanel
           subscribers={dashboardData.subscribers}
           onDeleteSubscriber={handleDeleteSubscriber}
@@ -1057,7 +1066,7 @@ export default function StoreManagerModal() {
 
     {activeView === "staff" && (
       /* Staff & Admin Access Management View */
-      <div className="flex-1 overflow-y-auto p-4 sm:p-7 space-y-6">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-7 space-y-6">
         {/* Header Card */}
         <div className="bg-sand-100/70 p-5 sm:p-6 border border-sand-300">
           <div className="flex items-center gap-2.5 mb-2">
@@ -1210,7 +1219,7 @@ export default function StoreManagerModal() {
     )}
 
     {/* Bottom Bar: Catalog Reset & Summary */}
-    <div className="p-4 sm:px-7 bg-sand-100/80 border-t border-sand-200 flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500">
+    <div className="shrink-0 p-3 sm:px-7 sm:py-3.5 bg-sand-100/80 border-t border-sand-200 flex flex-wrap items-center justify-between gap-2.5 text-xs text-stone-500">
       <div className="flex items-center gap-4">
         {activeView === "inventory" ? (
           <>

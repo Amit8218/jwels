@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Sparkles, ShieldCheck, Award } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 
 export default function Hero({ onExploreClick, onBestsellerClick }) {
   return (
@@ -22,10 +22,6 @@ export default function Hero({ onExploreClick, onBestsellerClick }) {
               </span>
             </h1>
 
-            <p className="text-xs sm:text-sm md:text-base text-stone-600 font-light max-w-xl mx-auto lg:mx-0 leading-relaxed">
-              Architecturally sculpted in 2.5 microns thick 18k gold vermeil and recycled 925 sterling silver. Thoughtfully designed for everyday rituals without the 10x traditional retail markups.
-            </p>
-
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
               <button
@@ -44,34 +40,6 @@ export default function Hero({ onExploreClick, onBestsellerClick }) {
               >
                 Explore Bestsellers
               </button>
-            </div>
-
-            {/* Micro Trust Indicators */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-6 border-t border-sand-200/80 text-center lg:text-left">
-              <div>
-                <p className="font-serif text-lg sm:text-xl text-noir-950 font-normal">
-                  2.5 Micron
-                </p>
-                <p className="text-[10px] sm:text-[11px] text-stone-500 font-light">
-                  18K Gold Vermeil
-                </p>
-              </div>
-              <div>
-                <p className="font-serif text-lg sm:text-xl text-noir-950 font-normal">
-                  100% Recycled
-                </p>
-                <p className="text-[10px] sm:text-[11px] text-stone-500 font-light">
-                  Eco 925 Sterling Silver
-                </p>
-              </div>
-              <div>
-                <p className="font-serif text-lg sm:text-xl text-noir-950 font-normal">
-                  365 Days
-                </p>
-                <p className="text-[10px] sm:text-[11px] text-stone-500 font-light">
-                  Tarnish Protection
-                </p>
-              </div>
             </div>
           </div>
 

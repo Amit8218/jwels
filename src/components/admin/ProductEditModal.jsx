@@ -46,14 +46,6 @@ const BADGE_OPTIONS = [
   "Atelier Exclusive",
 ];
 
-const PRESET_METALS = [
-  "18K Gold Vermeil",
-  "925 Sterling Silver",
-  "Rose Gold Vermeil",
-  "Solid 14K Gold",
-  "Matte Obsidian Black",
-];
-
 const SAMPLE_PHOTO_PRESETS = [
   {
     name: "Solitaire Pendant",
@@ -102,19 +94,13 @@ export default function ProductEditModal() {
     stockQuantity: 10,
     availabilityMode: "auto", // 'auto' | 'force_in_stock' | 'force_sold_out'
     images: [],
-    metals: ["18K Gold Vermeil", "925 Sterling Silver"],
+    metals: ["18K Gold Vermeil"],
     sizes: ["US 6", "US 7", "US 8"],
     description: "",
-    details: [
-      "Solid 925 Recycled Sterling Silver Core",
-      "Thick 2.5 Micron 18K Gold Vermeil Plating",
-      "Hypoallergenic & Nickel-Free",
-    ],
+    details: [],
   });
 
   const [newImageUrl, setNewImageUrl] = useState("");
-  const [newDetailText, setNewDetailText] = useState("");
-  const [newCustomMetal, setNewCustomMetal] = useState("");
   const [newCustomSize, setNewCustomSize] = useState("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -131,7 +117,9 @@ export default function ProductEditModal() {
         stockQuantity: editingProduct.stockQuantity !== undefined ? Number(editingProduct.stockQuantity) : 10,
         availabilityMode: editingProduct.availabilityMode || "auto",
         images: Array.isArray(editingProduct.images) ? [...editingProduct.images] : [],
-        metals: Array.isArray(editingProduct.metals) ? [...editingProduct.metals] : ["18K Gold Vermeil"],
+        metals: Array.isArray(editingProduct.metals) && editingProduct.metals.length > 0
+          ? [...editingProduct.metals]
+          : ["18K Gold Vermeil"],
         sizes: Array.isArray(editingProduct.sizes) ? [...editingProduct.sizes] : ["One Size"],
         description: editingProduct.description || "",
         details: Array.isArray(editingProduct.details) ? [...editingProduct.details] : [],
@@ -148,14 +136,10 @@ export default function ProductEditModal() {
         stockQuantity: 12,
         availabilityMode: "auto",
         images: [SAMPLE_PHOTO_PRESETS[0].url],
-        metals: ["18K Gold Vermeil", "925 Sterling Silver"],
+        metals: ["18K Gold Vermeil"],
         sizes: ["16-18 Inch Adjustable"],
         description: "Handcrafted with architectural precision for the modern minimalist atelier.",
-        details: [
-          "Core: 925 Recycled Sterling Silver",
-          "Plating: 2.5 Micron 18k Thick Gold Vermeil",
-          "Hypoallergenic, Nickel-free & Tarnish Resistant",
-        ],
+        details: [],
       });
       setShowDeleteConfirm(false);
     }
@@ -258,35 +242,6 @@ export default function ProductEditModal() {
     showToast("Preset atelier photo added.");
   };
 
-  // Toggle Metal
-  const handleToggleMetal = (metal) => {
-    setFormData((prev) => {
-      const exists = prev.metals.includes(metal);
-      if (exists) {
-        if (prev.metals.length <= 1) {
-          showToast("At least one metal finish is required.", "error");
-          return prev;
-        }
-        return { ...prev, metals: prev.metals.filter((m) => m !== metal) };
-      } else {
-        return { ...prev, metals: [...prev.metals, metal] };
-      }
-    });
-  };
-
-  // Add Custom Metal
-  const handleAddCustomMetal = () => {
-    const clean = sanitizeText(newCustomMetal, 80);
-    if (!clean) return;
-    if (!formData.metals.includes(clean)) {
-      setFormData((prev) => ({
-        ...prev,
-        metals: [...prev.metals, clean],
-      }));
-    }
-    setNewCustomMetal("");
-  };
-
   // Add Size
   const handleAddSize = () => {
     const clean = sanitizeText(newCustomSize, 60);
@@ -309,25 +264,6 @@ export default function ProductEditModal() {
     setFormData((prev) => ({
       ...prev,
       sizes: prev.sizes.filter((s) => s !== sizeToRemove),
-    }));
-  };
-
-  // Add Specification Detail
-  const handleAddDetail = () => {
-    const clean = sanitizeText(newDetailText, 300);
-    if (!clean) return;
-    setFormData((prev) => ({
-      ...prev,
-      details: [...prev.details, clean],
-    }));
-    setNewDetailText("");
-  };
-
-  // Remove Specification Detail
-  const handleRemoveDetail = (index) => {
-    setFormData((prev) => ({
-      ...prev,
-      details: prev.details.filter((_, idx) => idx !== index),
     }));
   };
 
@@ -410,7 +346,7 @@ export default function ProductEditModal() {
     <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-2 sm:p-4 md:p-6 bg-noir-950/75 backdrop-blur-sm">
       <div className="relative bg-sand-50 w-full max-w-4xl shadow-2xl border border-sand-200 overflow-hidden my-auto max-h-[92vh] flex flex-col animate-scale-up">
         {/* Header */}
-        <div className="px-5 py-4 bg-sand-100 border-b border-sand-200 flex items-center justify-between">
+        <div className="shrink-0 px-4 sm:px-5 py-3.5 sm:py-4 bg-sand-100 border-b border-sand-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-full bg-noir-950 text-gold-400 flex items-center justify-center font-serif text-sm font-semibold">
               ✦
@@ -437,7 +373,7 @@ export default function ProductEditModal() {
         </div>
 
         {/* Scrollable Form Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-7 space-y-6">
           <form id="product-editor-form" onSubmit={handleSave} className="space-y-6">
             {/* Top Grid: Basic Info & Live Preview side-by-side on larger screens */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -924,155 +860,65 @@ export default function ProductEditModal() {
               </div>
             </div>
 
-            {/* Metals & Sizing Options */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Metals */}
-              <div className="p-4 bg-white border border-sand-200 space-y-2.5">
-                <label className="block text-xs uppercase tracking-wider text-noir-900 font-medium">
-                  Precious Metal Finishes
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {PRESET_METALS.map((metal) => {
-                    const isSelected = formData.metals.includes(metal);
-                    return (
-                      <button
-                        key={metal}
-                        type="button"
-                        onClick={() => handleToggleMetal(metal)}
-                        className={`px-2.5 py-1 text-[11px] transition-colors border ${
-                          isSelected
-                            ? "bg-noir-950 text-sand-50 border-noir-950 font-medium"
-                            : "bg-sand-50 text-stone-600 border-sand-200 hover:bg-sand-100"
-                        }`}
-                      >
-                        {isSelected && <Check className="w-3 h-3 inline mr-1" />}
-                        {metal}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex gap-2 pt-2">
-                  <input
-                    type="text"
-                    placeholder="Add custom metal finish..."
-                    value={newCustomMetal}
-                    onChange={(e) => setNewCustomMetal(e.target.value)}
-                    className="flex-1 bg-sand-50 border border-sand-200 px-2.5 py-1 text-xs text-noir-900 font-light"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddCustomMetal}
-                    className="bg-sand-200 hover:bg-noir-950 hover:text-sand-50 px-2.5 py-1 text-xs uppercase"
+            {/* Sizing Options */}
+            <div className="p-4 bg-white border border-sand-200 space-y-2.5">
+              <label className="block text-xs uppercase tracking-wider text-noir-900 font-medium">
+                Available Sizes / Dimensions
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {formData.sizes.map((size) => (
+                  <span
+                    key={size}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-sand-100 border border-sand-200 text-noir-900"
                   >
-                    Add
-                  </button>
-                </div>
+                    <span>{size}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSize(size)}
+                      className="text-stone-400 hover:text-rose-600"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
               </div>
 
-              {/* Sizes */}
-              <div className="p-4 bg-white border border-sand-200 space-y-2.5">
-                <label className="block text-xs uppercase tracking-wider text-noir-900 font-medium">
-                  Available Sizes / Dimensions
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {formData.sizes.map((size) => (
-                    <span
-                      key={size}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-sand-100 border border-sand-200 text-noir-900"
-                    >
-                      <span>{size}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveSize(size)}
-                        className="text-stone-400 hover:text-rose-600"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex gap-2 pt-2">
-                  <input
-                    type="text"
-                    placeholder="e.g. US 9, 16 Inch, Small..."
-                    value={newCustomSize}
-                    onChange={(e) => setNewCustomSize(e.target.value)}
-                    className="flex-1 bg-sand-50 border border-sand-200 px-2.5 py-1 text-xs text-noir-900 font-light"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddSize}
-                    className="bg-sand-200 hover:bg-noir-950 hover:text-sand-50 px-2.5 py-1 text-xs uppercase"
-                  >
-                    Add
-                  </button>
-                </div>
+              <div className="flex gap-2 pt-2">
+                <input
+                  type="text"
+                  placeholder="e.g. US 9, 16 Inch, Small..."
+                  value={newCustomSize}
+                  onChange={(e) => setNewCustomSize(e.target.value)}
+                  className="flex-1 bg-sand-50 border border-sand-200 px-2.5 py-1 text-xs text-noir-900 font-light"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddSize}
+                  className="bg-sand-200 hover:bg-noir-950 hover:text-sand-50 px-2.5 py-1 text-xs uppercase"
+                >
+                  Add
+                </button>
               </div>
             </div>
 
-            {/* Description & Craftsmanship Details */}
-            <div className="p-4 bg-white border border-sand-200 space-y-3">
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-noir-900 font-medium mb-1.5">
-                  Editorial Brand Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Describe the aesthetic, inspiration, and drape of this piece..."
-                  className="w-full bg-sand-50 border border-sand-200 p-3 text-xs text-noir-950 font-light focus:outline-none focus:border-gold-500"
-                />
-              </div>
-
-              {/* Craft Specifications */}
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider text-stone-600 font-medium mb-1.5">
-                  Craft Specifications (Bullet Points)
-                </label>
-                <div className="space-y-1.5 mb-2">
-                  {formData.details.map((detail, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center justify-between gap-2 p-2 bg-sand-50 border border-sand-200 text-xs text-stone-700"
-                    >
-                      <span className="flex-1 truncate">• {detail}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveDetail(idx)}
-                        className="text-stone-400 hover:text-rose-600"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="e.g. Core: Solid 925 Recycled Sterling Silver..."
-                    value={newDetailText}
-                    onChange={(e) => setNewDetailText(e.target.value)}
-                    className="flex-1 bg-sand-50 border border-sand-200 px-3 py-1.5 text-xs text-noir-900 font-light"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddDetail}
-                    className="bg-sand-200 hover:bg-noir-950 hover:text-sand-50 px-3 py-1.5 text-xs uppercase"
-                  >
-                    Add Bullet
-                  </button>
-                </div>
-              </div>
+            {/* Editorial Brand Description */}
+            <div className="p-4 bg-white border border-sand-200">
+              <label className="block text-xs uppercase tracking-wider text-noir-900 font-medium mb-1.5">
+                Editorial Brand Description
+              </label>
+              <textarea
+                rows={3}
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                placeholder="Describe the aesthetic, inspiration, and drape of this piece..."
+                className="w-full bg-sand-50 border border-sand-200 p-3 text-xs text-noir-950 font-light focus:outline-none focus:border-gold-500"
+              />
             </div>
           </form>
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 sm:p-5 bg-sand-100 border-t border-sand-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="shrink-0 p-4 sm:p-5 bg-sand-100 border-t border-sand-200 flex flex-wrap items-center justify-between gap-3">
           <div>
             {isEditing && (
               <>

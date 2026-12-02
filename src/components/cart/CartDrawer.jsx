@@ -330,7 +330,7 @@ export default function CartDrawer() {
             </div>
 
             <p className="text-[10px] text-center text-stone-400 font-light tracking-wide">
-              SSL 256-Bit Encrypted • 7-Day Exchange Guarantee
+              SSL 256-Bit Encrypted Checkout • Quality Checked Atelier Dispatch
             </p>
           </div>
         )}

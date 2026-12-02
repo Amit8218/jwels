@@ -429,7 +429,7 @@ export const FAQS = [
   },
   {
     q: "What is your shipping timeline & return policy?",
-    a: "We offer complimentary express courier shipping across India on orders above ₹2,499. Orders ship within 24-48 hours with door-to-door tracking. We offer a no-questions-asked 7-day exchange window and a complimentary 1-Year Tarnish Protection Warranty."
+    a: "We offer complimentary express courier shipping across India on orders above ₹2,499. Orders ship within 24-48 hours with door-to-door tracking. To maintain the quality and experience we don't encourage item return."
   },
   {
     q: "How do I choose my ring size?",

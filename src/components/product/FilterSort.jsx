@@ -1,29 +1,23 @@
 import React from "react";
-import { SlidersHorizontal, ArrowUpDown, X } from "lucide-react";
+import { ArrowUpDown, X } from "lucide-react";
 
 export default function FilterSort({
   categories,
   activeCategory,
   onSelectCategory,
-  selectedMetal,
-  onSelectMetal,
   sortBy,
   onSelectSort,
   showInStockOnly,
   onToggleInStock,
   totalItems
 }) {
-  const metals = ["All Metals", "18K Gold Vermeil", "925 Sterling Silver", "Rose Gold"];
-
   const hasActiveFilters =
     activeCategory !== "all" ||
-    selectedMetal !== "All Metals" ||
     showInStockOnly ||
     sortBy !== "featured";
 
   const resetFilters = () => {
     onSelectCategory("all");
-    onSelectMetal("All Metals");
     if (showInStockOnly) onToggleInStock();
     onSelectSort("featured");
   };
@@ -50,28 +44,8 @@ export default function FilterSort({
         })}
       </div>
 
-      {/* Secondary Controls Bar: Metal, Sort, Stock Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-sand-200/60">
-        {/* Metal Filters */}
-        <div className="flex items-center gap-1.5 overflow-x-auto">
-          <span className="text-[11px] uppercase tracking-wider text-sand-400 font-light hidden sm:inline mr-1">
-            Finish:
-          </span>
-          {metals.map((metal) => (
-            <button
-              key={metal}
-              onClick={() => onSelectMetal(metal)}
-              className={`text-[11px] px-2.5 py-1 border transition-all ${
-                selectedMetal === metal
-                  ? "border-gold-500 bg-gold-100/70 text-noir-900 font-medium"
-                  : "border-transparent text-stone-600 hover:text-noir-900"
-              }`}
-            >
-              {metal}
-            </button>
-          ))}
-        </div>
-
+      {/* Secondary Controls Bar: Stock Toggle & Sort */}
+      <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-sand-200/60">
         {/* Right side: In-stock checkbox & Sort Dropdown */}
         <div className="flex items-center gap-4 ml-auto">
           {/* In Stock toggle */}

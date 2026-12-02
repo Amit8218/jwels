@@ -31,7 +31,6 @@ import { CATEGORIES } from "./data/products";
 
 function ShopContent() {
   const [activeCategory, setActiveCategory] = useState("all");
-  const [selectedMetal, setSelectedMetal] = useState("All Metals");
   const [sortBy, setSortBy] = useState("featured");
   const [showInStockOnly, setShowInStockOnly] = useState(false);
 
@@ -45,13 +44,6 @@ function ShopContent() {
     // Filter by Category
     if (activeCategory !== "all") {
       result = result.filter((p) => p.category === activeCategory);
-    }
-
-    // Filter by Metal
-    if (selectedMetal !== "All Metals") {
-      result = result.filter((p) =>
-        p.metals.some((m) => m.toLowerCase().includes(selectedMetal.toLowerCase()))
-      );
     }
 
     // Filter by In-Stock
@@ -69,7 +61,7 @@ function ShopContent() {
     }
 
     return result;
-  }, [products, activeCategory, selectedMetal, sortBy, showInStockOnly]);
+  }, [products, activeCategory, sortBy, showInStockOnly]);
 
   const scrollToShop = () => {
     const el = document.getElementById("shop-collection");
@@ -80,7 +72,6 @@ function ShopContent() {
 
   const handleBestsellersFilter = () => {
     setActiveCategory("all");
-    setSelectedMetal("All Metals");
     setSortBy("rating");
     scrollToShop();
   };
@@ -134,8 +125,6 @@ function ShopContent() {
               categories={CATEGORIES}
               activeCategory={activeCategory}
               onSelectCategory={setActiveCategory}
-              selectedMetal={selectedMetal}
-              onSelectMetal={setSelectedMetal}
               sortBy={sortBy}
               onSelectSort={setSortBy}
               showInStockOnly={showInStockOnly}
@@ -153,7 +142,6 @@ function ShopContent() {
                   type="button"
                   onClick={() => {
                     setActiveCategory("all");
-                    setSelectedMetal("All Metals");
                     setShowInStockOnly(false);
                     setSortBy("featured");
                   }}

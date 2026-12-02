@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, ShieldCheck, RefreshCw, Sparkles, Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { InstagramIcon } from "../common/Icons";
 import { useCart } from "../../context/CartContext";
 import { apiPost } from "../../utils/api";
@@ -24,55 +24,14 @@ export default function Footer({ onOpenRingGuide }) {
   return (
     <footer className="bg-noir-950 text-sand-100 pt-16 pb-24 lg:pb-16 border-t border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Value Proposition Badges */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pb-14 border-b border-white/10 text-center">
-          <div className="flex flex-col items-center">
-            <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center mb-3 text-gold-400">
-              <Sparkles className="w-5 h-5 stroke-[1.5]" />
-            </div>
-            <h4 className="text-xs uppercase tracking-widest font-medium text-sand-100 mb-1">
-              18K Solid & Vermeil
-            </h4>
-            <p className="text-[11px] text-sand-400 font-light max-w-[180px]">
-              2.5 microns thick gold over recycled 925 sterling silver
-            </p>
-          </div>
-
-          <div className="flex flex-col items-center">
-            <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center mb-3 text-gold-400">
-              <ShieldCheck className="w-5 h-5 stroke-[1.5]" />
-            </div>
-            <h4 className="text-xs uppercase tracking-widest font-medium text-sand-100 mb-1">
-              1-Year Warranty
-            </h4>
-            <p className="text-[11px] text-sand-400 font-light max-w-[180px]">
-              Complimentary tarnish protection guarantee on every piece
-            </p>
-          </div>
-
-          <div className="flex flex-col items-center">
-            <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center mb-3 text-gold-400">
-              <RefreshCw className="w-5 h-5 stroke-[1.5]" />
-            </div>
-            <h4 className="text-xs uppercase tracking-widest font-medium text-sand-100 mb-1">
-              Hassle-Free Returns
-            </h4>
-            <p className="text-[11px] text-sand-400 font-light max-w-[180px]">
-              7-day exchange window with doorstep reverse pickup
-            </p>
-          </div>
-
-          <div className="flex flex-col items-center">
-            <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center mb-3 text-gold-400">
-              <InstagramIcon className="w-5 h-5 stroke-[1.5]" />
-            </div>
-            <h4 className="text-xs uppercase tracking-widest font-medium text-sand-100 mb-1">
-              Instagram Concierge
-            </h4>
-            <p className="text-[11px] text-sand-400 font-light max-w-[180px]">
-              DM us @aura.atelier or tap for instant WhatsApp assistance
-            </p>
-          </div>
+        {/* Quality & Return Policy Notice */}
+        <div className="pb-12 border-b border-white/10 text-center max-w-2xl mx-auto">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-gold-400 font-medium mb-2">
+            Atelier Quality Commitment
+          </p>
+          <p className="font-serif text-base sm:text-lg text-sand-100 font-light italic">
+            &ldquo;To maintain the quality and experience we don&apos;t encourage item return.&rdquo;
+          </p>
         </div>
 
         {/* Main Footer Links & Newsletter */}

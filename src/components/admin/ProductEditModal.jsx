@@ -375,10 +375,8 @@ export default function ProductEditModal() {
         {/* Scrollable Form Body */}
         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-7 space-y-6">
           <form id="product-editor-form" onSubmit={handleSave} className="space-y-6">
-            {/* Top Grid: Basic Info & Live Preview side-by-side on larger screens */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* Form Fields Column */}
-              <div className="lg:col-span-7 space-y-5">
+            {/* Primary Details, Pricing & Inventory */}
+            <div className="space-y-5">
                 {/* Product Name */}
                 <div>
                   <label className="block text-xs uppercase tracking-wider text-noir-900 font-medium mb-1.5">
@@ -663,79 +661,6 @@ export default function ProductEditModal() {
                   </div>
                 </div>
               </div>
-
-              {/* Right Column: Live Card Preview */}
-              <div className="lg:col-span-5 bg-sand-100/60 p-4 border border-sand-200 flex flex-col">
-                <span className="text-[10px] uppercase tracking-widest text-stone-500 font-medium block mb-2">
-                  Live Customer Preview
-                </span>
-
-                <div className="bg-sand-50 border border-sand-200 p-3 shadow-md flex-1 flex flex-col justify-between">
-                  <div className="relative aspect-[4/5] bg-sand-200 overflow-hidden mb-3">
-                    {formData.images[0] ? (
-                      <img
-                        src={formData.images[0]}
-                        alt="Preview"
-                        className={`w-full h-full object-cover transition-all ${
-                          isSoldOut ? "filter blur-[2.5px] opacity-75 grayscale-[25%]" : ""
-                        }`}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-stone-400 text-xs">
-                        No photo selected
-                      </div>
-                    )}
-
-                    {/* Sold out overlay */}
-                    {isSoldOut && (
-                      <div className="absolute inset-0 bg-noir-950/30 backdrop-blur-[1px] flex flex-col items-center justify-center p-2 text-center">
-                        <span className="bg-noir-950/90 text-sand-50 text-[10px] uppercase tracking-[0.25em] px-3 py-1 font-light border border-white/20">
-                          Sold Out
-                        </span>
-                        <span className="text-[8px] text-gold-300 mt-1 font-light tracking-wider bg-black/60 px-2 py-0.5">
-                          Made-to-Order on Request
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Badge */}
-                    {!isSoldOut && formData.badge && formData.badge !== "None" && (
-                      <div className="absolute top-2 left-2 z-10">
-                        <span className="bg-noir-950/85 text-sand-50 text-[8px] uppercase tracking-widest px-2 py-0.5 font-light">
-                          {formData.badge}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <span className="text-[9px] uppercase tracking-wider text-stone-400 block mb-0.5">
-                      {formData.category} • {formData.metals[0] || "18K Gold"}
-                    </span>
-                    <h4 className="font-serif text-sm text-noir-950 font-medium truncate">
-                      {formData.name || "Untitled Piece"}
-                    </h4>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span className="text-xs font-semibold text-noir-950">₹{formData.price}</span>
-                      {formData.originalPrice > formData.price && (
-                        <span className="text-[10px] text-stone-400 line-through">
-                          ₹{formData.originalPrice}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mt-3 pt-2 border-t border-sand-200 flex items-center justify-between text-[10px] text-stone-500">
-                    <span>
-                      Inventory: <strong>{formData.stockQuantity} units</strong>
-                    </span>
-                    <span className={isSoldOut ? "text-rose-600 font-medium" : "text-emerald-700 font-medium"}>
-                      {isSoldOut ? "● Out of Stock" : "● Available"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
 
             {/* Photos Management Section (Key requirement: "Photos change kr pae") */}
             <div className="p-4 sm:p-5 bg-white border border-sand-200 space-y-4">

@@ -94,8 +94,8 @@ export default function ProductEditModal() {
     stockQuantity: 10,
     availabilityMode: "auto", // 'auto' | 'force_in_stock' | 'force_sold_out'
     images: [],
-    metals: ["18K Gold Vermeil"],
-    sizes: ["US 6", "US 7", "US 8"],
+    metals: [],
+    sizes: ["One Size"],
     description: "",
     details: [],
   });
@@ -117,28 +117,26 @@ export default function ProductEditModal() {
         stockQuantity: editingProduct.stockQuantity !== undefined ? Number(editingProduct.stockQuantity) : 10,
         availabilityMode: editingProduct.availabilityMode || "auto",
         images: Array.isArray(editingProduct.images) ? [...editingProduct.images] : [],
-        metals: Array.isArray(editingProduct.metals) && editingProduct.metals.length > 0
-          ? [...editingProduct.metals]
-          : ["18K Gold Vermeil"],
+        metals: Array.isArray(editingProduct.metals) ? [...editingProduct.metals] : [],
         sizes: Array.isArray(editingProduct.sizes) ? [...editingProduct.sizes] : ["One Size"],
         description: editingProduct.description || "",
         details: Array.isArray(editingProduct.details) ? [...editingProduct.details] : [],
       });
       setShowDeleteConfirm(false);
     } else if (isCreatingNew) {
-      // Clean state for fresh creation
+      // Clean state for fresh creation (no prefilled photo or metal finish)
       setFormData({
         name: "",
         category: "necklaces",
         price: 2990,
         originalPrice: 3890,
         badge: "New Arrival",
-        stockQuantity: 12,
+        stockQuantity: 10,
         availabilityMode: "auto",
-        images: [SAMPLE_PHOTO_PRESETS[0].url],
-        metals: ["18K Gold Vermeil"],
-        sizes: ["16-18 Inch Adjustable"],
-        description: "Handcrafted with architectural precision for the modern minimalist atelier.",
+        images: [],
+        metals: [],
+        sizes: ["One Size"],
+        description: "",
         details: [],
       });
       setShowDeleteConfirm(false);

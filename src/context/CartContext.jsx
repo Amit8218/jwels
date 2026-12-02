@@ -28,7 +28,7 @@ function sanitizeStoredCartItems(items) {
       halfPrice: item.halfPrice !== undefined ? sanitizePrice(item.halfPrice) : Math.round(sanitizePrice(item.price) / 2),
       originalPrice: sanitizePrice(item.originalPrice || item.price),
       image: isValidImageUrl(item.image) ? item.image : FALLBACK_IMG,
-      metal: sanitizeText(String(item.metal || "18K Gold Vermeil"), 80),
+      metal: sanitizeText(String(item.metal || ""), 80),
       size: sanitizeText(String(item.size || "One Size"), 60),
       quantity: sanitizeCartQuantity(item.quantity),
     }));
@@ -111,7 +111,7 @@ export function CartProvider({ children }) {
   const addToCart = (product, metal, size, quantity = 1) => {
     const safeQty = sanitizeCartQuantity(quantity);
     const safePrice = sanitizePrice(product.price);
-    const selectedMetal = sanitizeText(metal || product.metals?.[0] || "18K Gold Vermeil", 80);
+    const selectedMetal = sanitizeText(metal || product.metals?.[0] || "", 80);
     const selectedSize = sanitizeText(size || (product.sizes ? product.sizes[0] : "One Size"), 60);
     const cartItemId = `${product.id}-${selectedMetal}-${selectedSize}`;
 
@@ -177,7 +177,7 @@ export function CartProvider({ children }) {
   const addToRequestCart = (product, metal, size, quantity = 1) => {
     const safeQty = sanitizeCartQuantity(quantity);
     const safePrice = sanitizePrice(product.price);
-    const selectedMetal = sanitizeText(metal || product.metals?.[0] || "18K Gold Vermeil", 80);
+    const selectedMetal = sanitizeText(metal || product.metals?.[0] || "", 80);
     const selectedSize = sanitizeText(size || (product.sizes ? product.sizes[0] : "One Size"), 60);
     const requestItemId = `req-${product.id}-${selectedMetal}-${selectedSize}`;
     const halfPrice = Math.round(safePrice / 2);

@@ -45,7 +45,7 @@ function calculateOrderTotals(db, items, promoCode = "") {
       return { error: `Product "${productId}" no longer exists in catalog.` };
     }
     const product = rowToProduct(row);
-    const metal = sanitizeText(String(rawItem?.metal || product.metals[0] || "18K Gold Vermeil"), 80);
+    const metal = sanitizeText(String(rawItem?.metal || product.metals?.[0] || ""), 80);
     const size = sanitizeText(String(rawItem?.size || product.sizes[0] || "One Size"), 60);
 
     subtotal += product.price * quantity;

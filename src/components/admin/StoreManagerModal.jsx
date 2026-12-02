@@ -828,8 +828,12 @@ export default function StoreManagerModal() {
                         </h4>
 
                         <div className="flex items-center gap-2 text-xs text-stone-500 mt-0.5">
-                          <span>{product.metals[0]}</span>
-                          <span>•</span>
+                          {product.metals?.[0] && (
+                            <>
+                              <span>{product.metals[0]}</span>
+                              <span>•</span>
+                            </>
+                          )}
                           <span>{product.images.length} photo{product.images.length > 1 ? "s" : ""}</span>
                           <span>•</span>
                           <span className="font-mono text-[10px] text-stone-400">ID: {product.id}</span>

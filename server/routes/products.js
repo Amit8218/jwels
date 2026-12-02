@@ -61,7 +61,7 @@ router.post("/products", requireAdmin, (req, res) => {
   const images = sanitizeImageArray(body.images);
   const metals = Array.isArray(body.metals) && body.metals.length > 0
     ? body.metals.map((m) => sanitizeText(String(m), 80)).filter(Boolean)
-    : ["18K Gold Vermeil"];
+    : [];
   const sizes = Array.isArray(body.sizes) && body.sizes.length > 0
     ? body.sizes.map((s) => sanitizeText(String(s), 60)).filter(Boolean)
     : ["One Size"];

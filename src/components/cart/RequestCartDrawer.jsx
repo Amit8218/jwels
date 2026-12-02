@@ -151,7 +151,7 @@ export default function RequestCartDrawer() {
                   </div>
 
                   <p className="text-[11px] text-stone-500 font-light mt-0.5">
-                    {item.metal} {item.size && `• ${item.size}`}
+                    {[item.metal, item.size].filter(Boolean).join(" • ")}
                   </p>
 
                   <div className="mt-2 text-xs space-y-0.5">

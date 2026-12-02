@@ -24,7 +24,7 @@ export default function QuickViewModal() {
   useEffect(() => {
     if (quickViewProduct) {
       setActiveImageIndex(0);
-      setSelectedMetal(quickViewProduct.metals[0]);
+      setSelectedMetal(quickViewProduct.metals?.[0] || "");
       setSelectedSize(
         quickViewProduct.sizes ? quickViewProduct.sizes[0] : "One Size"
       );
@@ -52,14 +52,14 @@ export default function QuickViewModal() {
       isSoldOut
         ? `Hello AURA Atelier! I'd like to place a Bespoke Made-to-Order Request:\n` +
           `Product: ${quickViewProduct.name} (Sold Out)\n` +
-          `Metal: ${selectedMetal}\n` +
+          (selectedMetal ? `Finish: ${selectedMetal}\n` : "") +
           `Size: ${selectedSize}\n` +
           `Full Retail: ₹${quickViewProduct.price}\n` +
           `50% Advance Booking Deposit: ₹${halfPrice * quantity}\n` +
           `Quantity: ${quantity}`
         : `Hello AURA Atelier! I'd like to order:\n` +
           `Product: ${quickViewProduct.name}\n` +
-          `Metal: ${selectedMetal}\n` +
+          (selectedMetal ? `Finish: ${selectedMetal}\n` : "") +
           `Size: ${selectedSize}\n` +
           `Price: ₹${quickViewProduct.price}\n` +
           `Quantity: ${quantity}`
@@ -246,28 +246,30 @@ export default function QuickViewModal() {
                 {quickViewProduct.description}
               </p>
 
-              {/* Metal Finish Selector */}
-              <div className="mt-5">
-                <label className="block text-[11px] uppercase tracking-widest text-noir-900 font-medium mb-2">
-                  Metal Finish: <span className="font-normal text-stone-600">{selectedMetal}</span>
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {quickViewProduct.metals.map((metal) => (
-                    <button
-                      key={metal}
-                      type="button"
-                      onClick={() => setSelectedMetal(metal)}
-                      className={`px-3 py-1.5 text-xs font-light transition-all border ${
-                        selectedMetal === metal
-                          ? "border-noir-950 bg-noir-950 text-sand-50"
-                          : "border-sand-300 text-noir-800 hover:border-noir-900"
-                      }`}
-                    >
-                      {metal}
-                    </button>
-                  ))}
+              {/* Metal Finish Selector (only if product defines metals) */}
+              {Array.isArray(quickViewProduct.metals) && quickViewProduct.metals.length > 0 && (
+                <div className="mt-5">
+                  <label className="block text-[11px] uppercase tracking-widest text-noir-900 font-medium mb-2">
+                    Metal Finish: <span className="font-normal text-stone-600">{selectedMetal}</span>
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {quickViewProduct.metals.map((metal) => (
+                      <button
+                        key={metal}
+                        type="button"
+                        onClick={() => setSelectedMetal(metal)}
+                        className={`px-3 py-1.5 text-xs font-light transition-all border ${
+                          selectedMetal === metal
+                            ? "border-noir-950 bg-noir-950 text-sand-50"
+                            : "border-sand-300 text-noir-800 hover:border-noir-900"
+                        }`}
+                      >
+                        {metal}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Size Selector */}
               {quickViewProduct.sizes && (

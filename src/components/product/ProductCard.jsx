@@ -6,7 +6,7 @@ import { useProducts } from "../../context/ProductContext";
 export default function ProductCard({ product }) {
   const { addToCart, addToRequestCart, toggleWishlist, isInWishlist, setQuickViewProduct } = useCart();
   const { isOwnerMode, setEditingProduct } = useProducts();
-  const [selectedMetal, setSelectedMetal] = useState(product.metals[0]);
+  const [selectedMetal, setSelectedMetal] = useState(product.metals?.[0] || "");
   const [isHovered, setIsHovered] = useState(false);
 
   const inWishlist = isInWishlist(product.id);
@@ -158,35 +158,37 @@ export default function ProductCard({ product }) {
 
       {/* Product Details */}
       <div className="pt-3 pb-2 flex flex-col flex-1">
-        {/* Metal finish options selector */}
-        <div className="flex items-center gap-1.5 mb-1.5">
-          {product.metals.map((metal) => {
-            const isSelected = selectedMetal === metal;
-            const isGold = metal.includes("Gold");
-            const isRose = metal.includes("Rose");
-            return (
-              <button
-                key={metal}
-                type="button"
-                onClick={() => setSelectedMetal(metal)}
-                className={`w-3.5 h-3.5 rounded-full border transition-all ${
-                  isSelected ? "ring-1 ring-noir-900 ring-offset-1 scale-110" : "opacity-75 hover:opacity-100"
-                } ${
-                  isRose
-                    ? "bg-[#E6C2B4] border-[#d8a896]"
-                    : isGold
-                    ? "bg-[#E5C883] border-[#c9a656]"
-                    : "bg-[#E2E2E2] border-[#bcbcbc]"
-                }`}
-                title={metal}
-                aria-label={`Select ${metal}`}
-              />
-            );
-          })}
-          <span className="text-[10px] text-stone-500 font-light truncate ml-1">
-            {selectedMetal}
-          </span>
-        </div>
+        {/* Metal finish options selector (only when metals exist) */}
+        {Array.isArray(product.metals) && product.metals.length > 0 && (
+          <div className="flex items-center gap-1.5 mb-1.5">
+            {product.metals.map((metal) => {
+              const isSelected = selectedMetal === metal;
+              const isGold = metal.includes("Gold");
+              const isRose = metal.includes("Rose");
+              return (
+                <button
+                  key={metal}
+                  type="button"
+                  onClick={() => setSelectedMetal(metal)}
+                  className={`w-3.5 h-3.5 rounded-full border transition-all ${
+                    isSelected ? "ring-1 ring-noir-900 ring-offset-1 scale-110" : "opacity-75 hover:opacity-100"
+                  } ${
+                    isRose
+                      ? "bg-[#E6C2B4] border-[#d8a896]"
+                      : isGold
+                      ? "bg-[#E5C883] border-[#c9a656]"
+                      : "bg-[#E2E2E2] border-[#bcbcbc]"
+                  }`}
+                  title={metal}
+                  aria-label={`Select ${metal}`}
+                />
+              );
+            })}
+            <span className="text-[10px] text-stone-500 font-light truncate ml-1">
+              {selectedMetal}
+            </span>
+          </div>
+        )}
 
         {/* Title */}
         <h3

@@ -30,7 +30,8 @@ import {
   Shield,
   LayoutDashboard,
   Receipt,
-  Download
+  Download,
+  Star
 } from "lucide-react";
 import { useProducts } from "../../context/ProductContext";
 import { useCart } from "../../context/CartContext";
@@ -43,6 +44,7 @@ import {
   BespokeRequestsPanel,
   UsersDatabasePanel,
   SubscribersPanel,
+  ReviewsManagementPanel,
 } from "./AdminDatabasePanels";
 
 const CATEGORIES = [
@@ -114,6 +116,7 @@ export default function StoreManagerModal() {
     deleteProduct,
     updateProduct,
     resetCatalogToDefaults,
+    refreshProducts,
     isAdminLoggedIn,
     adminUser,
   } = useProducts();
@@ -129,13 +132,14 @@ export default function StoreManagerModal() {
 
   const { setQuickViewProduct, showToast } = useCart();
 
-  const [activeView, setActiveView] = useState("overview"); // 'overview' | 'inventory' | 'orders' | 'requests' | 'users' | 'subscribers' | 'staff'
+  const [activeView, setActiveView] = useState("overview"); // 'overview' | 'inventory' | 'orders' | 'requests' | 'users' | 'subscribers' | 'reviews' | 'staff'
   const [dashboardData, setDashboardData] = useState({
     metrics: {},
     users: [],
     orders: [],
     customRequests: [],
     subscribers: [],
+    reviews: [],
   });
   const [isDashboardLoading, setIsDashboardLoading] = useState(false);
   const [newAdminEmail, setNewAdminEmail] = useState("");
@@ -157,6 +161,7 @@ export default function StoreManagerModal() {
           orders: res.orders || [],
           customRequests: res.customRequests || [],
           subscribers: res.subscribers || [],
+          reviews: res.reviews || [],
         });
       }
     } finally {
@@ -307,6 +312,18 @@ export default function StoreManagerModal() {
       await loadDashboard();
     } else {
       showToast(res.error || "Failed to remove subscriber.", "error");
+    }
+  };
+
+  const handleDeleteReview = async (reviewId) => {
+    const res = await apiDelete(
+      `/api/admin/reviews/${encodeURIComponent(reviewId)}`
+    );
+    if (res.success) {
+      showToast("Review removed from database and product page.");
+      await Promise.all([loadDashboard(), refreshProducts()]);
+    } else {
+      showToast(res.error || "Failed to remove review.", "error");
     }
   };
 
@@ -533,6 +550,22 @@ export default function StoreManagerModal() {
             <span>Subscribers</span>
             <span className={`text-[10px] px-1.5 py-0.2 rounded font-sans ${activeView === "subscribers" ? "bg-white/15 text-sand-100" : "bg-sand-200 text-stone-700"}`}>
               {dashboardData.subscribers.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveView("reviews")}
+            className={`px-2.5 sm:px-3 py-1.5 rounded-sm border transition-all flex items-center gap-1.5 ${
+              activeView === "reviews"
+                ? "bg-noir-950 text-sand-50 border-noir-950 font-medium shadow-sm"
+                : "bg-white text-stone-600 border-sand-200 hover:border-gold-400 hover:text-noir-950"
+            }`}
+          >
+            <Star className={`w-3.5 h-3.5 ${activeView === "reviews" ? "text-amber-400" : "text-amber-500"}`} />
+            <span>Reviews</span>
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-sans ${activeView === "reviews" ? "bg-white/15 text-sand-100" : "bg-sand-200 text-stone-700"}`}>
+              {dashboardData.reviews.length}
             </span>
           </button>
 
@@ -1068,6 +1101,15 @@ export default function StoreManagerModal() {
       </div>
     )}
 
+    {activeView === "reviews" && (
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <ReviewsManagementPanel
+          reviews={dashboardData.reviews}
+          onDeleteReview={handleDeleteReview}
+        />
+      </div>
+    )}
+
     {activeView === "staff" && (
       /* Staff & Admin Access Management View */
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-7 space-y-6">
@@ -1298,6 +1340,13 @@ export default function StoreManagerModal() {
             <Mail className="w-4 h-4 text-gold-600" />
             <span>
               <strong>{dashboardData.subscribers.length}</strong> active newsletter subscriptions
+            </span>
+          </div>
+        ) : activeView === "reviews" ? (
+          <div className="flex items-center gap-2">
+            <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+            <span>
+              <strong>{dashboardData.reviews.length}</strong> verified buyer product reviews
             </span>
           </div>
         ) : (

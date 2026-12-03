@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
-import { X, Heart, Star, ShieldCheck, Truck, Sparkles, MessageCircle, Ruler, AlertCircle, Edit3, Layers } from "lucide-react";
+import React, { useState, useEffect, useCallback } from "react";
+import { X, Heart, Star, Truck, Sparkles, MessageCircle, Ruler, AlertCircle, Edit3, Layers, ChevronDown, ChevronUp, Trash2, CheckCircle } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
+import { apiGet, apiDelete } from "../../utils/api";
 
 export default function QuickViewModal() {
   const {
@@ -11,15 +12,40 @@ export default function QuickViewModal() {
     addToRequestCart,
     toggleWishlist,
     isInWishlist,
-    setIsRingGuideOpen
+    setIsRingGuideOpen,
+    showToast
   } = useCart();
 
-  const { setEditingProduct, isOwnerMode } = useProducts();
+  const { setEditingProduct, isOwnerMode, isAdminLoggedIn, refreshProducts } = useProducts();
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedMetal, setSelectedMetal] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [isReviewsOpen, setIsReviewsOpen] = useState(false);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewsData, setReviewsData] = useState({
+    reviews: [],
+    count: 0,
+    averageRating: 5.0,
+  });
+
+  const loadProductReviews = useCallback(async (productId) => {
+    if (!productId) return;
+    setReviewsLoading(true);
+    try {
+      const res = await apiGet(`/api/products/${encodeURIComponent(productId)}/reviews`);
+      if (res?.success) {
+        setReviewsData({
+          reviews: res.reviews || [],
+          count: Number(res.count) || 0,
+          averageRating: Number(res.averageRating) || 5.0,
+        });
+      }
+    } finally {
+      setReviewsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (quickViewProduct) {
@@ -29,10 +55,28 @@ export default function QuickViewModal() {
         quickViewProduct.sizes ? quickViewProduct.sizes[0] : "One Size"
       );
       setQuantity(1);
+      setIsReviewsOpen(false);
+      setReviewsData({
+        reviews: [],
+        count: Number(quickViewProduct.reviewsCount) || 0,
+        averageRating: Number(quickViewProduct.rating) || 5.0,
+      });
+      loadProductReviews(quickViewProduct.id);
     }
-  }, [quickViewProduct]);
+  }, [quickViewProduct, loadProductReviews]);
 
   if (!quickViewProduct) return null;
+
+  const handleDeleteReview = async (reviewId) => {
+    const res = await apiDelete(`/api/admin/reviews/${encodeURIComponent(reviewId)}`);
+    if (res?.success) {
+      showToast("Review removed from product.");
+      await loadProductReviews(quickViewProduct.id);
+      await refreshProducts();
+    } else {
+      showToast(res?.error || "Failed to remove review.", "error");
+    }
+  };
 
   const inWishlist = isInWishlist(quickViewProduct.id);
   const isSoldOut = !quickViewProduct.inStock;
@@ -114,18 +158,13 @@ export default function QuickViewModal() {
               <img
                 src={quickViewProduct.images[activeImageIndex] || quickViewProduct.images[0]}
                 alt={quickViewProduct.name}
-                className={`w-full h-full object-cover object-center transition-all duration-300 ${
-                  isSoldOut ? "filter blur-[2px] opacity-80 grayscale-[20%]" : ""
-                }`}
+                className="w-full h-full object-cover object-center transition-all duration-300"
               />
 
               {isSoldOut ? (
-                <div className="absolute inset-0 bg-noir-950/20 backdrop-blur-[1px] flex flex-col items-center justify-center p-4 text-center pointer-events-none">
-                  <span className="bg-noir-950 text-sand-50 text-xs uppercase tracking-[0.25em] px-4 py-1.5 font-light border border-white/20 shadow-md">
+                <div className="absolute bottom-0 inset-x-0 bg-rose-500/85 backdrop-blur-[1px] py-2 px-3 text-center pointer-events-none border-t border-rose-300/60">
+                  <span className="text-white text-xs uppercase tracking-[0.22em] font-semibold">
                     Sold Out
-                  </span>
-                  <span className="text-[10px] text-gold-300 mt-1.5 font-light bg-black/60 px-2.5 py-0.5">
-                    Made-to-Order on Request
                   </span>
                 </div>
               ) : (
@@ -165,14 +204,46 @@ export default function QuickViewModal() {
           {/* Right: Product Actions & Specs */}
           <div className="p-5 sm:p-7 md:p-8 flex flex-col justify-between max-h-[85vh] overflow-y-auto">
             <div>
-              {/* Category & Rating */}
+              {/* Category & 5-Star Rating */}
               <div className="flex items-center justify-between text-xs text-sand-400 uppercase tracking-widest mb-1.5 font-light">
                 <span>{quickViewProduct.category}</span>
-                <div className="flex items-center gap-1 text-noir-800">
-                  <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                  <span className="font-medium">{quickViewProduct.rating}</span>
-                  <span className="text-stone-600">({quickViewProduct.reviewsCount})</span>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsReviewsOpen(true)}
+                  className="flex items-center gap-1 text-noir-800 hover:text-gold-600 transition-colors"
+                  title="View customer reviews"
+                >
+                  <div className="flex items-center gap-0.5">
+                    {[1, 2, 3, 4, 5].map((starVal) => {
+                      const activeAvg =
+                        reviewsData.reviews.length > 0
+                          ? reviewsData.averageRating
+                          : quickViewProduct.rating || 5;
+                      return (
+                        <Star
+                          key={starVal}
+                          className={`w-3 h-3 ${
+                            starVal <= Math.round(activeAvg)
+                              ? "fill-amber-500 text-amber-500"
+                              : "text-stone-300"
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                  <span className="font-medium ml-0.5">
+                    {Number(
+                      reviewsData.reviews.length > 0
+                        ? reviewsData.averageRating
+                        : quickViewProduct.rating || 5
+                    )
+                      .toFixed(1)
+                      .replace(/\.0$/, "")}
+                  </span>
+                  <span className="text-stone-600">
+                    ({reviewsData.reviews.length > 0 ? reviewsData.reviews.length : quickViewProduct.reviewsCount ?? 0})
+                  </span>
+                </button>
               </div>
 
               {/* Title */}
@@ -343,26 +414,9 @@ export default function QuickViewModal() {
                   </span>
                 )}
               </div>
-
-              {/* Craftsmanship Highlights */}
-              {quickViewProduct.details && (
-                <div className="mt-5 pt-4 border-t border-sand-200">
-                  <p className="text-[10px] uppercase tracking-widest text-sand-400 font-medium mb-2">
-                    Atelier Specifications
-                  </p>
-                  <ul className="space-y-1 text-xs text-stone-600 font-light">
-                    {quickViewProduct.details.map((detail, i) => (
-                      <li key={i} className="flex items-start gap-1.5">
-                        <Sparkles className="w-3 h-3 text-gold-500 shrink-0 mt-0.5" />
-                        <span>{detail}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
 
-            {/* Bottom Actions */}
+            {/* Primary Shopping Bag & WhatsApp Action Buttons */}
             <div className="mt-6 pt-4 border-t border-sand-200 space-y-2.5">
               <div className="flex gap-2">
                 {isSoldOut ? (
@@ -417,14 +471,129 @@ export default function QuickViewModal() {
                 </span>
               </a>
 
-              {/* Guarantees */}
-              <div className="flex items-center justify-center gap-4 text-[10px] text-sand-400 font-light pt-1">
+              {/* Specifications placed below Add to Shopping Bag */}
+              {Array.isArray(quickViewProduct.details) && quickViewProduct.details.length > 0 && (
+                <div className="pt-4 mt-2 border-t border-sand-200">
+                  <p className="text-[10px] uppercase tracking-widest text-sand-400 font-medium mb-2">
+                    Atelier Specifications
+                  </p>
+                  <ul className="space-y-1 text-xs text-stone-600 font-light">
+                    {quickViewProduct.details.map((detail, i) => (
+                      <li key={i} className="flex items-start gap-1.5">
+                        <Sparkles className="w-3 h-3 text-gold-500 shrink-0 mt-0.5" />
+                        <span>{detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Verified Buyer Reviews Accordion (Click to expand) */}
+              <div className="pt-3 mt-2 border-t border-sand-200">
+                <button
+                  type="button"
+                  onClick={() => setIsReviewsOpen(!isReviewsOpen)}
+                  className="w-full py-2 px-3 bg-sand-100/80 hover:bg-sand-100 border border-sand-200 flex items-center justify-between text-xs text-noir-900 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-0.5 text-amber-500">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star
+                          key={s}
+                          className={`w-3 h-3 ${
+                            s <= Math.round(reviewsData.averageRating || 5)
+                              ? "fill-amber-500 text-amber-500"
+                              : "text-stone-300"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="uppercase tracking-wider text-[11px] font-medium">
+                      Reviews ({reviewsData.reviews.length})
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1 text-[10px] text-stone-500 font-light">
+                    <span>{isReviewsOpen ? "Hide" : "View"}</span>
+                    {isReviewsOpen ? (
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    )}
+                  </div>
+                </button>
+
+                {isReviewsOpen && (
+                  <div className="mt-2.5 space-y-2.5 max-h-56 overflow-y-auto pr-1 animate-fade-in">
+                    {reviewsLoading ? (
+                      <p className="text-xs text-stone-500 font-light py-3 text-center">
+                        Loading verified reviews...
+                      </p>
+                    ) : reviewsData.reviews.length === 0 ? (
+                      <p className="text-xs text-stone-500 font-light py-3 px-3 bg-white border border-sand-200 text-center">
+                        No reviews yet. Patrons who purchase this piece can rate it from{" "}
+                        <strong>My Orders</strong>.
+                      </p>
+                    ) : (
+                      reviewsData.reviews.map((rev) => (
+                        <div
+                          key={rev.id}
+                          className="p-3 bg-white border border-sand-200 space-y-1.5 text-xs"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-0.5 text-amber-500">
+                              {[1, 2, 3, 4, 5].map((s) => (
+                                <Star
+                                  key={s}
+                                  className={`w-3 h-3 ${
+                                    s <= rev.rating
+                                      ? "fill-amber-500 text-amber-500"
+                                      : "text-stone-300"
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] text-stone-400">{rev.createdAt}</span>
+                              {isAdminLoggedIn && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteReview(rev.id)}
+                                  className="text-rose-600 hover:text-rose-800 p-0.5"
+                                  title="Admin: Remove this review"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {rev.title && (
+                            <p className="font-serif text-sm text-noir-950 font-medium">
+                              {rev.title}
+                            </p>
+                          )}
+                          {rev.comment && (
+                            <p className="text-xs text-stone-600 font-light leading-relaxed">
+                              {rev.comment}
+                            </p>
+                          )}
+
+                          <div className="flex items-center gap-1 text-[10px] text-emerald-700 pt-1">
+                            <CheckCircle className="w-3 h-3 text-emerald-600" />
+                            <span className="font-medium text-noir-900">{rev.authorName}</span>
+                            <span className="text-stone-400 font-light">• Verified Buyer</span>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Shipping Info */}
+              <div className="flex items-center justify-center gap-2 text-[10px] text-sand-400 font-light pt-1">
                 <span className="flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-gold-500" /> 1-Year Warranty
-                </span>
-                <span>•</span>
-                <span className="flex items-center gap-1">
-                  <Truck className="w-3 h-3 text-gold-500" /> Free Pan-India Insured Shipping
+                  <Truck className="w-3 h-3 text-gold-500" /> Pan-India Insured Shipping • Free above ₹2,499
                 </span>
               </div>
             </div>

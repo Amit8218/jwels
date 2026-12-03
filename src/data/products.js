@@ -420,20 +420,8 @@ export const REVIEWS = [
 
 export const FAQS = [
   {
-    q: "How does 18k Gold Vermeil differ from regular gold plating?",
-    a: "Standard flash plating uses a microscopic 0.1–0.2 micron gold wash over cheap base metals like brass. AURA Atelier uses authentic Gold Vermeil: a thick layer of 2.5 microns of pure 18k gold electroplated over hypoallergenic 925 sterling silver, ensuring longevity and tarnish resistance."
-  },
-  {
-    q: "Can I wear my jewellery in the shower or gym?",
-    a: "While our pieces are water-resistant and protected by an organic anti-tarnish shield, to prolong the heirloom luster of gold vermeil, we recommend removing them before swimming in chlorinated pools, ocean water, or applying heavy perfumes/lotions."
-  },
-  {
     q: "What is your shipping timeline & return policy?",
     a: "We offer complimentary express courier shipping across India on orders above ₹2,499. Orders ship within 24-48 hours with door-to-door tracking. To maintain the quality and experience we don't encourage item return."
-  },
-  {
-    q: "How do I choose my ring size?",
-    a: "Use our interactive Ring Sizer Guide tool! You can measure your favorite existing ring's inner diameter with a ruler or wrap a strip of paper around your knuckle. Our customer concierge is also available on WhatsApp 24/7 for sizing guidance."
   }
 ];
 

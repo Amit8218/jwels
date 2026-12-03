@@ -144,6 +144,19 @@ export function initDatabase(customPath = DB_PATH) {
       email TEXT PRIMARY KEY,
       subscribed_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS product_reviews (
+      id TEXT PRIMARY KEY,
+      product_id TEXT NOT NULL,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      order_id TEXT NOT NULL,
+      author_name TEXT NOT NULL,
+      rating INTEGER NOT NULL CHECK(rating >= 1 AND rating <= 5),
+      title TEXT NOT NULL DEFAULT '',
+      comment TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      UNIQUE(user_id, order_id, product_id)
+    );
   `);
 
   seedInitialData(db);

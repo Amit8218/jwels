@@ -67,7 +67,7 @@ export default function FilterSort({
               onChange={(e) => onSelectSort(e.target.value)}
               className="bg-transparent border border-sand-300 px-2 py-1 text-xs text-noir-900 font-light focus:outline-none focus:border-noir-900 rounded-none cursor-pointer"
             >
-              <option value="featured">Featured Curations</option>
+              <option value="featured">Popular</option>
               <option value="price-low">Price: Low to High</option>
               <option value="price-high">Price: High to Low</option>
               <option value="rating">Highest Rated</option>

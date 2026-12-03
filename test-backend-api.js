@@ -532,6 +532,88 @@ try {
       false
     );
   });
+
+  // 11. Verified Buyer Product Reviews & Admin Moderation Control
+  await check("Product Reviews: verified purchase enforcement, 5-star calc & Admin delete RBAC", async () => {
+    // 1. Unauthenticated submit rejected
+    const unauth = await apiCall("/api/reviews", {
+      method: "POST",
+      body: { orderId: "AUR-1", productId: createdProductId, rating: 5, comment: "Nice" },
+    });
+    assert.equal(unauth.status, 401);
+
+    // Grab customer's real order from /api/auth/me
+    const me = await apiCall("/api/auth/me", { cookie: customerCookie });
+    const myOrder = me.json.user.orders[0];
+    assert.ok(myOrder && myOrder.items.length >= 1);
+    const boughtProductId = myOrder.items[0].id;
+
+    // 2. Out-of-range rating rejected (400)
+    const badRating = await apiCall("/api/reviews", {
+      method: "POST",
+      cookie: customerCookie,
+      body: { orderId: myOrder.id, productId: boughtProductId, rating: 6, comment: "Great" },
+    });
+    assert.equal(badRating.status, 400);
+
+    // 3. Reviewing an unpurchased product blocked (403 Forbidden)
+    const unbought = await apiCall("/api/reviews", {
+      method: "POST",
+      cookie: customerCookie,
+      body: { orderId: myOrder.id, productId: "not-in-order-id", rating: 5, comment: "Fake" },
+    });
+    assert.equal(unbought.status, 403);
+
+    // 4. Verified buyer submits 5-star review from their Order
+    const revCreate = await apiCall("/api/reviews", {
+      method: "POST",
+      cookie: customerCookie,
+      body: {
+        orderId: myOrder.id,
+        productId: boughtProductId,
+        rating: 4,
+        title: "Gorgeous Everyday Piece",
+        comment: "Looks very refined in natural daylight.",
+      },
+    });
+    assert.equal(revCreate.status, 201);
+    assert.equal(revCreate.json.productRating, 4);
+    assert.equal(revCreate.json.productReviewsCount, 1);
+    const createdRevId = revCreate.json.review.id;
+
+    // 5. Public GET product reviews returns it
+    const pubRevs = await apiCall(`/api/products/${encodeURIComponent(boughtProductId)}/reviews`);
+    assert.equal(pubRevs.status, 200);
+    assert.equal(pubRevs.json.count, 1);
+    assert.equal(pubRevs.json.averageRating, 4);
+    assert.equal(pubRevs.json.reviews[0].comment, "Looks very refined in natural daylight.");
+
+    // 6. Buyer's GET /api/reviews/mine includes it
+    const myRevs = await apiCall("/api/reviews/mine", { cookie: customerCookie });
+    assert.equal(myRevs.status, 200);
+    assert.ok(myRevs.json.reviews.some((r) => r.id === createdRevId));
+
+    // 7. Customer cannot delete review (403 Forbidden)
+    const custDel = await apiCall(`/api/admin/reviews/${encodeURIComponent(createdRevId)}`, {
+      method: "DELETE",
+      cookie: customerCookie,
+    });
+    assert.equal(custDel.status, 403);
+
+    // 8. Admin Dashboard exposes review & Admin can delete it permanently
+    const adminDash = await apiCall("/api/admin/dashboard", { cookie: adminCookie });
+    assert.ok(adminDash.json.reviews.some((r) => r.id === createdRevId));
+
+    const adminDel = await apiCall(`/api/admin/reviews/${encodeURIComponent(createdRevId)}`, {
+      method: "DELETE",
+      cookie: adminCookie,
+    });
+    assert.equal(adminDel.status, 200);
+    assert.equal(adminDel.json.productReviewsCount, 0);
+
+    const afterPubRevs = await apiCall(`/api/products/${encodeURIComponent(boughtProductId)}/reviews`);
+    assert.equal(afterPubRevs.json.count, 0);
+  });
 } finally {
   server.close();
 }

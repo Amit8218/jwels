@@ -134,6 +134,31 @@ router.get("/admin/dashboard", requireAdmin, (_req, res) => {
     .prepare("SELECT email, subscribed_at as subscribedAt FROM newsletter_subscribers ORDER BY rowid DESC")
     .all();
 
+  // 6. Product Reviews (for Admin moderation)
+  const reviewRows = db
+    .prepare(
+      `SELECT pr.*, p.name as product_name, u.email as user_email
+       FROM product_reviews pr
+       LEFT JOIN products p ON p.id = pr.product_id
+       LEFT JOIN users u ON u.id = pr.user_id
+       ORDER BY pr.rowid DESC`
+    )
+    .all();
+
+  const reviews = reviewRows.map((r) => ({
+    id: r.id,
+    productId: r.product_id,
+    productName: r.product_name || r.product_id,
+    userId: r.user_id,
+    userEmail: r.user_email || "",
+    orderId: r.order_id,
+    authorName: r.author_name,
+    rating: Number(r.rating) || 5,
+    title: r.title,
+    comment: r.comment,
+    createdAt: r.created_at,
+  }));
+
   const totalCustomers = users.filter((u) => u.role === "customer").length;
   const totalAdmins = users.filter((u) => u.role === "admin").length;
 
@@ -151,6 +176,7 @@ router.get("/admin/dashboard", requireAdmin, (_req, res) => {
       totalAdmins,
       totalUsers: users.length,
       totalSubscribers: subscribers.length,
+      totalReviews: reviews.length,
       totalProducts: products.length,
       totalStockUnits,
       lowStockCount,
@@ -161,6 +187,7 @@ router.get("/admin/dashboard", requireAdmin, (_req, res) => {
     orders,
     customRequests,
     subscribers,
+    reviews,
   });
 });
 

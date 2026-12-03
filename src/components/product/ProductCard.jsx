@@ -47,8 +47,6 @@ export default function ProductCard({ product }) {
               "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=900&auto=format&fit=crop";
           }}
           className={`w-full h-full object-cover object-center transition-all duration-700 ease-out ${
-            isSoldOut ? "filter blur-[2.5px] opacity-75 grayscale-[25%]" : ""
-          } ${
             isHovered && product.images[1] ? "opacity-0 scale-105" : "opacity-100 scale-100"
           }`}
           onClick={() => setQuickViewProduct(product)}
@@ -61,8 +59,6 @@ export default function ProductCard({ product }) {
             alt={`${product.name} alternate view`}
             loading="lazy"
             className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 ease-out ${
-              isSoldOut ? "filter blur-[2.5px] opacity-75 grayscale-[25%]" : ""
-            } ${
               isHovered ? "opacity-100 scale-105" : "opacity-0 scale-100"
             }`}
             onClick={() => setQuickViewProduct(product)}
@@ -82,14 +78,11 @@ export default function ProductCard({ product }) {
           </button>
         )}
 
-        {/* Sold Out Visual Overlay on Image */}
+        {/* Sold Out Light Red Bottom Strip (keeps jewellery photo sharp & clearly visible) */}
         {isSoldOut && (
-          <div className="absolute inset-0 bg-noir-950/25 backdrop-blur-[1px] flex flex-col items-center justify-center p-3 text-center pointer-events-none z-10 transition-opacity">
-            <span className="bg-noir-950/90 text-sand-50 text-[10px] sm:text-[11px] uppercase tracking-[0.25em] px-3.5 py-1.5 font-light border border-white/20 shadow-md">
+          <div className="absolute bottom-0 inset-x-0 z-10 pointer-events-none bg-rose-500/85 backdrop-blur-[1px] py-1.5 px-2 text-center border-t border-rose-300/60">
+            <span className="text-white text-[10px] sm:text-[11px] uppercase tracking-[0.22em] font-semibold">
               Sold Out
-            </span>
-            <span className="text-[9px] text-gold-300 mt-1 font-light tracking-wider bg-black/60 px-2 py-0.5 rounded-none">
-              Made-to-Order on Request
             </span>
           </div>
         )}
@@ -198,16 +191,25 @@ export default function ProductCard({ product }) {
           {product.name}
         </h3>
 
-        {/* Rating */}
+        {/* 5-Star Rating */}
         <div className="flex items-center gap-1 mt-1">
-          <div className="flex items-center text-amber-500">
-            <Star className="w-3 h-3 fill-amber-500" />
+          <div className="flex items-center gap-0.5 text-amber-500">
+            {[1, 2, 3, 4, 5].map((starVal) => (
+              <Star
+                key={starVal}
+                className={`w-2.5 h-2.5 ${
+                  starVal <= Math.round(product.rating || 5)
+                    ? "fill-amber-500 text-amber-500"
+                    : "text-stone-300"
+                }`}
+              />
+            ))}
           </div>
-          <span className="text-[11px] font-medium text-noir-800">
-            {product.rating}
+          <span className="text-[11px] font-medium text-noir-800 ml-0.5">
+            {Number(product.rating || 5).toFixed(1).replace(/\.0$/, "")}
           </span>
           <span className="text-[10px] text-stone-600 font-light">
-            ({product.reviewsCount})
+            ({product.reviewsCount ?? 0})
           </span>
         </div>
 
@@ -290,11 +292,17 @@ export default function ProductCard({ product }) {
           ) : (
             <button
               type="button"
-              onClick={() => setQuickViewProduct(product)}
+              onClick={() =>
+                addToCart(
+                  product,
+                  selectedMetal,
+                  product.sizes ? product.sizes[0] : "One Size"
+                )
+              }
               className="w-full bg-sand-200/80 hover:bg-noir-950 hover:text-sand-50 text-noir-900 py-2 px-3 text-[10px] uppercase tracking-widest font-medium transition-colors flex items-center justify-center gap-1.5"
             >
               <ShoppingBag className="w-3 h-3" />
-              <span>Select & Add</span>
+              <span>Add to Bag</span>
             </button>
           )}
         </div>

@@ -84,7 +84,7 @@ router.post("/products", requireAdmin, (req, res) => {
     price,
     originalPrice,
     Number(body.rating || 5.0),
-    Number(body.reviewsCount || 1),
+    Number(body.reviewsCount ?? 0),
     badge,
     stockQuantity,
     availabilityMode,

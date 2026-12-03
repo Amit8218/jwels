@@ -17,6 +17,7 @@ import {
   ExternalLink,
   Plus,
   Award,
+  Star,
   X,
 } from "lucide-react";
 import { downloadCsv } from "../../utils/exportCsv";
@@ -945,6 +946,102 @@ export function SubscribersPanel({ subscribers, onDeleteSubscriber, showToast })
                 title="Remove subscriber"
               >
                 <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------
+// 6. PRODUCT REVIEWS MODERATION PANEL (Admin Only)
+// ------------------------------------------------------------------
+export function ReviewsManagementPanel({ reviews, onDeleteReview }) {
+  const [search, setSearch] = useState("");
+
+  const filtered = (reviews || []).filter((r) => {
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      r.productName?.toLowerCase().includes(q) ||
+      r.authorName?.toLowerCase().includes(q) ||
+      r.userEmail?.toLowerCase().includes(q) ||
+      r.title?.toLowerCase().includes(q) ||
+      r.comment?.toLowerCase().includes(q) ||
+      r.orderId?.toLowerCase().includes(q)
+    );
+  });
+
+  return (
+    <div className="p-4 sm:p-7 space-y-4">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 border border-sand-200">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
+          <input
+            type="text"
+            placeholder="Search reviews by piece name, customer, order ID, or text..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full bg-sand-50 border border-sand-200 pl-9 pr-3 py-1.5 text-xs text-noir-950 focus:outline-none focus:border-gold-500"
+          />
+        </div>
+        <span className="text-xs text-stone-500 font-light">
+          Showing <strong>{filtered.length}</strong> of <strong>{(reviews || []).length}</strong> review(s)
+        </span>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="py-12 text-center bg-white border border-sand-200 text-xs text-stone-500">
+          No customer product reviews recorded yet. Patrons can submit reviews from their Order details.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((rev) => (
+            <div
+              key={rev.id}
+              className="bg-white border border-sand-200 p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+            >
+              <div className="space-y-1.5 min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-0.5 text-amber-500">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <Star
+                        key={s}
+                        className={`w-3.5 h-3.5 ${
+                          s <= rev.rating ? "fill-amber-500 text-amber-500" : "text-stone-300"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-xs font-medium text-noir-950">{rev.productName}</span>
+                  <span className="text-[10px] font-mono bg-sand-100 border border-sand-200 px-1.5 py-0.2 text-stone-600">
+                    {rev.orderId}
+                  </span>
+                </div>
+
+                {rev.title && (
+                  <p className="font-serif text-sm text-noir-950 font-medium">{rev.title}</p>
+                )}
+                {rev.comment && (
+                  <p className="text-xs text-stone-600 font-light leading-relaxed">{rev.comment}</p>
+                )}
+
+                <p className="text-[10px] text-stone-400 font-light">
+                  By <strong className="text-stone-600">{rev.authorName}</strong>{" "}
+                  {rev.userEmail ? `(${rev.userEmail})` : ""} • {rev.createdAt}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onDeleteReview(rev.id)}
+                className="self-start px-3 py-1.5 bg-rose-50 hover:bg-rose-700 hover:text-white text-rose-700 border border-rose-200 text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors shrink-0"
+                title="Remove this review permanently"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Remove</span>
               </button>
             </div>
           ))}

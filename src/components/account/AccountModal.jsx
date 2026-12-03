@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   X,
   Package,
@@ -16,11 +16,13 @@ import {
   ShoppingBag,
   MessageCircle,
   Info,
-  Sliders
+  Sliders,
+  Star
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
+import { apiGet, apiPost } from "../../utils/api";
 
 export default function AccountModal() {
   const {
@@ -34,10 +36,75 @@ export default function AccountModal() {
   } = useAuth();
 
   const { addToCart, addToRequestCart, showToast } = useCart();
-  const { products, setIsStoreManagerOpen, isAdminLoggedIn } = useProducts();
+  const { products, refreshProducts, setIsStoreManagerOpen, isAdminLoggedIn } = useProducts();
 
   const [activeTab, setActiveTab] = useState("orders"); // 'orders' | 'requests' | 'addresses' | 'rewards'
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [myReviewsMap, setMyReviewsMap] = useState({});
+  const [reviewFormKey, setReviewFormKey] = useState(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewTitle, setReviewTitle] = useState("");
+  const [reviewComment, setReviewComment] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  const loadMyReviews = useCallback(async () => {
+    if (!currentUser) return;
+    const res = await apiGet("/api/reviews/mine");
+    if (res?.success && Array.isArray(res.reviews)) {
+      const map = {};
+      for (const r of res.reviews) {
+        map[`${r.orderId}::${r.productId}`] = r;
+      }
+      setMyReviewsMap(map);
+    }
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (isAccountModalOpen && currentUser) {
+      loadMyReviews();
+    }
+  }, [isAccountModalOpen, currentUser, loadMyReviews]);
+
+  const openReviewForm = (orderId, itemId) => {
+    const key = `${orderId}::${itemId}`;
+    const existing = myReviewsMap[key];
+    setReviewFormKey(reviewFormKey === key ? null : key);
+    setReviewRating(existing?.rating || 5);
+    setReviewTitle(existing?.title || "");
+    setReviewComment(existing?.comment || "");
+  };
+
+  const handleSubmitItemReview = async (e, orderId, productId) => {
+    e.preventDefault();
+    if (submittingReview) return;
+    if (!reviewComment.trim() && !reviewTitle.trim()) {
+      showToast("Please write a short review comment.", "error");
+      return;
+    }
+    setSubmittingReview(true);
+    try {
+      const res = await apiPost("/api/reviews", {
+        orderId,
+        productId,
+        rating: reviewRating,
+        title: reviewTitle.trim(),
+        comment: reviewComment.trim(),
+      });
+      if (res?.success && res.review) {
+        setMyReviewsMap((prev) => ({
+          ...prev,
+          [`${orderId}::${productId}`]: res.review,
+        }));
+        setReviewFormKey(null);
+        await refreshProducts();
+        showToast("Thank you! Your 5-star review is now live on this product.");
+      } else {
+        showToast(res?.error || "Could not submit review.", "error");
+      }
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   // New address form state
   const [isAddingAddress, setIsAddingAddress] = useState(false);
@@ -320,56 +387,154 @@ export default function AccountModal() {
                   </div>
 
                   <div className="border border-sand-200 bg-white divide-y divide-sand-200">
-                    {selectedOrder.items?.map((item, idx) => (
-                      <div key={idx} className="p-4 flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="w-14 h-16 object-cover bg-sand-100"
-                          />
-                          <div>
-                            <h5 className="font-serif text-sm text-noir-900 font-medium">
-                              {item.name}
-                            </h5>
-                            <p className="text-xs text-stone-500 font-light">
-                              {item.metal} • {item.size} • Qty: {item.quantity}
-                            </p>
-                          </div>
-                        </div>
+                    {selectedOrder.items?.map((item, idx) => {
+                      const revKey = `${selectedOrder.id}::${item.id}`;
+                      const existingReview = myReviewsMap[revKey];
+                      const isFormOpen = reviewFormKey === revKey;
 
-                        <div className="text-right">
-                          <p className="text-xs font-medium text-noir-950">
-                            ₹{((item.price || 0) * (item.quantity || 1)).toLocaleString("en-IN")}
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const liveProduct = products.find((p) => p.id === item.id);
-                              if (liveProduct && liveProduct.inStock === false) {
-                                addToRequestCart(liveProduct, item.metal, item.size, item.quantity || 1);
-                              } else {
-                                addToCart(
-                                  liveProduct || {
-                                    id: item.id,
-                                    name: item.name,
-                                    price: item.price,
-                                    images: [item.image],
-                                    metals: [item.metal],
-                                  },
-                                  item.metal,
-                                  item.size,
-                                  item.quantity || 1
-                                );
-                              }
-                            }}
-                            className="text-[10px] text-gold-600 hover:text-gold-700 underline font-light mt-1"
-                          >
-                            Buy Again
-                          </button>
+                      return (
+                        <div key={idx} className="p-4 space-y-3">
+                          <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <img
+                                src={item.image}
+                                alt={item.name}
+                                className="w-14 h-16 object-cover bg-sand-100 shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <h5 className="font-serif text-sm text-noir-900 font-medium truncate">
+                                  {item.name}
+                                </h5>
+                                <p className="text-xs text-stone-500 font-light">
+                                  {[item.metal, item.size, `Qty: ${item.quantity}`].filter(Boolean).join(" • ")}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="text-right shrink-0 space-y-1">
+                              <p className="text-xs font-medium text-noir-950">
+                                ₹{((item.price || 0) * (item.quantity || 1)).toLocaleString("en-IN")}
+                              </p>
+                              <div className="flex items-center justify-end gap-2.5 flex-wrap">
+                                <button
+                                  type="button"
+                                  onClick={() => openReviewForm(selectedOrder.id, item.id)}
+                                  className="text-[10px] text-amber-700 hover:text-noir-950 font-medium flex items-center gap-1 bg-amber-50 border border-amber-200 px-2 py-0.5 transition-colors"
+                                >
+                                  <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                                  <span>
+                                    {existingReview
+                                      ? `Rated ${existingReview.rating}/5 • Edit`
+                                      : "Rate & Review"}
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const liveProduct = products.find((p) => p.id === item.id);
+                                    if (liveProduct && liveProduct.inStock === false) {
+                                      addToRequestCart(liveProduct, item.metal, item.size, item.quantity || 1);
+                                    } else {
+                                      addToCart(
+                                        liveProduct || {
+                                          id: item.id,
+                                          name: item.name,
+                                          price: item.price,
+                                          images: [item.image],
+                                          metals: item.metal ? [item.metal] : [],
+                                        },
+                                        item.metal,
+                                        item.size,
+                                        item.quantity || 1
+                                      );
+                                    }
+                                  }}
+                                  className="text-[10px] text-gold-600 hover:text-gold-700 underline font-light"
+                                >
+                                  Buy Again
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* 5-Star Per-Product Review Form */}
+                          {isFormOpen && (
+                            <form
+                              onSubmit={(e) => handleSubmitItemReview(e, selectedOrder.id, item.id)}
+                              className="p-3.5 bg-sand-50 border border-sand-200 space-y-3 animate-fade-in"
+                            >
+                              <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <span className="text-[11px] uppercase tracking-wider font-medium text-noir-900">
+                                  Rate "{item.name}"
+                                </span>
+                                <div className="flex items-center gap-1" role="radiogroup" aria-label="Star rating">
+                                  {[1, 2, 3, 4, 5].map((starVal) => (
+                                    <button
+                                      key={starVal}
+                                      type="button"
+                                      onClick={() => setReviewRating(starVal)}
+                                      className="p-0.5 hover:scale-110 transition-transform"
+                                      aria-label={`${starVal} Star`}
+                                    >
+                                      <Star
+                                        className={`w-5 h-5 ${
+                                          starVal <= reviewRating
+                                            ? "fill-amber-500 text-amber-500"
+                                            : "text-stone-300"
+                                        }`}
+                                      />
+                                    </button>
+                                  ))}
+                                  <span className="text-xs font-medium text-noir-900 ml-1.5">
+                                    {reviewRating}/5
+                                  </span>
+                                </div>
+                              </div>
+
+                              <input
+                                type="text"
+                                placeholder="Short headline (optional, e.g. Loved the finish!)"
+                                value={reviewTitle}
+                                onChange={(e) => setReviewTitle(e.target.value)}
+                                maxLength={120}
+                                className="w-full bg-white border border-sand-200 px-3 py-1.5 text-xs text-noir-950 font-light focus:outline-none focus:border-gold-500"
+                              />
+
+                              <textarea
+                                rows={2}
+                                required={!reviewTitle.trim()}
+                                placeholder="Write your review for this jewellery piece..."
+                                value={reviewComment}
+                                onChange={(e) => setReviewComment(e.target.value)}
+                                maxLength={1000}
+                                className="w-full bg-white border border-sand-200 p-2.5 text-xs text-noir-950 font-light focus:outline-none focus:border-gold-500"
+                              />
+
+                              <div className="flex items-center justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setReviewFormKey(null)}
+                                  className="px-3 py-1.5 text-xs text-stone-600 hover:text-noir-950 font-light"
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  type="submit"
+                                  disabled={submittingReview}
+                                  className="px-4 py-1.5 bg-noir-950 hover:bg-gold-600 text-sand-50 text-xs uppercase tracking-wider font-light transition-colors disabled:opacity-50"
+                                >
+                                  {submittingReview
+                                    ? "Saving..."
+                                    : existingReview
+                                    ? "Update Review"
+                                    : "Submit Review"}
+                                </button>
+                              </div>
+                            </form>
+                          )}
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   <div className="p-4 bg-sand-100 text-xs space-y-1 border border-sand-200 font-light">

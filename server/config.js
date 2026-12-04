@@ -33,9 +33,17 @@ function loadEnvFile() {
 
 loadEnvFile();
 
+function normalizePort(raw) {
+  if (raw === undefined || raw === null) return 5000;
+  const trimmed = String(raw).trim();
+  if (!trimmed) return 5000;
+  const parsed = Number(trimmed);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : trimmed;
+}
+
 export const NODE_ENV = process.env.NODE_ENV || "development";
 export const IS_PROD = NODE_ENV === "production";
-export const PORT = Number(process.env.PORT || 5000);
+export const PORT = normalizePort(process.env.PORT);
 export const CLIENT_ORIGIN =
   process.env.CLIENT_ORIGIN ||
   process.env.RENDER_EXTERNAL_URL ||

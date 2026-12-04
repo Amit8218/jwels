@@ -22,7 +22,12 @@ export function initDatabase(customPath = DB_PATH) {
   const db = new DatabaseSync(customPath);
   db.exec("PRAGMA foreign_keys = ON;");
   if (customPath !== ":memory:") {
-    db.exec("PRAGMA journal_mode = WAL;");
+    db.exec("PRAGMA busy_timeout = 5000;");
+    try {
+      db.exec("PRAGMA journal_mode = WAL;");
+    } catch {
+      // Fallback silently on shared/network filesystems where SQLite WAL mmap is restricted
+    }
   }
 
   db.exec(`

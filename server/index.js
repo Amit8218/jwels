@@ -84,6 +84,18 @@ export function createApp({ dbPath } = {}) {
       }
       return res.sendFile(path.join(distDir, "index.html"));
     });
+  } else {
+    app.get("/{*splat}", (req, res, next) => {
+      if (req.path.startsWith("/api/") || req.path.startsWith("/uploads/")) {
+        return next();
+      }
+      return res
+        .status(200)
+        .type("html")
+        .send(
+          "<h1>Backend Running</h1><p>Frontend build folder (dist/) not found yet. Set Build command to <code>npm run build</code> in Hostinger settings and redeploy.</p>"
+        );
+    });
   }
 
   // Error handler (never leak stack traces in response)

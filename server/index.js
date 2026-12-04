@@ -17,6 +17,7 @@ import orderRoutes from "./routes/orders.js";
 import newsletterRoutes from "./routes/newsletter.js";
 import adminDashboardRoutes from "./routes/adminDashboard.js";
 import reviewRoutes from "./routes/reviews.js";
+import settingsRoutes from "./routes/settings.js";
 
 export function createApp({ dbPath } = {}) {
   const db = initDatabase(dbPath);
@@ -58,6 +59,7 @@ export function createApp({ dbPath } = {}) {
   app.use("/api", newsletterRoutes);
   app.use("/api", adminDashboardRoutes);
   app.use("/api", reviewRoutes);
+  app.use("/api", settingsRoutes);
 
   // Serve uploaded raster images safely (with nosniff already enforced globally)
   app.use(

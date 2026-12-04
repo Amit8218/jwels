@@ -52,9 +52,34 @@ export function ProductProvider({ children }) {
     return null;
   }, []);
 
+  const [storeSettings, setStoreSettings] = useState({
+    brandName: "AURA",
+    brandSubtitle: "ATELIER",
+    logoUrl: "",
+  });
+
+  const refreshSettings = useCallback(async () => {
+    const res = await apiGet("/api/settings");
+    if (res?.success && res.settings) {
+      setStoreSettings(res.settings);
+      return res.settings;
+    }
+    return null;
+  }, []);
+
   useEffect(() => {
     refreshProducts();
-  }, [refreshProducts]);
+    refreshSettings();
+  }, [refreshProducts, refreshSettings]);
+
+  useEffect(() => {
+    const fullBrand = [storeSettings.brandName, storeSettings.brandSubtitle]
+      .filter(Boolean)
+      .join(" ");
+    if (fullBrand) {
+      document.title = `${fullBrand} — Fine Minimalist Jewellery & Conscious Luxury`;
+    }
+  }, [storeSettings.brandName, storeSettings.brandSubtitle]);
 
   // Storefront Quick-Edit UI Mode (Strictly active only when server confirms isAdmin)
   const [isOwnerMode, setIsOwnerModeInternal] = useState(() => {
@@ -220,6 +245,19 @@ export function ProductProvider({ children }) {
     return { success: false, error: res?.error || "Failed to reset catalog." };
   };
 
+  const updateStoreSettings = async (updates) => {
+    if (!isAdmin) {
+      setIsAuthModalOpen(true);
+      return { success: false, error: "Unauthorized: Admin privileges required." };
+    }
+    const res = await apiPatch("/api/admin/settings", updates);
+    if (res?.success && res.settings) {
+      setStoreSettings(res.settings);
+      return { success: true, settings: res.settings };
+    }
+    return { success: false, error: res?.error || "Failed to update store settings." };
+  };
+
   const stats = useMemo(() => {
     const total = products.length;
     let inStockCount = 0;
@@ -285,6 +323,9 @@ export function ProductProvider({ children }) {
     products,
     setProducts,
     refreshProducts,
+    storeSettings,
+    refreshSettings,
+    updateStoreSettings,
     addProduct,
     updateProduct,
     deleteProduct,

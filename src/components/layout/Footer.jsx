@@ -2,10 +2,17 @@ import React, { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { InstagramIcon } from "../common/Icons";
 import { useCart } from "../../context/CartContext";
+import { useProducts } from "../../context/ProductContext";
 import { apiPost } from "../../utils/api";
 
 export default function Footer({ onOpenRingGuide }) {
   const { showToast } = useCart();
+  const { storeSettings } = useProducts();
+  const brandName = storeSettings?.brandName || "AURA";
+  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const logoUrl = storeSettings?.logoUrl || "";
+  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
+
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -15,7 +22,7 @@ export default function Footer({ onOpenRingGuide }) {
     const res = await apiPost("/api/newsletter", { email });
     if (res?.success) {
       setSubscribed(true);
-      showToast(`Welcome to the Atelier! Use code ${res.promoCode || "WELCOME10"} for 10% off.`);
+      showToast(`Welcome to ${fullBrand}! Use code ${res.promoCode || "WELCOME10"} for 10% off.`);
     } else {
       showToast(res?.error || "Could not subscribe.", "error");
     }
@@ -38,13 +45,24 @@ export default function Footer({ onOpenRingGuide }) {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 py-14 border-b border-white/10">
           {/* Brand Info */}
           <div className="md:col-span-4 space-y-4">
-            <div>
-              <span className="font-serif text-2xl tracking-[0.25em] font-light text-sand-50 uppercase">
-                AURA
-              </span>
-              <span className="block text-[8px] uppercase tracking-[0.45em] text-gold-400 font-sans">
-                ATELIER
-              </span>
+            <div className="flex items-center gap-3">
+              {logoUrl && (
+                <img
+                  src={logoUrl}
+                  alt={brandName}
+                  className="h-9 w-auto max-w-[110px] object-contain shrink-0 bg-white/5 p-1 rounded-sm"
+                />
+              )}
+              <div>
+                <span className="font-serif text-2xl tracking-[0.25em] font-light text-sand-50 uppercase block leading-none">
+                  {brandName}
+                </span>
+                {brandSubtitle && (
+                  <span className="block text-[8px] uppercase tracking-[0.45em] text-gold-400 font-sans mt-1">
+                    {brandSubtitle}
+                  </span>
+                )}
+              </div>
             </div>
             <p className="text-xs text-sand-400 font-light leading-relaxed max-w-sm">
               Consciously crafted fine jewellery designed for modern ritual. Architectural forms, recycled precious metals, and ethical craftsmanship without traditional luxury markups.
@@ -176,7 +194,7 @@ export default function Footer({ onOpenRingGuide }) {
 
         {/* Copyright & Disclaimer */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-sand-500 font-light gap-4">
-          <p>© {new Date().getFullYear()} AURA ATELIER. Handcrafted with precision.</p>
+          <p>© {new Date().getFullYear()} {fullBrand.toUpperCase()}. Handcrafted with precision.</p>
           <div className="flex items-center space-x-6">
             <span>Privacy Policy</span>
             <span>Terms of Service</span>

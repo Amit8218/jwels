@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { X, Mail, Lock, User, Phone, ArrowRight, AlertCircle, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
+import { useProducts } from "../../context/ProductContext";
 
 export default function AuthModal() {
   const {
@@ -15,6 +16,7 @@ export default function AuthModal() {
   } = useAuth();
 
   const { showToast } = useCart();
+  const { storeSettings } = useProducts();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -88,7 +90,7 @@ export default function AuthModal() {
         <div className="p-5 sm:p-6 border-b border-sand-200 bg-sand-100/60 flex items-center justify-between">
           <div>
             <span className="text-[10px] uppercase tracking-widest text-gold-600 font-medium block mb-0.5">
-              Atelier Circle
+              {[storeSettings?.brandName || "AURA", storeSettings?.brandSubtitle || "Circle"].filter(Boolean).join(" ")}
             </span>
             <h3 className="font-serif text-xl sm:text-2xl text-noir-950 font-normal">
               {authMode === "login" ? "Sign In to Your Account" : "Create Patron Account"}

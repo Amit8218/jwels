@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   IndianRupee,
   ShoppingBag,
@@ -18,9 +18,16 @@ import {
   Plus,
   Award,
   Star,
+  Upload,
+  Palette,
+  RotateCcw,
+  Check,
+  Image as ImageIcon,
   X,
 } from "lucide-react";
 import { downloadCsv } from "../../utils/exportCsv";
+import { validateImageFile, isValidImageUrl } from "../../utils/security";
+import { apiPost } from "../../utils/api";
 
 const ORDER_STAGES = [
   { step: 1, label: "Order Placed" },
@@ -1047,6 +1054,280 @@ export function ReviewsManagementPanel({ reviews, onDeleteReview }) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------
+// 7. STORE BRANDING & LOGO SETTINGS PANEL (Admin Only)
+// ------------------------------------------------------------------
+export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast }) {
+  const [brandName, setBrandName] = useState(storeSettings?.brandName || "AURA");
+  const [brandSubtitle, setBrandSubtitle] = useState(storeSettings?.brandSubtitle ?? "ATELIER");
+  const [logoUrl, setLogoUrl] = useState(storeSettings?.logoUrl || "");
+  const [urlInput, setUrlInput] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const logoFileRef = useRef(null);
+
+  useEffect(() => {
+    if (storeSettings) {
+      setBrandName(storeSettings.brandName || "AURA");
+      setBrandSubtitle(storeSettings.brandSubtitle ?? "ATELIER");
+      setLogoUrl(storeSettings.logoUrl || "");
+    }
+  }, [storeSettings]);
+
+  const handleUploadLogoFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      showToast(validation.error, "error");
+      return;
+    }
+
+    setIsUploading(true);
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        const dataUrl = ev.target?.result;
+        if (dataUrl && typeof dataUrl === "string") {
+          const uploadRes = await apiPost("/api/uploads", { dataUrl });
+          if (uploadRes?.success && uploadRes.url) {
+            setLogoUrl(uploadRes.url);
+            showToast(`Logo "${file.name}" uploaded. Click Save Brand Settings to apply.`);
+          } else {
+            showToast(uploadRes?.error || "Failed to upload logo.", "error");
+          }
+        }
+      } finally {
+        setIsUploading(false);
+      }
+    };
+    reader.readAsDataURL(file);
+    if (logoFileRef.current) logoFileRef.current.value = "";
+  };
+
+  const handleApplyUrl = () => {
+    const clean = urlInput.trim();
+    if (!clean) return;
+    if (!isValidImageUrl(clean)) {
+      showToast("Invalid logo image URL. Use an https:// image link.", "error");
+      return;
+    }
+    setLogoUrl(clean);
+    setUrlInput("");
+    showToast("Logo URL staged. Click Save Brand Settings to publish.");
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!brandName.trim()) {
+      showToast("Please enter a brand name.", "error");
+      return;
+    }
+    setIsSaving(true);
+    try {
+      await onSaveSettings({
+        brandName: brandName.trim(),
+        brandSubtitle: brandSubtitle.trim(),
+        logoUrl: logoUrl.trim(),
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleResetDefault = async () => {
+    setIsSaving(true);
+    try {
+      setBrandName("AURA");
+      setBrandSubtitle("ATELIER");
+      setLogoUrl("");
+      await onSaveSettings({
+        brandName: "AURA",
+        brandSubtitle: "ATELIER",
+        logoUrl: "",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <div className="p-4 sm:p-7 space-y-6 max-w-4xl">
+      {/* Live Navbar & Footer Preview */}
+      <div className="bg-white border border-sand-200 p-4 sm:p-5 space-y-3">
+        <div className="flex items-center gap-2">
+          <Palette className="w-4 h-4 text-gold-600" />
+          <span className="text-xs uppercase tracking-wider font-medium text-noir-950">
+            Live Storefront Header Preview
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Light Header Preview */}
+          <div className="p-4 bg-sand-50 border border-sand-200 flex items-center justify-center gap-2.5 min-h-[72px]">
+            {logoUrl && (
+              <img
+                src={logoUrl}
+                alt={brandName || "Brand Logo"}
+                className="h-8 w-auto max-w-[110px] object-contain shrink-0"
+              />
+            )}
+            <div className={logoUrl ? "text-left" : "text-center"}>
+              <span className="font-serif text-xl sm:text-2xl tracking-[0.2em] font-light text-noir-950 uppercase block leading-none">
+                {brandName || "AURA"}
+              </span>
+              {brandSubtitle && (
+                <span className="block text-[8px] uppercase tracking-[0.4em] text-sand-400 font-sans mt-1">
+                  {brandSubtitle}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Dark Footer Preview */}
+          <div className="p-4 bg-noir-950 border border-noir-900 flex items-center justify-center gap-2.5 min-h-[72px]">
+            {logoUrl && (
+              <img
+                src={logoUrl}
+                alt={brandName || "Brand Logo"}
+                className="h-8 w-auto max-w-[110px] object-contain shrink-0 bg-white/5 p-1 rounded-sm"
+              />
+            )}
+            <div className={logoUrl ? "text-left" : "text-center"}>
+              <span className="font-serif text-xl sm:text-2xl tracking-[0.2em] font-light text-sand-50 uppercase block leading-none">
+                {brandName || "AURA"}
+              </span>
+              {brandSubtitle && (
+                <span className="block text-[8px] uppercase tracking-[0.4em] text-gold-400 font-sans mt-1">
+                  {brandSubtitle}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Form Controls */}
+      <form onSubmit={handleSave} className="bg-white border border-sand-200 p-4 sm:p-6 space-y-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs uppercase tracking-wider text-noir-900 font-medium mb-1.5">
+              Brand Name <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              maxLength={60}
+              value={brandName}
+              onChange={(e) => setBrandName(e.target.value)}
+              placeholder="e.g. AURA or Kongo Jewels"
+              className="w-full bg-sand-50 border border-sand-200 px-3.5 py-2 text-sm text-noir-950 font-light focus:outline-none focus:border-gold-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs uppercase tracking-wider text-noir-900 font-medium mb-1.5">
+              Brand Subtitle / Tagline (Optional)
+            </label>
+            <input
+              type="text"
+              maxLength={60}
+              value={brandSubtitle}
+              onChange={(e) => setBrandSubtitle(e.target.value)}
+              placeholder="e.g. ATELIER or Fine Jewellery (leave blank for none)"
+              className="w-full bg-sand-50 border border-sand-200 px-3.5 py-2 text-sm text-noir-950 font-light focus:outline-none focus:border-gold-500"
+            />
+          </div>
+        </div>
+
+        {/* Logo Image Upload & URL */}
+        <div className="pt-4 border-t border-sand-200 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 className="text-xs uppercase tracking-wider text-noir-900 font-medium flex items-center gap-1.5">
+                <ImageIcon className="w-4 h-4 text-gold-600" />
+                <span>Store Brand Logo Image</span>
+              </h4>
+              <p className="text-[11px] text-stone-500 font-light mt-0.5">
+                Upload a PNG/JPG/WebP logo from your phone or computer, or paste an image URL.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                ref={logoFileRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={handleUploadLogoFile}
+                className="hidden"
+                id="brand-logo-upload-input"
+              />
+              <label
+                htmlFor="brand-logo-upload-input"
+                className="cursor-pointer bg-noir-950 text-sand-50 hover:bg-gold-600 px-3 py-2 text-xs uppercase tracking-wider font-light flex items-center gap-1.5 transition-colors shrink-0"
+              >
+                <Upload className="w-3.5 h-3.5 text-gold-400" />
+                <span>{isUploading ? "Uploading..." : "Upload Logo"}</span>
+              </label>
+
+              {logoUrl && (
+                <button
+                  type="button"
+                  onClick={() => setLogoUrl("")}
+                  className="px-3 py-2 bg-rose-50 hover:bg-rose-700 hover:text-white text-rose-700 border border-rose-200 text-xs uppercase tracking-wider flex items-center gap-1 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Remove Logo</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            <input
+              type="url"
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              placeholder="Or paste logo image URL (https://...)"
+              className="flex-1 bg-sand-50 border border-sand-200 px-3 py-1.5 text-xs text-noir-950 font-light focus:outline-none focus:border-gold-500"
+            />
+            <button
+              type="button"
+              onClick={handleApplyUrl}
+              className="bg-sand-200 hover:bg-noir-950 hover:text-sand-50 text-noir-900 px-3 py-1.5 text-xs uppercase tracking-wider transition-colors"
+            >
+              Use URL
+            </button>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="pt-4 border-t border-sand-200 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            disabled={isSaving}
+            onClick={handleResetDefault}
+            className="text-xs text-stone-500 hover:text-noir-950 underline flex items-center gap-1 font-light"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>Reset to Default (AURA ATELIER)</span>
+          </button>
+
+          <button
+            type="submit"
+            disabled={isSaving || isUploading}
+            className="bg-noir-950 hover:bg-gold-600 text-sand-50 px-5 py-2.5 text-xs uppercase tracking-widest font-light flex items-center gap-2 transition-colors shadow-sm disabled:opacity-50"
+          >
+            <Check className="w-4 h-4 text-gold-400" />
+            <span>{isSaving ? "Saving..." : "Save Brand & Logo"}</span>
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

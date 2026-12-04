@@ -79,6 +79,7 @@ export default function ProductEditModal() {
     updateProduct,
     deleteProduct,
     isAdminLoggedIn,
+    storeSettings,
   } = useProducts();
 
   const { showToast } = useCart();
@@ -346,9 +347,17 @@ export default function ProductEditModal() {
         {/* Header */}
         <div className="shrink-0 px-4 sm:px-5 py-3.5 sm:py-4 bg-sand-100 border-b border-sand-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-noir-950 text-gold-400 flex items-center justify-center font-serif text-sm font-semibold">
-              ✦
-            </div>
+            {storeSettings?.logoUrl ? (
+              <img
+                src={storeSettings.logoUrl}
+                alt={storeSettings.brandName || "Brand Logo"}
+                className="w-8 h-8 rounded-full object-cover bg-noir-950 border border-gold-400/30 shrink-0"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-noir-950 text-gold-400 flex items-center justify-center font-serif text-sm font-semibold">
+                ✦
+              </div>
+            )}
             <div>
               <h3 className="font-serif text-lg sm:text-xl text-noir-950 font-normal">
                 {isEditing ? `Edit Piece: ${formData.name || "Jewellery"}` : "Add New Jewellery Piece"}

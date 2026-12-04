@@ -17,7 +17,11 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
   } = useCart();
 
   const { currentUser, setIsAuthModalOpen, setIsAccountModalOpen } = useAuth();
-  const { setIsStoreManagerOpen, isAdminLoggedIn } = useProducts();
+  const { setIsStoreManagerOpen, isAdminLoggedIn, storeSettings } = useProducts();
+
+  const brandName = storeSettings?.brandName || "AURA";
+  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const logoUrl = storeSettings?.logoUrl || "";
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -93,14 +97,25 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                   e.preventDefault();
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="inline-block group text-center"
+                className="inline-flex items-center justify-center gap-2 group text-center"
               >
-                <span className="font-serif text-xl sm:text-3xl tracking-[0.18em] sm:tracking-[0.22em] font-light text-noir-950 uppercase group-hover:text-gold-600 transition-colors">
-                  AURA
-                </span>
-                <span className="block text-[7px] sm:text-[9px] uppercase tracking-[0.38em] sm:tracking-[0.45em] text-sand-400 font-sans -mt-1 group-hover:text-gold-500 transition-colors">
-                  ATELIER
-                </span>
+                {logoUrl && (
+                  <img
+                    src={logoUrl}
+                    alt={brandName}
+                    className="h-7 sm:h-9 w-auto max-w-[110px] object-contain shrink-0"
+                  />
+                )}
+                <div className={logoUrl ? "text-left" : "text-center"}>
+                  <span className="font-serif text-xl sm:text-3xl tracking-[0.18em] sm:tracking-[0.22em] font-light text-noir-950 uppercase group-hover:text-gold-600 transition-colors block leading-none">
+                    {brandName}
+                  </span>
+                  {brandSubtitle && (
+                    <span className="block text-[7px] sm:text-[9px] uppercase tracking-[0.38em] sm:tracking-[0.45em] text-sand-400 font-sans mt-1 group-hover:text-gold-500 transition-colors">
+                      {brandSubtitle}
+                    </span>
+                  )}
+                </div>
               </a>
             </div>
 
@@ -217,13 +232,24 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
           <div className="relative w-4/5 max-w-sm bg-sand-50 h-full shadow-2xl p-6 flex flex-col justify-between overflow-y-auto">
             <div>
               <div className="flex items-center justify-between pb-6 border-b border-sand-200">
-                <div>
-                  <span className="font-serif text-xl tracking-[0.2em] font-light text-noir-950 uppercase">
-                    AURA
-                  </span>
-                  <span className="block text-[8px] uppercase tracking-[0.4em] text-sand-400 font-sans">
-                    ATELIER
-                  </span>
+                <div className="flex items-center gap-2.5">
+                  {logoUrl && (
+                    <img
+                      src={logoUrl}
+                      alt={brandName}
+                      className="h-8 w-auto max-w-[90px] object-contain shrink-0"
+                    />
+                  )}
+                  <div>
+                    <span className="font-serif text-xl tracking-[0.2em] font-light text-noir-950 uppercase block leading-none">
+                      {brandName}
+                    </span>
+                    {brandSubtitle && (
+                      <span className="block text-[8px] uppercase tracking-[0.4em] text-sand-400 font-sans mt-1">
+                        {brandSubtitle}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <button
                   type="button"

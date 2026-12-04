@@ -157,6 +157,14 @@ export function initDatabase(customPath = DB_PATH) {
       created_at TEXT NOT NULL,
       UNIQUE(user_id, order_id, product_id)
     );
+
+    CREATE TABLE IF NOT EXISTS store_settings (
+      id INTEGER PRIMARY KEY CHECK(id = 1),
+      brand_name TEXT NOT NULL DEFAULT 'AURA',
+      brand_subtitle TEXT NOT NULL DEFAULT 'ATELIER',
+      logo_url TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL
+    );
   `);
 
   seedInitialData(db);
@@ -232,6 +240,14 @@ function seedInitialData(db) {
   const productCount = db.prepare("SELECT COUNT(*) as cnt FROM products").get().cnt;
   if (productCount === 0) {
     seedProducts(db, false);
+  }
+
+  // 1b. Ensure store branding settings row exists
+  const settingsExists = db.prepare("SELECT id FROM store_settings WHERE id = 1").get();
+  if (!settingsExists) {
+    db.prepare(
+      "INSERT INTO store_settings (id, brand_name, brand_subtitle, logo_url, updated_at) VALUES (1, 'AURA', 'ATELIER', '', ?)"
+    ).run(now);
   }
 
   // 2. Ensure Super Admin exists & matches .env configuration

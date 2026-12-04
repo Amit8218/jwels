@@ -13,7 +13,7 @@ export default function MobileBottomNav({ onSelectCategory, activeCategory }) {
   } = useCart();
 
   const { currentUser, setIsAccountModalOpen, setIsAuthModalOpen } = useAuth();
-  const { setIsStoreManagerOpen, isAdminLoggedIn } = useProducts();
+  const { setIsStoreManagerOpen, isAdminLoggedIn, storeSettings } = useProducts();
 
   const scrollToShop = () => {
     const el = document.getElementById("shop-collection");
@@ -43,8 +43,8 @@ export default function MobileBottomNav({ onSelectCategory, activeCategory }) {
           className="flex flex-col items-center justify-center text-noir-800 hover:text-gold-600 transition-colors"
         >
           <Sparkles className="w-4 h-4 stroke-[1.5]" />
-          <span className="text-[9px] uppercase tracking-wider font-light mt-1">
-            Atelier
+          <span className="text-[9px] uppercase tracking-wider font-light mt-1 truncate max-w-[54px]">
+            {storeSettings?.brandName || "Atelier"}
           </span>
         </button>
 

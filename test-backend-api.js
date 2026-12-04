@@ -614,6 +614,60 @@ try {
     const afterPubRevs = await apiCall(`/api/products/${encodeURIComponent(boughtProductId)}/reviews`);
     assert.equal(afterPubRevs.json.count, 0);
   });
+
+  // 12. Brand Name & Store Logo Settings RBAC
+  await check("Store Settings: enforces 401/403 RBAC, blocks bad URLs, and persists custom brand/logo", async () => {
+    const initial = await apiCall("/api/settings");
+    assert.equal(initial.status, 200);
+    assert.equal(initial.json.settings.brandName, "AURA");
+
+    const unauth = await apiCall("/api/admin/settings", {
+      method: "PATCH",
+      body: { brandName: "HackBrand" },
+    });
+    assert.equal(unauth.status, 401);
+
+    const cust = await apiCall("/api/admin/settings", {
+      method: "PATCH",
+      cookie: customerCookie,
+      body: { brandName: "HackBrand" },
+    });
+    assert.equal(cust.status, 403);
+
+    const badLogo = await apiCall("/api/admin/settings", {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: { brandName: "Kongo Gems", logoUrl: "javascript:alert(1)" },
+    });
+    assert.equal(badLogo.status, 400);
+
+    const emptyBrand = await apiCall("/api/admin/settings", {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: { brandName: "   " },
+    });
+    assert.equal(emptyBrand.status, 400);
+
+    const updated = await apiCall("/api/admin/settings", {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: {
+        brandName: "KONGO GEMS",
+        brandSubtitle: "FINE JEWELLERY",
+        logoUrl: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=200",
+      },
+    });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.json.settings.brandName, "KONGO GEMS");
+    assert.equal(updated.json.settings.brandSubtitle, "FINE JEWELLERY");
+
+    const verifyGet = await apiCall("/api/settings");
+    assert.equal(verifyGet.json.settings.brandName, "KONGO GEMS");
+    assert.equal(
+      verifyGet.json.settings.logoUrl,
+      "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=200"
+    );
+  });
 } finally {
   server.close();
 }

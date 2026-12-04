@@ -101,13 +101,17 @@ export function createApp({ dbPath } = {}) {
   return { app, db };
 }
 
+export function startServer(port = PORT) {
+  const { app } = createApp();
+  return app.listen(port, () => {
+    console.log(
+      `✦ AURA Atelier Server running at http://localhost:${port} (${IS_PROD ? "production" : "development"})`
+    );
+  });
+}
+
 const isDirectRun =
   process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isDirectRun) {
-  const { app } = createApp();
-  app.listen(PORT, () => {
-    console.log(
-      `✦ AURA Atelier Server running at http://localhost:${PORT} (${IS_PROD ? "production" : "development"})`
-    );
-  });
+  startServer();
 }

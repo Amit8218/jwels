@@ -43,7 +43,7 @@ const BADGE_OPTIONS = [
   "New Arrival",
   "Restocked",
   "Handcrafted",
-  "Atelier Exclusive",
+  "Signature Exclusive",
 ];
 
 const SAMPLE_PHOTO_PRESETS = [
@@ -307,7 +307,7 @@ export default function ProductEditModal() {
     } else {
       const res = await addProduct(payload);
       if (res && res.success) {
-        showToast(`Added new piece "${payload.name}" to Atelier!`);
+        showToast(`Added new piece "${payload.name}" to Store!`);
         handleClose();
       } else {
         showToast(res?.error || "Failed to add piece.", "error");

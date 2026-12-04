@@ -34,7 +34,7 @@ export default function Footer({ onOpenRingGuide }) {
         {/* Quality & Return Policy Notice */}
         <div className="pb-12 border-b border-white/10 text-center max-w-2xl mx-auto">
           <p className="text-[10px] uppercase tracking-[0.25em] text-gold-400 font-medium mb-2">
-            Atelier Quality Commitment
+            {brandName} Quality Commitment
           </p>
           <p className="font-serif text-base sm:text-lg text-sand-100 font-light italic">
             &ldquo;To maintain the quality and experience we don&apos;t encourage item return.&rdquo;
@@ -50,15 +50,15 @@ export default function Footer({ onOpenRingGuide }) {
                 <img
                   src={logoUrl}
                   alt={brandName}
-                  className="h-9 w-auto max-w-[110px] object-contain shrink-0 bg-white/5 p-1 rounded-sm"
+                  className="h-11 w-auto max-w-[120px] rounded-lg object-contain shrink-0 ring-1 ring-white/15 bg-white/5 shadow-sm"
                 />
               )}
               <div>
-                <span className="font-serif text-2xl tracking-[0.25em] font-light text-sand-50 uppercase block leading-none">
+                <span className="font-serif text-xl sm:text-2xl tracking-[0.16em] font-light text-sand-50 uppercase block leading-none">
                   {brandName}
                 </span>
                 {brandSubtitle && (
-                  <span className="block text-[8px] uppercase tracking-[0.45em] text-gold-400 font-sans mt-1">
+                  <span className="block text-[8px] uppercase tracking-[0.35em] text-gold-400 font-sans mt-1">
                     {brandSubtitle}
                   </span>
                 )}
@@ -141,7 +141,9 @@ export default function Footer({ onOpenRingGuide }) {
               </li>
               <li>
                 <a
-                  href="https://wa.me/919876543210?text=Hello%20Aura%20Atelier,%20I'd%20like%20to%20track%20my%20order"
+                  href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                    `Hello ${fullBrand}, I'd like to track my order`
+                  )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-gold-300 transition-colors"
@@ -155,7 +157,7 @@ export default function Footer({ onOpenRingGuide }) {
           {/* Newsletter Box */}
           <div className="md:col-span-4 space-y-4">
             <p className="text-[11px] uppercase tracking-widest text-gold-400 font-medium">
-              The Atelier Journal
+              The {brandName} Journal
             </p>
             <p className="text-xs text-sand-400 font-light leading-relaxed">
               Join our private circle for early access to limited seasonal runs and a 10% welcome privilege code.

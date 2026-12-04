@@ -52,7 +52,7 @@ export default function AuthModal() {
       } else {
         const res = await signup({ name, email, phone, password });
         if (res.success) {
-          showToast(`Welcome to AURA Atelier, ${name || email.split("@")[0]}!`);
+          showToast(`Welcome to ${[storeSettings?.brandName || "AURA", storeSettings?.brandSubtitle].filter(Boolean).join(" ")}, ${name || email.split("@")[0]}!`);
           setIsAuthModalOpen(false);
           setName("");
           setEmail("");

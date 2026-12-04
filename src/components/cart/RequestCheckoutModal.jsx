@@ -13,6 +13,7 @@ import {
 import confetti from "canvas-confetti";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
+import { useProducts } from "../../context/ProductContext";
 import PaymentGatewayModal from "../checkout/PaymentGatewayModal";
 import { apiPost } from "../../utils/api";
 
@@ -27,6 +28,11 @@ export default function RequestCheckoutModal() {
     setIsRequestCheckoutOpen,
     showToast
   } = useCart();
+
+  const { storeSettings } = useProducts();
+  const brandName = storeSettings?.brandName || "AURA";
+  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
 
   const { currentUser, refreshProfile, setIsAccountModalOpen } = useAuth();
 
@@ -136,12 +142,12 @@ export default function RequestCheckoutModal() {
 
   const getWhatsAppRequestSlip = () => {
     const text = encodeURIComponent(
-      `Hello AURA Atelier! I've paid the 50% Advance Booking Deposit for Bespoke Request #${requestId}.\n\n` +
+      `Hello ${fullBrand}! I've paid the 50% Advance Booking Deposit for Bespoke Request #${requestId}.\n\n` +
       `Patron: ${formData.name}\n` +
       `Email: ${formData.email}\n` +
       `50% Deposit Paid: ₹${requestDepositAmount.toLocaleString("en-IN")}\n` +
       `50% Balance on Dispatch: ₹${requestRemainingBalance.toLocaleString("en-IN")}\n\n` +
-      `Please confirm casting commencement in the atelier.`
+      `Please confirm artisan casting commencement for my piece.`
     );
     return `https://wa.me/919876543210?text=${text}`;
   };
@@ -167,7 +173,7 @@ export default function RequestCheckoutModal() {
                 {step === "form" ? "Bespoke Request Registration" : "Custom Request Registered"}
               </span>
               <h3 className="font-serif text-xl text-noir-950 font-normal">
-                {step === "form" ? "50% Advance Booking Deposit" : "Atelier Commission Confirmed"}
+                {step === "form" ? "50% Advance Booking Deposit" : "Bespoke Commission Confirmed"}
               </h3>
             </div>
             <button
@@ -232,7 +238,7 @@ export default function RequestCheckoutModal() {
                   </div>
                   <div>
                     <label className="block text-[11px] text-stone-600 font-light mb-1">
-                      WhatsApp Number (for Atelier Updates) *
+                      WhatsApp Number (for Order Updates) *
                     </label>
                     <input
                       type="tel"
@@ -352,7 +358,7 @@ export default function RequestCheckoutModal() {
 
               <div>
                 <span className="text-[11px] uppercase tracking-widest text-gold-600 font-medium block mb-1">
-                  Atelier Commission Logged
+                  Bespoke Commission Logged
                 </span>
                 <h3 className="font-serif text-2xl sm:text-3xl text-noir-950 font-normal">
                   Your Bespoke Request Is Registered
@@ -403,7 +409,7 @@ export default function RequestCheckoutModal() {
                   className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white py-2.5 px-4 text-xs uppercase tracking-wider font-medium transition-colors"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Receive Atelier Updates on WhatsApp</span>
+                  <span>Receive Order Updates on WhatsApp</span>
                 </a>
 
                 <button
@@ -411,7 +417,7 @@ export default function RequestCheckoutModal() {
                   onClick={handleFinish}
                   className="w-full text-stone-500 hover:text-stone-900 py-2 text-xs uppercase tracking-widest font-light transition-colors"
                 >
-                  Return to Atelier
+                  Return to {brandName}
                 </button>
               </div>
             </div>

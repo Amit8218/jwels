@@ -22,6 +22,8 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
   const brandName = storeSettings?.brandName || "AURA";
   const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
   const logoUrl = storeSettings?.logoUrl || "";
+  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
+  const isLongBrand = brandName.length > 9;
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -56,14 +58,14 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
     <>
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${isScrolled
-          ? "glass-header shadow-sm border-b border-sand-200/80 py-3.5"
-          : "bg-sand-50/90 backdrop-blur-sm border-b border-sand-200/40 py-4 sm:py-5"
+          ? "glass-header shadow-sm border-b border-sand-200/80 py-2.5 sm:py-3"
+          : "bg-sand-50/90 backdrop-blur-sm border-b border-sand-200/40 py-3 sm:py-4"
           }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-2 sm:gap-4">
             {/* Left: Mobile Menu Trigger & Desktop Navigation */}
-            <div className="flex items-center gap-6">
+            <div className="flex items-center lg:flex-1 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
@@ -73,7 +75,7 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                 <Menu className="w-5 h-5" />
               </button>
 
-              <nav className="hidden lg:flex items-center space-x-7 text-xs uppercase tracking-widest font-light text-noir-800">
+              <nav className="hidden lg:flex items-center space-x-4 xl:space-x-6 text-[11px] xl:text-xs uppercase tracking-widest font-light text-noir-800 whitespace-nowrap">
                 {navLinks.map((link) => (
                   <button
                     key={link.id}
@@ -89,29 +91,41 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
               </nav>
             </div>
 
-            {/* Center: Brand Logo */}
-            <div className="flex-1 lg:flex-none text-center">
+            {/* Center: Brand Logo & Wordmark */}
+            <div className="shrink-0 text-center">
               <a
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="inline-flex items-center justify-center gap-2 group text-center"
+                className="inline-flex items-center justify-center gap-2 sm:gap-3 group text-center"
               >
                 {logoUrl && (
                   <img
                     src={logoUrl}
                     alt={brandName}
-                    className="h-7 sm:h-9 w-auto max-w-[110px] object-contain shrink-0"
+                    className="h-9 sm:h-11 w-auto max-w-[110px] rounded-lg object-contain shadow-sm ring-1 ring-sand-300/90 bg-white/80 shrink-0"
                   />
                 )}
                 <div className={logoUrl ? "text-left" : "text-center"}>
-                  <span className="font-serif text-xl sm:text-3xl tracking-[0.18em] sm:tracking-[0.22em] font-light text-noir-950 uppercase group-hover:text-gold-600 transition-colors block leading-none">
+                  <span
+                    className={`font-serif font-light text-noir-950 uppercase group-hover:text-gold-600 transition-colors block leading-none whitespace-nowrap ${
+                      isLongBrand
+                        ? "text-sm sm:text-xl tracking-[0.06em] sm:tracking-[0.12em]"
+                        : "text-lg sm:text-3xl tracking-[0.16em] sm:tracking-[0.22em]"
+                    }`}
+                  >
                     {brandName}
                   </span>
                   {brandSubtitle && (
-                    <span className="block text-[7px] sm:text-[9px] uppercase tracking-[0.38em] sm:tracking-[0.45em] text-sand-400 font-sans mt-1 group-hover:text-gold-500 transition-colors">
+                    <span
+                      className={`block uppercase text-sand-400 font-sans mt-1 group-hover:text-gold-500 transition-colors whitespace-nowrap ${
+                        isLongBrand
+                          ? "text-[7px] sm:text-[8px] tracking-[0.22em] sm:tracking-[0.3em]"
+                          : "text-[7px] sm:text-[9px] tracking-[0.35em] sm:tracking-[0.45em]"
+                      }`}
+                    >
                       {brandSubtitle}
                     </span>
                   )}
@@ -120,19 +134,18 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
             </div>
 
             {/* Right: Actions (Search, Sizer, Wishlist, Bag, Store Manager) */}
-            <div className="flex items-center space-x-1 sm:space-x-4 shrink-0">
-              {/* Store Manager Button (Strictly only visible when logged in as authorized admin) */}
+            <div className="flex items-center justify-end lg:flex-1 space-x-1 sm:space-x-3 shrink-0">
+              {/* Store Manager Button (Compact icon-only on < sm so center logo stays uncrowded) */}
               {isAdminLoggedIn && (
                 <button
                   type="button"
                   onClick={() => setIsStoreManagerOpen(true)}
-                  className="flex items-center gap-1 px-2 sm:px-3 py-1.5 bg-noir-950 text-gold-400 hover:bg-gold-600 hover:text-white transition-all text-[9px] sm:text-[11px] uppercase tracking-wider font-medium shadow-sm border border-gold-400/40"
-                  title="Atelier Store Manager"
+                  className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 bg-noir-950 text-gold-400 hover:bg-gold-600 hover:text-white transition-all text-[10px] sm:text-[11px] uppercase tracking-wider font-medium shadow-sm border border-gold-400/40"
+                  title={`${brandName} Store Manager`}
                 >
-                  <Sliders className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gold-400" />
+                  <Sliders className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                   <span className="hidden sm:inline">Store Manager</span>
-                  <span className="sm:hidden">Manage</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse ml-0.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 </button>
               )}
 
@@ -237,11 +250,11 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                     <img
                       src={logoUrl}
                       alt={brandName}
-                      className="h-8 w-auto max-w-[90px] object-contain shrink-0"
+                      className="h-9 w-auto max-w-[90px] rounded-lg object-contain shadow-sm ring-1 ring-sand-300/90 shrink-0"
                     />
                   )}
                   <div>
-                    <span className="font-serif text-xl tracking-[0.2em] font-light text-noir-950 uppercase block leading-none">
+                    <span className="font-serif text-lg tracking-[0.12em] font-light text-noir-950 uppercase block leading-none">
                       {brandName}
                     </span>
                     {brandSubtitle && (
@@ -352,14 +365,14 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                   onClick={() => setMobileMenuOpen(false)}
                   className="block text-xs uppercase tracking-widest text-noir-800 hover:text-gold-600 py-1"
                 >
-                  Brand Heritage & Vermeil
+                  Brand Story
                 </a>
                 <a
-                  href="#customer-reviews"
+                  href="#faq-section"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block text-xs uppercase tracking-widest text-noir-800 hover:text-gold-600 py-1"
                 >
-                  Client Testimonials
+                  Shipping &amp; Policy
                 </a>
               </div>
             </div>
@@ -367,7 +380,9 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
             {/* Bottom: Instagram & WhatsApp Concierge */}
             <div className="pt-6 border-t border-sand-200">
               <a
-                href="https://wa.me/919876543210?text=Hello%20AURA%20Atelier,%20I'd%20like%20to%20place%20an%20order"
+                href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                  `Hello ${fullBrand}, I'd like to place an order`
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-2 bg-noir-950 text-sand-50 py-3 text-xs uppercase tracking-widest rounded-none hover:bg-gold-600 transition-colors"

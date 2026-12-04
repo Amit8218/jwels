@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { generateSecureRandomDigits, sanitizeText } from "../../utils/security";
 import { apiPost } from "../../utils/api";
+import { useProducts } from "../../context/ProductContext";
 
 export default function PaymentGatewayModal({
   isOpen,
@@ -33,6 +34,11 @@ export default function PaymentGatewayModal({
   const [upiVerified, setUpiVerified] = useState(false);
 
   // Card State
+  const { storeSettings } = useProducts();
+  const brandName = storeSettings?.brandName || "AURA";
+  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
+
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
@@ -201,13 +207,21 @@ export default function PaymentGatewayModal({
         {/* Top Header */}
         <div className="bg-sand-100 p-4 sm:p-5 border-b border-sand-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-noir-950 text-gold-400 flex items-center justify-center font-serif text-base font-bold shadow-sm">
-              A
-            </div>
+            {storeSettings?.logoUrl ? (
+              <img
+                src={storeSettings.logoUrl}
+                alt={brandName}
+                className="w-9 h-9 rounded-lg object-contain bg-white ring-1 ring-sand-300 shadow-sm shrink-0"
+              />
+            ) : (
+              <div className="w-9 h-9 bg-noir-950 text-gold-400 flex items-center justify-center font-serif text-base font-bold shadow-sm shrink-0">
+                {(brandName.charAt(0) || "A").toUpperCase()}
+              </div>
+            )}
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-serif text-sm font-semibold tracking-wider text-noir-950 uppercase">
-                  Aura Atelier Payment Gateway
+                  {fullBrand} Payment Gateway
                 </span>
                 <span className="bg-emerald-100 text-emerald-800 text-[9px] uppercase tracking-wider px-1.5 py-0.5 font-medium rounded">
                   Live
@@ -600,7 +614,7 @@ export default function PaymentGatewayModal({
               Payment Authorized
             </h4>
             <p className="text-xs text-stone-600 font-light">
-              ₹{amount.toLocaleString("en-IN")} received via Gateway. Generating your atelier order...
+              ₹{amount.toLocaleString("en-IN")} received via Gateway. Generating your {brandName} order...
             </p>
           </div>
         )}

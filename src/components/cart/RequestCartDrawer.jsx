@@ -2,8 +2,13 @@ import React from "react";
 import { X, Trash2, Sparkles, ArrowRight, ShieldCheck, MessageCircle, Info } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
+import { useProducts } from "../../context/ProductContext";
 
 export default function RequestCartDrawer() {
+  const { storeSettings } = useProducts();
+  const brandName = storeSettings?.brandName || "AURA";
+  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
   const {
     requestCart,
     requestCount,
@@ -34,7 +39,7 @@ export default function RequestCartDrawer() {
 
   // WhatsApp Bespoke Summary
   const generateWhatsAppRequest = () => {
-    let msg = `*AURA ATELIER — BESPOKE MADE-TO-ORDER REQUEST*\n`;
+    let msg = `*${fullBrand.toUpperCase()} — BESPOKE MADE-TO-ORDER REQUEST*\n`;
     msg += `─────────────────────────\n`;
     msg += `Customer: ${currentUser?.name || "Patron"}\n`;
     msg += `Email: ${currentUser?.email || "Not specified"}\n\n`;
@@ -49,7 +54,7 @@ export default function RequestCartDrawer() {
     msg += `*50% Advance Booking Deposit Due: ₹${requestDepositAmount.toLocaleString("en-IN")}*\n`;
     msg += `Balance Due on Final Dispatch: ₹${requestRemainingBalance.toLocaleString("en-IN")}\n`;
     msg += `─────────────────────────\n`;
-    msg += `Please confirm atelier casting slot and payment link!`;
+    msg += `Please confirm bespoke crafting slot and payment link!`;
 
     return `https://wa.me/919876543210?text=${encodeURIComponent(msg)}`;
   };
@@ -89,7 +94,7 @@ export default function RequestCartDrawer() {
               <span>50% Advance Booking Policy</span>
             </div>
             <p className="text-[11px] text-stone-700 font-light leading-relaxed">
-              These sold-out heirlooms are made-to-order. Pay only a <strong>50% advance booking deposit</strong> today to initiate atelier casting. Remaining 50% is due once your piece is inspected and ready for dispatch.
+              These sold-out heirlooms are made-to-order. Pay only a <strong>50% advance booking deposit</strong> today to initiate custom crafting. Remaining 50% is due once your piece is inspected and ready for dispatch.
             </p>
           </div>
         </div>
@@ -116,7 +121,7 @@ export default function RequestCartDrawer() {
                 }}
                 className="bg-noir-950 text-sand-50 px-6 py-3 text-xs uppercase tracking-widest font-light hover:bg-gold-600 transition-colors"
               >
-                Browse Atelier
+                Browse {brandName}
               </button>
             </div>
           ) : (

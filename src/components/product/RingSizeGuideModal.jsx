@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { X, Ruler, HelpCircle, MessageCircle, Sparkles } from "lucide-react";
 import { useCart } from "../../context/CartContext";
+import { useProducts } from "../../context/ProductContext";
 
 const RING_SIZES = [
   { us: "US 5", indian: "Size 9-10", diameter: 15.7, circumference: 49.3 },
@@ -13,6 +14,10 @@ const RING_SIZES = [
 
 export default function RingSizeGuideModal() {
   const { isRingGuideOpen, setIsRingGuideOpen } = useCart();
+  const { storeSettings } = useProducts();
+  const brandName = storeSettings?.brandName || "AURA";
+  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
   const [activeTab, setActiveTab] = useState("chart"); // 'chart' | 'calculator'
   const [measuredMm, setMeasuredMm] = useState(16.5);
 
@@ -37,7 +42,7 @@ export default function RingSizeGuideModal() {
         <div className="flex items-center justify-between p-5 border-b border-sand-200">
           <div>
             <span className="text-[10px] uppercase tracking-widest text-gold-600 font-medium block">
-              Atelier Fit Guide
+              {brandName} Fit Guide
             </span>
             <h3 className="font-serif text-xl text-noir-950 font-normal">
               Ring Sizing & Fit Assurance
@@ -81,7 +86,7 @@ export default function RingSizeGuideModal() {
           {activeTab === "chart" ? (
             <div>
               <p className="text-xs text-stone-600 font-light leading-relaxed mb-4">
-                All AURA Atelier rings adhere to international standard measurements. If you are in-between sizes, we recommend sizing up for wide band rings, or choosing your true size for delicate stacking bands.
+                All {fullBrand} rings adhere to international standard measurements. If you are in-between sizes, we recommend sizing up for wide band rings, or choosing your true size for delicate stacking bands.
               </p>
 
               {/* Table */}
@@ -189,7 +194,7 @@ export default function RingSizeGuideModal() {
               <span>Still uncertain? We offer free doorstep size exchanges.</span>
             </div>
             <a
-              href="https://wa.me/919876543210?text=Hello%20Aura%20Atelier,%20I'd%20like%20help%20confirming%20my%20ring%20size"
+              href={`https://wa.me/919876543210?text=${encodeURIComponent(`Hello ${fullBrand}, I'd like help confirming my ring size`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs uppercase tracking-wider text-noir-900 hover:text-gold-600 flex items-center gap-1 font-medium whitespace-nowrap"

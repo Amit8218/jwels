@@ -36,7 +36,10 @@ export default function CheckoutModal() {
   } = useCart();
 
   const { currentUser, refreshProfile, setIsAccountModalOpen, setIsAuthModalOpen } = useAuth();
-  const { refreshProducts } = useProducts();
+  const { refreshProducts, storeSettings } = useProducts();
+  const brandName = storeSettings?.brandName || "AURA";
+  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
 
   const [step, setStep] = useState("form"); // 'form' | 'success'
   const [paymentMethod, setPaymentMethod] = useState("upi"); // 'upi' | 'card' | 'cod'
@@ -174,7 +177,7 @@ export default function CheckoutModal() {
   // WhatsApp Order Confirmation Link
   const getWhatsAppConfirmationLink = () => {
     const text = encodeURIComponent(
-      `Hello AURA Atelier! I've placed Order #${orderId}.\n\n` +
+      `Hello ${fullBrand}! I've placed Order #${orderId}.\n\n` +
       `Name: ${formData.name}\n` +
       `Phone: ${formData.phone}\n` +
       `City: ${formData.city} (${formData.pincode})\n` +
@@ -206,7 +209,7 @@ export default function CheckoutModal() {
                 {step === "form" ? "Live Gateway Checkout" : "Order Confirmed"}
               </span>
               <h3 className="font-serif text-xl text-noir-950 font-normal">
-                {step === "form" ? "Shipping & Payment Details" : "Welcome to the AURA Circle"}
+                {step === "form" ? "Shipping & Payment Details" : `Welcome to ${brandName}`}
               </h3>
             </div>
             <button
@@ -575,7 +578,7 @@ export default function CheckoutModal() {
                   onClick={handleFinish}
                   className="w-full text-stone-500 hover:text-stone-900 py-2 text-xs uppercase tracking-widest font-light transition-colors"
                 >
-                  Continue Browsing Atelier
+                  Continue Browsing {brandName}
                 </button>
               </div>
             </div>

@@ -16,7 +16,10 @@ export default function QuickViewModal() {
     showToast
   } = useCart();
 
-  const { setEditingProduct, isOwnerMode, isAdminLoggedIn, refreshProducts } = useProducts();
+  const { setEditingProduct, isOwnerMode, isAdminLoggedIn, refreshProducts, storeSettings } = useProducts();
+  const brandName = storeSettings?.brandName || "AURA";
+  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedMetal, setSelectedMetal] = useState("");
@@ -94,14 +97,14 @@ export default function QuickViewModal() {
   const getWhatsAppLink = () => {
     const text = encodeURIComponent(
       isSoldOut
-        ? `Hello AURA Atelier! I'd like to place a Bespoke Made-to-Order Request:\n` +
+        ? `Hello ${fullBrand}! I'd like to place a Bespoke Made-to-Order Request:\n` +
           `Product: ${quickViewProduct.name} (Sold Out)\n` +
           (selectedMetal ? `Finish: ${selectedMetal}\n` : "") +
           `Size: ${selectedSize}\n` +
           `Full Retail: ₹${quickViewProduct.price}\n` +
           `50% Advance Booking Deposit: ₹${halfPrice * quantity}\n` +
           `Quantity: ${quantity}`
-        : `Hello AURA Atelier! I'd like to order:\n` +
+        : `Hello ${fullBrand}! I'd like to order:\n` +
           `Product: ${quickViewProduct.name}\n` +
           (selectedMetal ? `Finish: ${selectedMetal}\n` : "") +
           `Size: ${selectedSize}\n` +
@@ -264,7 +267,7 @@ export default function QuickViewModal() {
                   <span>
                     {isSoldOut
                       ? "Sold Out • Made-to-Order on Request"
-                      : `In Stock (${quickViewProduct.stockQuantity ?? 10} Units in Atelier)`}
+                      : `In Stock (${quickViewProduct.stockQuantity ?? 10} Units Ready)`}
                   </span>
                 </span>
                 {quickViewProduct.availabilityMode && quickViewProduct.availabilityMode !== "auto" && (
@@ -475,7 +478,7 @@ export default function QuickViewModal() {
               {Array.isArray(quickViewProduct.details) && quickViewProduct.details.length > 0 && (
                 <div className="pt-4 mt-2 border-t border-sand-200">
                   <p className="text-[10px] uppercase tracking-widest text-sand-400 font-medium mb-2">
-                    Atelier Specifications
+                    {brandName} Specifications
                   </p>
                   <ul className="space-y-1 text-xs text-stone-600 font-light">
                     {quickViewProduct.details.map((detail, i) => (

@@ -23,7 +23,7 @@ function sanitizeStoredCartItems(items) {
       id: sanitizeText(String(item.id), 80),
       cartItemId: sanitizeText(String(item.cartItemId || item.id), 120),
       requestItemId: sanitizeText(String(item.requestItemId || item.id), 120),
-      name: sanitizeText(String(item.name || "Atelier Piece"), 160),
+      name: sanitizeText(String(item.name || "Jewellery Piece"), 160),
       price: sanitizePrice(item.price),
       halfPrice: item.halfPrice !== undefined ? sanitizePrice(item.halfPrice) : Math.round(sanitizePrice(item.price) / 2),
       originalPrice: sanitizePrice(item.originalPrice || item.price),
@@ -271,7 +271,7 @@ export function CartProvider({ children }) {
     } else if (clean === "VIP20") {
       setPromoCode(clean);
       setAppliedDiscount(0.2);
-      setDiscountSuccess("20% Exclusive Atelier Discount Applied!");
+      setDiscountSuccess("20% Exclusive VIP Discount Applied!");
       setDiscountError("");
     } else {
       setDiscountError("Invalid or expired promotional code.");

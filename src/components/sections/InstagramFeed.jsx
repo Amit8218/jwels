@@ -7,7 +7,10 @@ import { useProducts } from "../../context/ProductContext";
 
 export default function InstagramFeed() {
   const { setQuickViewProduct } = useCart();
-  const { products } = useProducts();
+  const { products, storeSettings } = useProducts();
+  const brandName = storeSettings?.brandName || "AURA";
+  const socialSlug = brandName.toLowerCase().replace(/[^a-z0-9]+/g, "") || "aura";
+  const socialHandle = `@${socialSlug}`;
 
   const handlePostClick = (productId) => {
     const product = products.find((p) => p.id === productId);
@@ -29,7 +32,7 @@ export default function InstagramFeed() {
               As Seen On Instagram
             </h2>
             <p className="text-xs sm:text-sm text-stone-500 font-light mt-1">
-              Tag @aura.atelier and #AuraEveryday to be featured on our global gallery.
+              Tag {socialHandle} to be featured on our community gallery.
             </p>
           </div>
 
@@ -40,7 +43,7 @@ export default function InstagramFeed() {
             className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-noir-900 hover:text-gold-600 font-light transition-colors self-start sm:self-auto border-b border-noir-900 hover:border-gold-600 pb-0.5"
           >
             <InstagramIcon className="w-3.5 h-3.5" />
-            <span>Follow @aura.atelier</span>
+            <span>Follow {socialHandle}</span>
             <ArrowUpRight className="w-3 h-3" />
           </a>
         </div>

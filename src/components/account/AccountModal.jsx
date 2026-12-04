@@ -25,6 +25,10 @@ import { useProducts } from "../../context/ProductContext";
 import { apiGet, apiPost } from "../../utils/api";
 
 export default function AccountModal() {
+  const { storeSettings } = useProducts();
+  const brandName = storeSettings?.brandName || "AURA";
+  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
   const {
     currentUser,
     isAccountModalOpen,
@@ -169,7 +173,7 @@ export default function AccountModal() {
                   {currentUser.name || "Valued Patron"}
                 </h3>
                 <span className="bg-gold-400/20 text-gold-700 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-medium border border-gold-400/40">
-                  {currentUser.tier || "Atelier Patron"}
+                  {currentUser.tier || `${brandName} Patron`}
                 </span>
               </div>
               <p className="text-xs text-stone-500 font-light">
@@ -181,7 +185,7 @@ export default function AccountModal() {
           <div className="flex items-center gap-4 self-end sm:self-auto">
             <div className="text-right">
               <span className="text-[10px] uppercase tracking-wider text-stone-400 block font-light">
-                Aura Rewards
+                {brandName} Rewards
               </span>
               <span className="font-serif text-base font-semibold text-gold-600 flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -774,7 +778,7 @@ export default function AccountModal() {
                         </span>
                         <a
                           href={`https://wa.me/919876543210?text=${encodeURIComponent(
-                            `Hello AURA Atelier! Inquiring about status for Bespoke Request #${req.id} (Registered to ${req.userEmail || currentUser.email}).`
+                            `Hello ${fullBrand}! Inquiring about status for Bespoke Request #${req.id} (Registered to ${req.userEmail || currentUser.email}).`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -976,7 +980,7 @@ export default function AccountModal() {
                 <div className="flex justify-between items-start">
                   <div>
                     <span className="text-[10px] uppercase tracking-widest text-gold-400 font-medium">
-                      Atelier Privilege Card
+                      {brandName} Privilege Card
                     </span>
                     <h4 className="font-serif text-2xl text-sand-50 font-normal mt-1">
                       {currentUser.tier || "Gold Patron"}
@@ -996,7 +1000,7 @@ export default function AccountModal() {
                     </p>
                   </div>
                   <span className="text-xs font-mono text-sand-400">
-                    ID: {currentUser.id?.slice(0, 10).toUpperCase() || "ATELIER"}
+                    ID: {currentUser.id?.slice(0, 10).toUpperCase() || brandName.slice(0, 10).toUpperCase()}
                   </span>
                 </div>
               </div>
@@ -1004,7 +1008,7 @@ export default function AccountModal() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-light">
                 <div className="p-4 bg-white border border-sand-200">
                   <h5 className="font-serif text-sm text-noir-950 font-medium mb-1">
-                    5% Atelier Cashback
+                    5% Member Cashback
                   </h5>
                   <p className="text-stone-500 text-[11px]">
                     Earn 5 reward points for every ₹100 spent, redeemable on any heirloom drop.
@@ -1020,7 +1024,7 @@ export default function AccountModal() {
                 </div>
                 <div className="p-4 bg-white border border-sand-200">
                   <h5 className="font-serif text-sm text-noir-950 font-medium mb-1">
-                    Atelier Concierge
+                    {brandName} Concierge
                   </h5>
                   <p className="text-stone-500 text-[11px]">
                     Direct 24/7 WhatsApp consultation with our master Jaipur & Milan gemologists.

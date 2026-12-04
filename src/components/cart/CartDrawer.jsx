@@ -1,8 +1,13 @@
 import React, { useState } from "react";
 import { X, Trash2, ShoppingBag, ArrowRight, Truck, Tag, MessageCircle, Sparkles } from "lucide-react";
 import { useCart, FREE_SHIPPING_THRESHOLD } from "../../context/CartContext";
+import { useProducts } from "../../context/ProductContext";
 
 export default function CartDrawer() {
+  const { storeSettings } = useProducts();
+  const brandName = storeSettings?.brandName || "AURA";
+  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
   const {
     cart,
     cartCount,
@@ -35,7 +40,7 @@ export default function CartDrawer() {
 
   // Generate complete WhatsApp order text
   const generateWhatsAppCheckout = () => {
-    let message = `*AURA ATELIER — NEW ORDER ENQUIRY*\n`;
+    let message = `*${fullBrand.toUpperCase()} — NEW ORDER ENQUIRY*\n`;
     message += `───────────────────\n`;
     cart.forEach((item, index) => {
       message += `${index + 1}. *${item.name}*\n`;
@@ -330,7 +335,7 @@ export default function CartDrawer() {
             </div>
 
             <p className="text-[10px] text-center text-stone-400 font-light tracking-wide">
-              SSL 256-Bit Encrypted Checkout • Quality Checked Atelier Dispatch
+              SSL 256-Bit Encrypted Checkout • Quality Checked {brandName} Dispatch
             </p>
           </div>
         )}

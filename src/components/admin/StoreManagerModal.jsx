@@ -400,7 +400,7 @@ export default function StoreManagerModal() {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-serif text-lg sm:text-2xl text-noir-950 font-light truncate">
-                  {storeSettings?.brandName || "Atelier"} Admin Dashboard
+                  {storeSettings?.brandName || "Store"} Admin Dashboard
                 </h2>
                 <span className="bg-emerald-500/15 text-emerald-800 text-[10px] uppercase tracking-wider px-2 py-0.5 font-medium border border-emerald-400/40 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-emerald-600" />
@@ -1112,6 +1112,7 @@ export default function StoreManagerModal() {
           customRequests={dashboardData.customRequests}
           onUpdateRequestStatus={handleUpdateRequestStatus}
           showToast={showToast}
+          brandName={[storeSettings?.brandName || "AURA", storeSettings?.brandSubtitle].filter(Boolean).join(" ")}
         />
       </div>
     )}

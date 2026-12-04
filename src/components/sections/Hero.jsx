@@ -1,7 +1,11 @@
 import React from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { useProducts } from "../../context/ProductContext";
 
 export default function Hero({ onExploreClick, onBestsellerClick }) {
+  const { storeSettings } = useProducts();
+  const brandName = storeSettings?.brandName || "AURA";
+
   return (
     <section className="relative overflow-hidden bg-sand-50 border-b border-sand-200">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-18 lg:py-20">
@@ -9,7 +13,7 @@ export default function Hero({ onExploreClick, onBestsellerClick }) {
           <div className="inline-flex items-center gap-2 bg-sand-100 border border-sand-300/80 px-3.5 py-1.5 rounded-full">
             <Sparkles className="w-3.5 h-3.5 text-gold-500 animate-pulse-subtle" />
             <span className="text-[10px] sm:text-[11px] uppercase tracking-widest text-noir-900 font-light">
-              Autumn / Winter 2026 Atelier Collection
+              Autumn / Winter 2026 {brandName} Collection
             </span>
           </div>
 

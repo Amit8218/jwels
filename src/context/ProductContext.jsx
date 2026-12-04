@@ -52,16 +52,39 @@ export function ProductProvider({ children }) {
     return null;
   }, []);
 
-  const [storeSettings, setStoreSettings] = useState({
-    brandName: "AURA",
-    brandSubtitle: "ATELIER",
-    logoUrl: "",
+  const SETTINGS_CACHE_KEY = "aura_store_settings_v1";
+  const [storeSettings, setStoreSettings] = useState(() => {
+    try {
+      const cached = localStorage.getItem(SETTINGS_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && typeof parsed.brandName === "string" && parsed.brandName.trim()) {
+          return {
+            brandName: parsed.brandName,
+            brandSubtitle: parsed.brandSubtitle ?? "",
+            logoUrl: parsed.logoUrl || "",
+          };
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return {
+      brandName: "AURA",
+      brandSubtitle: "ATELIER",
+      logoUrl: "",
+    };
   });
 
   const refreshSettings = useCallback(async () => {
     const res = await apiGet("/api/settings");
     if (res?.success && res.settings) {
       setStoreSettings(res.settings);
+      try {
+        localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(res.settings));
+      } catch {
+        // ignore
+      }
       return res.settings;
     }
     return null;
@@ -253,6 +276,11 @@ export function ProductProvider({ children }) {
     const res = await apiPatch("/api/admin/settings", updates);
     if (res?.success && res.settings) {
       setStoreSettings(res.settings);
+      try {
+        localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(res.settings));
+      } catch {
+        // ignore
+      }
       return { success: true, settings: res.settings };
     }
     return { success: false, error: res?.error || "Failed to update store settings." };

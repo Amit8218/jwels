@@ -545,7 +545,7 @@ export function OrdersManagementPanel({ orders, onUpdateOrderStatus, showToast }
 // ------------------------------------------------------------------
 // 3. BESPOKE 50% DEPOSIT REQUESTS PANEL
 // ------------------------------------------------------------------
-export function BespokeRequestsPanel({ customRequests, onUpdateRequestStatus, showToast }) {
+export function BespokeRequestsPanel({ customRequests, onUpdateRequestStatus, showToast, brandName = "Store" }) {
   const [search, setSearch] = useState("");
 
   const filtered = (customRequests || []).filter((r) => {
@@ -660,7 +660,7 @@ export function BespokeRequestsPanel({ customRequests, onUpdateRequestStatus, sh
 
                   <a
                     href={`https://wa.me/${String(req.userPhone || "").replace(/\D/g, "") || "919876543210"}?text=${encodeURIComponent(
-                      `Hello ${req.userName}, update regarding your AURA Atelier Bespoke Request #${req.id}: ${req.status}.`
+                      `Hello ${req.userName}, update regarding your ${brandName} Bespoke Request #${req.id}: ${req.status}.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -1169,20 +1169,26 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Light Header Preview */}
-          <div className="p-4 bg-sand-50 border border-sand-200 flex items-center justify-center gap-2.5 min-h-[72px]">
+          <div className="p-4 bg-sand-50 border border-sand-200 flex items-center justify-center gap-3 min-h-[76px]">
             {logoUrl && (
               <img
                 src={logoUrl}
                 alt={brandName || "Brand Logo"}
-                className="h-8 w-auto max-w-[110px] object-contain shrink-0"
+                className="h-9 sm:h-10 w-auto max-w-[110px] rounded-lg object-contain shadow-sm ring-1 ring-sand-300/90 bg-white/80 shrink-0"
               />
             )}
-            <div className={logoUrl ? "text-left" : "text-center"}>
-              <span className="font-serif text-xl sm:text-2xl tracking-[0.2em] font-light text-noir-950 uppercase block leading-none">
+            <div className={logoUrl ? "text-left min-w-0" : "text-center"}>
+              <span
+                className={`font-serif font-light text-noir-950 uppercase block leading-none ${
+                  (brandName || "AURA").trim().length > 9
+                    ? "text-base sm:text-lg tracking-[0.12em]"
+                    : "text-xl sm:text-2xl tracking-[0.2em]"
+                }`}
+              >
                 {brandName || "AURA"}
               </span>
               {brandSubtitle && (
-                <span className="block text-[8px] uppercase tracking-[0.4em] text-sand-400 font-sans mt-1">
+                <span className="block text-[8px] uppercase tracking-[0.35em] text-sand-400 font-sans mt-1">
                   {brandSubtitle}
                 </span>
               )}
@@ -1190,20 +1196,26 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
           </div>
 
           {/* Dark Footer Preview */}
-          <div className="p-4 bg-noir-950 border border-noir-900 flex items-center justify-center gap-2.5 min-h-[72px]">
+          <div className="p-4 bg-noir-950 border border-noir-900 flex items-center justify-center gap-3 min-h-[76px]">
             {logoUrl && (
               <img
                 src={logoUrl}
                 alt={brandName || "Brand Logo"}
-                className="h-8 w-auto max-w-[110px] object-contain shrink-0 bg-white/5 p-1 rounded-sm"
+                className="h-10 w-auto max-w-[110px] rounded-lg object-contain ring-1 ring-white/15 bg-white/5 shadow-sm shrink-0"
               />
             )}
-            <div className={logoUrl ? "text-left" : "text-center"}>
-              <span className="font-serif text-xl sm:text-2xl tracking-[0.2em] font-light text-sand-50 uppercase block leading-none">
+            <div className={logoUrl ? "text-left min-w-0" : "text-center"}>
+              <span
+                className={`font-serif font-light text-sand-50 uppercase block leading-none ${
+                  (brandName || "AURA").trim().length > 9
+                    ? "text-base sm:text-lg tracking-[0.12em]"
+                    : "text-xl sm:text-2xl tracking-[0.2em]"
+                }`}
+              >
                 {brandName || "AURA"}
               </span>
               {brandSubtitle && (
-                <span className="block text-[8px] uppercase tracking-[0.4em] text-gold-400 font-sans mt-1">
+                <span className="block text-[8px] uppercase tracking-[0.35em] text-gold-400 font-sans mt-1">
                   {brandSubtitle}
                 </span>
               )}

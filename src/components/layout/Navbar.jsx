@@ -3,6 +3,8 @@ import { Search, Heart, ShoppingBag, Menu, X, Compass, HelpCircle, User, Sparkle
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../context/ProductContext";
+import BrandWordmark from "../common/BrandWordmark";
+import { formatInlineBrandText } from "../../utils/security";
 
 export default function Navbar({ onSelectCategory, activeCategory }) {
   const {
@@ -19,11 +21,11 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
   const { currentUser, setIsAuthModalOpen, setIsAccountModalOpen } = useAuth();
   const { setIsStoreManagerOpen, isAdminLoggedIn, storeSettings } = useProducts();
 
-  const brandName = storeSettings?.brandName || "AURA";
+  const rawBrandName = storeSettings?.brandName || "AURA";
   const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
   const logoUrl = storeSettings?.logoUrl || "";
-  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
-  const isLongBrand = brandName.length > 9;
+  const brandName = formatInlineBrandText(rawBrandName, "AURA");
+  const fullBrand = [brandName, formatInlineBrandText(brandSubtitle)].filter(Boolean).join(" ");
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -58,14 +60,15 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
     <>
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${isScrolled
-          ? "glass-header shadow-sm border-b border-sand-200/80 py-2.5 sm:py-3"
-          : "bg-sand-50/90 backdrop-blur-sm border-b border-sand-200/40 py-3 sm:py-4"
+          ? "glass-header shadow-sm border-b border-sand-200/80 py-2 sm:py-2.5"
+          : "bg-sand-50/95 backdrop-blur-sm border-b border-sand-200/50 py-2.5 sm:py-3.5"
           }`}
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-2 sm:gap-4">
-            {/* Left: Mobile Menu Trigger & Desktop Navigation */}
-            <div className="flex items-center lg:flex-1 min-w-0">
+          {/* Primary Row: Left (Menu / Help), Center (Brand Logo + Editable Wordmark), Right (Admin & Bag Actions) */}
+          <div className="flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-2 sm:gap-4">
+            {/* Left: Mobile Menu Trigger & Desktop Utility */}
+            <div className="flex items-center justify-start gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
@@ -75,89 +78,51 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                 <Menu className="w-5 h-5" />
               </button>
 
-              <nav className="hidden lg:flex items-center space-x-4 xl:space-x-6 text-[11px] xl:text-xs uppercase tracking-widest font-light text-noir-800 whitespace-nowrap">
-                {navLinks.map((link) => (
-                  <button
-                    key={link.id}
-                    onClick={() => handleCategoryClick(link.id)}
-                    className={`transition-colors relative py-1 hover:text-gold-600 ${activeCategory === link.id
-                      ? "text-gold-600 font-medium after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-gold-500"
-                      : "text-noir-800"
-                      }`}
-                  >
-                    {link.label}
-                  </button>
-                ))}
-              </nav>
+              <button
+                type="button"
+                onClick={() => setIsRingGuideOpen(true)}
+                className="hidden lg:flex items-center gap-1.5 text-xs text-noir-800 hover:text-gold-600 transition-colors uppercase tracking-widest font-light whitespace-nowrap"
+                title="Ring Size Guide"
+              >
+                <HelpCircle className="w-3.5 h-3.5 text-gold-500 shrink-0" />
+                <span>Size Guide</span>
+              </button>
             </div>
 
-            {/* Center: Brand Logo & Wordmark */}
-            <div className="shrink-0 text-center">
+            {/* Center: Prominent Brand Logo & Editable Wordmark (Zero Horizontal Competition) */}
+            <div className="min-w-0 flex justify-center">
               <a
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="inline-flex items-center justify-center gap-2 sm:gap-3 group text-center"
+                className="group max-w-full"
               >
-                {logoUrl && (
-                  <img
-                    src={logoUrl}
-                    alt={brandName}
-                    className="h-9 sm:h-11 w-auto max-w-[110px] rounded-lg object-contain shadow-sm ring-1 ring-sand-300/90 bg-white/80 shrink-0"
-                  />
-                )}
-                <div className={logoUrl ? "text-left" : "text-center"}>
-                  <span
-                    className={`font-serif font-light text-noir-950 uppercase group-hover:text-gold-600 transition-colors block leading-none whitespace-nowrap ${
-                      isLongBrand
-                        ? "text-sm sm:text-xl tracking-[0.06em] sm:tracking-[0.12em]"
-                        : "text-lg sm:text-3xl tracking-[0.16em] sm:tracking-[0.22em]"
-                    }`}
-                  >
-                    {brandName}
-                  </span>
-                  {brandSubtitle && (
-                    <span
-                      className={`block uppercase text-sand-400 font-sans mt-1 group-hover:text-gold-500 transition-colors whitespace-nowrap ${
-                        isLongBrand
-                          ? "text-[7px] sm:text-[8px] tracking-[0.22em] sm:tracking-[0.3em]"
-                          : "text-[7px] sm:text-[9px] tracking-[0.35em] sm:tracking-[0.45em]"
-                      }`}
-                    >
-                      {brandSubtitle}
-                    </span>
-                  )}
-                </div>
+                <BrandWordmark
+                  brandName={rawBrandName}
+                  brandSubtitle={brandSubtitle}
+                  logoUrl={logoUrl}
+                  variant="header"
+                />
               </a>
             </div>
 
-            {/* Right: Actions (Search, Sizer, Wishlist, Bag, Store Manager) */}
-            <div className="flex items-center justify-end lg:flex-1 space-x-1 sm:space-x-3 shrink-0">
-              {/* Store Manager Button (Compact icon-only on < sm so center logo stays uncrowded) */}
+            {/* Right: Actions (Admin, Search, Account, Wishlist, Bespoke, Bag) */}
+            <div className="flex items-center justify-end space-x-1 sm:space-x-2.5 shrink-0 whitespace-nowrap">
+              {/* Store Manager Button */}
               {isAdminLoggedIn && (
                 <button
                   type="button"
                   onClick={() => setIsStoreManagerOpen(true)}
-                  className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 bg-noir-950 text-gold-400 hover:bg-gold-600 hover:text-white transition-all text-[10px] sm:text-[11px] uppercase tracking-wider font-medium shadow-sm border border-gold-400/40"
+                  className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-noir-950 text-gold-400 hover:bg-gold-600 hover:text-white transition-all text-[10px] sm:text-[11px] uppercase tracking-wider font-medium shadow-sm border border-gold-400/40 whitespace-nowrap shrink-0"
                   title={`${brandName} Store Manager`}
                 >
                   <Sliders className="w-3.5 h-3.5 text-gold-400 shrink-0" />
-                  <span className="hidden sm:inline">Store Manager</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="hidden md:inline">Store Manager</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={() => setIsRingGuideOpen(true)}
-                className="hidden md:flex items-center gap-1.5 text-xs text-noir-800 hover:text-gold-600 transition-colors uppercase tracking-widest font-light"
-                title="Ring Size Guide"
-              >
-                <HelpCircle className="w-3.5 h-3.5 text-gold-500" />
-                <span className="hidden xl:inline text-[11px]">Size Guide</span>
-              </button>
 
               <button
                 type="button"
@@ -187,7 +152,7 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
               <button
                 type="button"
                 onClick={() => setIsWishlistOpen(true)}
-                className="p-1.5 text-noir-900 hover:text-gold-600 transition-colors relative"
+                className="hidden sm:inline-flex p-1.5 text-noir-900 hover:text-gold-600 transition-colors relative"
                 aria-label="Open Wishlist"
               >
                 <Heart className="w-5 h-5 stroke-[1.5]" />
@@ -229,6 +194,28 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
               </button>
             </div>
           </div>
+
+          {/* Desktop Category Navigation Bar (Dedicated Clean Row — Prevents Any Brand Overlap) */}
+          <nav
+            aria-label="Primary Categories"
+            className={`hidden lg:flex items-center justify-center gap-7 xl:gap-10 text-xs uppercase tracking-[0.18em] font-light text-noir-800 border-t border-sand-200/70 transition-all ${
+              isScrolled ? "mt-2 pt-2" : "mt-2.5 pt-2.5"
+            }`}
+          >
+            {navLinks.map((link) => (
+              <button
+                key={link.id}
+                onClick={() => handleCategoryClick(link.id)}
+                className={`transition-colors relative py-0.5 hover:text-gold-600 whitespace-nowrap ${
+                  activeCategory === link.id
+                    ? "text-gold-600 font-medium after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-gold-500"
+                    : "text-noir-800"
+                }`}
+              >
+                {link.label}
+              </button>
+            ))}
+          </nav>
         </div>
       </header>
 
@@ -244,26 +231,13 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
           {/* Drawer Content */}
           <div className="relative w-4/5 max-w-sm bg-sand-50 h-full shadow-2xl p-6 flex flex-col justify-between overflow-y-auto">
             <div>
-              <div className="flex items-center justify-between pb-6 border-b border-sand-200">
-                <div className="flex items-center gap-2.5">
-                  {logoUrl && (
-                    <img
-                      src={logoUrl}
-                      alt={brandName}
-                      className="h-9 w-auto max-w-[90px] rounded-lg object-contain shadow-sm ring-1 ring-sand-300/90 shrink-0"
-                    />
-                  )}
-                  <div>
-                    <span className="font-serif text-lg tracking-[0.12em] font-light text-noir-950 uppercase block leading-none">
-                      {brandName}
-                    </span>
-                    {brandSubtitle && (
-                      <span className="block text-[8px] uppercase tracking-[0.4em] text-sand-400 font-sans mt-1">
-                        {brandSubtitle}
-                      </span>
-                    )}
-                  </div>
-                </div>
+              <div className="flex items-center justify-between pb-6 border-b border-sand-200 gap-2">
+                <BrandWordmark
+                  brandName={rawBrandName}
+                  brandSubtitle={brandSubtitle}
+                  logoUrl={logoUrl}
+                  variant="drawer"
+                />
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}

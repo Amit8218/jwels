@@ -23,11 +23,12 @@ import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
 import { apiGet, apiPost } from "../../utils/api";
+import { formatInlineBrandText } from "../../utils/security";
 
 export default function AccountModal() {
   const { storeSettings } = useProducts();
-  const brandName = storeSettings?.brandName || "AURA";
-  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
+  const brandSubtitle = formatInlineBrandText(storeSettings?.brandSubtitle ?? "ATELIER");
   const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
   const {
     currentUser,

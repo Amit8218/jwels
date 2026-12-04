@@ -4,14 +4,17 @@ import { InstagramIcon } from "../common/Icons";
 import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
 import { apiPost } from "../../utils/api";
+import BrandWordmark from "../common/BrandWordmark";
+import { formatInlineBrandText } from "../../utils/security";
 
 export default function Footer({ onOpenRingGuide }) {
   const { showToast } = useCart();
   const { storeSettings } = useProducts();
-  const brandName = storeSettings?.brandName || "AURA";
+  const rawBrandName = storeSettings?.brandName || "AURA";
   const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
   const logoUrl = storeSettings?.logoUrl || "";
-  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
+  const brandName = formatInlineBrandText(rawBrandName, "AURA");
+  const fullBrand = [brandName, formatInlineBrandText(brandSubtitle)].filter(Boolean).join(" ");
 
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
@@ -45,25 +48,12 @@ export default function Footer({ onOpenRingGuide }) {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 py-14 border-b border-white/10">
           {/* Brand Info */}
           <div className="md:col-span-4 space-y-4">
-            <div className="flex items-center gap-3">
-              {logoUrl && (
-                <img
-                  src={logoUrl}
-                  alt={brandName}
-                  className="h-11 w-auto max-w-[120px] rounded-lg object-contain shrink-0 ring-1 ring-white/15 bg-white/5 shadow-sm"
-                />
-              )}
-              <div>
-                <span className="font-serif text-xl sm:text-2xl tracking-[0.16em] font-light text-sand-50 uppercase block leading-none">
-                  {brandName}
-                </span>
-                {brandSubtitle && (
-                  <span className="block text-[8px] uppercase tracking-[0.35em] text-gold-400 font-sans mt-1">
-                    {brandSubtitle}
-                  </span>
-                )}
-              </div>
-            </div>
+            <BrandWordmark
+              brandName={rawBrandName}
+              brandSubtitle={brandSubtitle}
+              logoUrl={logoUrl}
+              variant="footer"
+            />
             <p className="text-xs text-sand-400 font-light leading-relaxed max-w-sm">
               Consciously crafted fine jewellery designed for modern ritual. Architectural forms, recycled precious metals, and ethical craftsmanship without traditional luxury markups.
             </p>
@@ -196,7 +186,7 @@ export default function Footer({ onOpenRingGuide }) {
 
         {/* Copyright & Disclaimer */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-sand-500 font-light gap-4">
-          <p>© {new Date().getFullYear()} {fullBrand.toUpperCase()}. Handcrafted with precision.</p>
+          <p>© {new Date().getFullYear()} {fullBrand}. Handcrafted with precision.</p>
           <div className="flex items-center space-x-6">
             <span>Privacy Policy</span>
             <span>Terms of Service</span>

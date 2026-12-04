@@ -1,7 +1,8 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { CartProvider, useCart } from "./context/CartContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ProductProvider, useProducts } from "./context/ProductContext";
+import { formatInlineBrandText } from "./utils/security";
 import AnnouncementBar from "./components/layout/AnnouncementBar";
 import Navbar from "./components/layout/Navbar";
 import MobileBottomNav from "./components/layout/MobileBottomNav";
@@ -36,15 +37,7 @@ function ShopContent() {
 
   const { setIsRingGuideOpen } = useCart();
   const { products, storeSettings } = useProducts();
-  const brandName = storeSettings?.brandName || "Signature";
-
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    const name = storeSettings?.brandName?.trim() || "AURA";
-    const sub = storeSettings?.brandSubtitle?.trim();
-    const label = sub ? `${name} ${sub}` : name;
-    document.title = `${label} | Fine Minimalist Jewellery`;
-  }, [storeSettings?.brandName, storeSettings?.brandSubtitle]);
+  const brandName = formatInlineBrandText(storeSettings?.brandName, "Signature");
 
   // Filtered and Sorted Products from dynamic ProductContext
   const filteredProducts = useMemo(() => {

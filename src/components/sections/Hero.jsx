@@ -1,10 +1,11 @@
 import React from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { useProducts } from "../../context/ProductContext";
+import { formatInlineBrandText } from "../../utils/security";
 
 export default function Hero({ onExploreClick, onBestsellerClick }) {
   const { storeSettings } = useProducts();
-  const brandName = storeSettings?.brandName || "AURA";
+  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
 
   return (
     <section className="relative overflow-hidden bg-sand-50 border-b border-sand-200">

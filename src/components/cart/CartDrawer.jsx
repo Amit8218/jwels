@@ -2,11 +2,12 @@ import React, { useState } from "react";
 import { X, Trash2, ShoppingBag, ArrowRight, Truck, Tag, MessageCircle, Sparkles } from "lucide-react";
 import { useCart, FREE_SHIPPING_THRESHOLD } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
+import { formatInlineBrandText } from "../../utils/security";
 
 export default function CartDrawer() {
   const { storeSettings } = useProducts();
-  const brandName = storeSettings?.brandName || "AURA";
-  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
+  const brandSubtitle = formatInlineBrandText(storeSettings?.brandSubtitle ?? "ATELIER");
   const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
   const {
     cart,
@@ -40,7 +41,7 @@ export default function CartDrawer() {
 
   // Generate complete WhatsApp order text
   const generateWhatsAppCheckout = () => {
-    let message = `*${fullBrand.toUpperCase()} — NEW ORDER ENQUIRY*\n`;
+    let message = `*${fullBrand} — NEW ORDER ENQUIRY*\n`;
     message += `───────────────────\n`;
     cart.forEach((item, index) => {
       message += `${index + 1}. *${item.name}*\n`;

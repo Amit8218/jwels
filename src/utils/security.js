@@ -139,6 +139,37 @@ export function sanitizeText(input, maxLength = 2000) {
     .trim();
 }
 
+// Sanitize customizable brand text while preserving exact casing, newlines, and leading spaces
+export function sanitizeBrandText(input, maxLength = 120) {
+  if (typeof input !== "string") return "";
+  let clean = input.replace(/\r\n?/g, "\n").slice(0, maxLength);
+
+  let previous;
+  do {
+    previous = clean;
+    clean = clean
+      .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+      .replace(/<iframe\b[\s\S]*?<\/iframe>/gi, "")
+      .replace(/<svg\b[\s\S]*?<\/svg>/gi, "")
+      .replace(/<[^>]*>/g, "");
+  } while (clean !== previous);
+
+  return clean
+    .replace(/javascript\s*:/gi, "")
+    .replace(/vbscript\s*:/gi, "")
+    .replace(/data\s*:\s*text\/html/gi, "")
+    .replace(/\bon[a-z]+\s*=/gi, "")
+    .replace(/^\n+|\n+$/g, "")
+    .replace(/[ \t]+$/g, "");
+}
+
+// Collapse newlines and multiple spaces into single spaces for inline titles and messages
+export function formatInlineBrandText(input, fallback = "") {
+  if (typeof input !== "string") return fallback;
+  const collapsed = input.replace(/\s+/g, " ").trim();
+  return collapsed || fallback;
+}
+
 // Strict raster-only image MIME types (SVG excluded intentionally to prevent Stored XSS)
 export const ALLOWED_IMAGE_TYPES = [
   "image/jpeg",

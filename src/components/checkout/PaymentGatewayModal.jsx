@@ -13,7 +13,7 @@ import {
   Sparkles,
   RefreshCw
 } from "lucide-react";
-import { generateSecureRandomDigits, sanitizeText } from "../../utils/security";
+import { generateSecureRandomDigits, sanitizeText, formatInlineBrandText } from "../../utils/security";
 import { apiPost } from "../../utils/api";
 import { useProducts } from "../../context/ProductContext";
 
@@ -35,8 +35,8 @@ export default function PaymentGatewayModal({
 
   // Card State
   const { storeSettings } = useProducts();
-  const brandName = storeSettings?.brandName || "AURA";
-  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
+  const brandSubtitle = formatInlineBrandText(storeSettings?.brandSubtitle ?? "ATELIER");
   const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
 
   const [cardNumber, setCardNumber] = useState("");
@@ -220,7 +220,7 @@ export default function PaymentGatewayModal({
             )}
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-serif text-sm font-semibold tracking-wider text-noir-950 uppercase">
+                <span className="font-serif text-sm font-semibold tracking-wider text-noir-950">
                   {fullBrand} Payment Gateway
                 </span>
                 <span className="bg-emerald-100 text-emerald-800 text-[9px] uppercase tracking-wider px-1.5 py-0.5 font-medium rounded">

@@ -652,17 +652,18 @@ try {
       method: "PATCH",
       cookie: adminCookie,
       body: {
-        brandName: "KONGO GEMS",
-        brandSubtitle: "FINE JEWELLERY",
+        brandName: "GIRLS\n     with\n PEARL",
+        brandSubtitle: "Est. 2026 Fine Jewellery",
         logoUrl: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=200",
       },
     });
     assert.equal(updated.status, 200);
-    assert.equal(updated.json.settings.brandName, "KONGO GEMS");
-    assert.equal(updated.json.settings.brandSubtitle, "FINE JEWELLERY");
+    assert.equal(updated.json.settings.brandName, "GIRLS\n     with\n PEARL");
+    assert.equal(updated.json.settings.brandSubtitle, "Est. 2026 Fine Jewellery");
 
     const verifyGet = await apiCall("/api/settings");
-    assert.equal(verifyGet.json.settings.brandName, "KONGO GEMS");
+    assert.equal(verifyGet.json.settings.brandName, "GIRLS\n     with\n PEARL");
+    assert.equal(verifyGet.json.settings.brandSubtitle, "Est. 2026 Fine Jewellery");
     assert.equal(
       verifyGet.json.settings.logoUrl,
       "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=200"

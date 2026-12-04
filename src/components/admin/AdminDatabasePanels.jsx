@@ -26,8 +26,9 @@ import {
   X,
 } from "lucide-react";
 import { downloadCsv } from "../../utils/exportCsv";
-import { validateImageFile, isValidImageUrl } from "../../utils/security";
+import { validateImageFile, isValidImageUrl, sanitizeBrandText } from "../../utils/security";
 import { apiPost } from "../../utils/api";
+import BrandWordmark from "../common/BrandWordmark";
 
 const ORDER_STAGES = [
   { step: 1, label: "Order Placed" },
@@ -1124,15 +1125,17 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!brandName.trim()) {
+    const cleanedName = sanitizeBrandText(brandName, 120);
+    if (!cleanedName || !cleanedName.trim()) {
       showToast("Please enter a brand name.", "error");
       return;
     }
+    const cleanedSubtitle = sanitizeBrandText(brandSubtitle, 120);
     setIsSaving(true);
     try {
       await onSaveSettings({
-        brandName: brandName.trim(),
-        brandSubtitle: brandSubtitle.trim(),
+        brandName: cleanedName,
+        brandSubtitle: cleanedSubtitle,
         logoUrl: logoUrl.trim(),
       });
     } finally {
@@ -1169,77 +1172,46 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Light Header Preview */}
-          <div className="p-4 bg-sand-50 border border-sand-200 flex items-center justify-center gap-3 min-h-[76px]">
-            {logoUrl && (
-              <img
-                src={logoUrl}
-                alt={brandName || "Brand Logo"}
-                className="h-9 sm:h-10 w-auto max-w-[110px] rounded-lg object-contain shadow-sm ring-1 ring-sand-300/90 bg-white/80 shrink-0"
-              />
-            )}
-            <div className={logoUrl ? "text-left min-w-0" : "text-center"}>
-              <span
-                className={`font-serif font-light text-noir-950 uppercase block leading-none ${
-                  (brandName || "AURA").trim().length > 9
-                    ? "text-base sm:text-lg tracking-[0.12em]"
-                    : "text-xl sm:text-2xl tracking-[0.2em]"
-                }`}
-              >
-                {brandName || "AURA"}
-              </span>
-              {brandSubtitle && (
-                <span className="block text-[8px] uppercase tracking-[0.35em] text-sand-400 font-sans mt-1">
-                  {brandSubtitle}
-                </span>
-              )}
-            </div>
+          <div className="p-4 bg-sand-50 border border-sand-200 flex items-center justify-center min-h-[88px]">
+            <BrandWordmark
+              brandName={brandName || "AURA"}
+              brandSubtitle={brandSubtitle}
+              logoUrl={logoUrl}
+              variant="previewLight"
+            />
           </div>
 
           {/* Dark Footer Preview */}
-          <div className="p-4 bg-noir-950 border border-noir-900 flex items-center justify-center gap-3 min-h-[76px]">
-            {logoUrl && (
-              <img
-                src={logoUrl}
-                alt={brandName || "Brand Logo"}
-                className="h-10 w-auto max-w-[110px] rounded-lg object-contain ring-1 ring-white/15 bg-white/5 shadow-sm shrink-0"
-              />
-            )}
-            <div className={logoUrl ? "text-left min-w-0" : "text-center"}>
-              <span
-                className={`font-serif font-light text-sand-50 uppercase block leading-none ${
-                  (brandName || "AURA").trim().length > 9
-                    ? "text-base sm:text-lg tracking-[0.12em]"
-                    : "text-xl sm:text-2xl tracking-[0.2em]"
-                }`}
-              >
-                {brandName || "AURA"}
-              </span>
-              {brandSubtitle && (
-                <span className="block text-[8px] uppercase tracking-[0.35em] text-gold-400 font-sans mt-1">
-                  {brandSubtitle}
-                </span>
-              )}
-            </div>
+          <div className="p-4 bg-noir-950 border border-noir-900 flex items-center justify-center min-h-[88px]">
+            <BrandWordmark
+              brandName={brandName || "AURA"}
+              brandSubtitle={brandSubtitle}
+              logoUrl={logoUrl}
+              variant="previewDark"
+            />
           </div>
         </div>
       </div>
 
       {/* Form Controls */}
       <form onSubmit={handleSave} className="bg-white border border-sand-200 p-4 sm:p-6 space-y-5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
           <div>
             <label className="block text-xs uppercase tracking-wider text-noir-900 font-medium mb-1.5">
-              Brand Name <span className="text-rose-500">*</span>
+              Brand Name (Multi-line &amp; Capital/small Supported) <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="text"
+            <textarea
               required
-              maxLength={60}
+              rows={3}
+              maxLength={120}
               value={brandName}
               onChange={(e) => setBrandName(e.target.value)}
-              placeholder="e.g. AURA or Kongo Jewels"
-              className="w-full bg-sand-50 border border-sand-200 px-3.5 py-2 text-sm text-noir-950 font-light focus:outline-none focus:border-gold-500"
+              placeholder={"GIRLS\n     with\n PEARL"}
+              className="w-full bg-sand-50 border border-sand-200 px-3.5 py-2 font-serif text-base tracking-[0.12em] leading-[1.2] text-noir-950 whitespace-pre focus:outline-none focus:border-gold-500 resize-y"
             />
+            <p className="text-[11px] text-stone-500 font-light mt-1">
+              Enter dabakar multi-line likhein, spaces se words align karein, aur Capital / small letters dono freely use karein.
+            </p>
           </div>
 
           <div>
@@ -1248,12 +1220,15 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
             </label>
             <input
               type="text"
-              maxLength={60}
+              maxLength={120}
               value={brandSubtitle}
               onChange={(e) => setBrandSubtitle(e.target.value)}
-              placeholder="e.g. ATELIER or Fine Jewellery (leave blank for none)"
+              placeholder="e.g. Fine Jewellery or EST. 2026 (leave blank for none)"
               className="w-full bg-sand-50 border border-sand-200 px-3.5 py-2 text-sm text-noir-950 font-light focus:outline-none focus:border-gold-500"
             />
+            <p className="text-[11px] text-stone-500 font-light mt-1">
+              Exact Capital aur small letters jaise type karenge waise hi show honge.
+            </p>
           </div>
         </div>
 

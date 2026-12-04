@@ -3,6 +3,8 @@ import { computeProductAvailability } from "./src/utils/productAvailability.js";
 import {
   sha256Hex,
   sanitizeText,
+  sanitizeBrandText,
+  formatInlineBrandText,
   sanitizePrice,
   sanitizeStock,
   sanitizeCartQuantity,
@@ -314,6 +316,17 @@ assert(sanitizeStock("12") === 12, "Valid stock parsed cleanly");
 
 assert(sanitizeCartQuantity(-5) === 1, "Negative cart quantity clamped to 1");
 assert(sanitizeCartQuantity(99999) === 50, "Extreme cart quantity clamped to 50");
+
+const customBrandInput = "  GIRLS\n     with\n PEARL<script>alert(1)</script>";
+const cleanedCustomBrand = sanitizeBrandText(customBrandInput, 120);
+assert(
+  cleanedCustomBrand === "  GIRLS\n     with\n PEARL",
+  "sanitizeBrandText preserves multi-line breaks, indentation, and mixed UPPER/lower case while stripping XSS"
+);
+assert(
+  formatInlineBrandText(cleanedCustomBrand) === "GIRLS with PEARL",
+  "formatInlineBrandText collapses multi-line brand wordmark cleanly for titles and inline text"
+);
 
 // -------------------------------------------------------------
 // Test 8: SECURITY - File Upload & URL Verification (SVG XSS Blocked)

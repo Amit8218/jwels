@@ -3,6 +3,7 @@ import { X, Heart, Star, Truck, Sparkles, MessageCircle, Ruler, AlertCircle, Edi
 import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
 import { apiGet, apiDelete } from "../../utils/api";
+import { formatInlineBrandText } from "../../utils/security";
 
 export default function QuickViewModal() {
   const {
@@ -17,8 +18,8 @@ export default function QuickViewModal() {
   } = useCart();
 
   const { setEditingProduct, isOwnerMode, isAdminLoggedIn, refreshProducts, storeSettings } = useProducts();
-  const brandName = storeSettings?.brandName || "AURA";
-  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
+  const brandSubtitle = formatInlineBrandText(storeSettings?.brandSubtitle ?? "ATELIER");
   const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);

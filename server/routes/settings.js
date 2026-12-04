@@ -1,7 +1,7 @@
 import express from "express";
 import { getDb } from "../db.js";
 import { requireAdmin } from "../middleware/security.js";
-import { sanitizeText, isValidImageUrl } from "../../src/utils/security.js";
+import { sanitizeBrandText, isValidImageUrl } from "../../src/utils/security.js";
 
 const router = express.Router();
 
@@ -50,10 +50,10 @@ router.patch("/admin/settings", requireAdmin, (req, res) => {
   const body = req.body || {};
   const brandName =
     body.brandName !== undefined
-      ? sanitizeText(String(body.brandName), 60)
+      ? sanitizeBrandText(String(body.brandName), 120)
       : existing.brandName;
 
-  if (!brandName) {
+  if (!brandName || !brandName.trim()) {
     return res
       .status(400)
       .json({ success: false, error: "Brand name cannot be empty." });
@@ -61,7 +61,7 @@ router.patch("/admin/settings", requireAdmin, (req, res) => {
 
   const brandSubtitle =
     body.brandSubtitle !== undefined
-      ? sanitizeText(String(body.brandSubtitle), 60)
+      ? sanitizeBrandText(String(body.brandSubtitle), 120)
       : existing.brandSubtitle;
 
   let logoUrl = existing.logoUrl;

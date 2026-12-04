@@ -350,8 +350,8 @@ export default function ProductEditModal() {
             {storeSettings?.logoUrl ? (
               <img
                 src={storeSettings.logoUrl}
-                alt={storeSettings.brandName || "Brand Logo"}
-                className="w-8 h-8 rounded-full object-cover bg-noir-950 border border-gold-400/30 shrink-0"
+                alt={(storeSettings.brandName || "Brand Logo").replace(/\s+/g, " ").trim()}
+                className="w-9 h-9 rounded-xl object-contain bg-white shadow-sm ring-1 ring-noir-950/15 shrink-0"
               />
             ) : (
               <div className="w-8 h-8 rounded-full bg-noir-950 text-gold-400 flex items-center justify-center font-serif text-sm font-semibold">

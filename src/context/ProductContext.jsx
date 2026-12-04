@@ -96,11 +96,11 @@ export function ProductProvider({ children }) {
   }, [refreshProducts, refreshSettings]);
 
   useEffect(() => {
-    const fullBrand = [storeSettings.brandName, storeSettings.brandSubtitle]
-      .filter(Boolean)
-      .join(" ");
-    if (fullBrand) {
-      document.title = `${fullBrand} — Fine Minimalist Jewellery & Conscious Luxury`;
+    const cleanName = (storeSettings.brandName || "AURA").replace(/\s+/g, " ").trim() || "AURA";
+    const cleanSub = (storeSettings.brandSubtitle || "").replace(/\s+/g, " ").trim();
+    const fullBrand = [cleanName, cleanSub].filter(Boolean).join(" ");
+    if (typeof document !== "undefined" && fullBrand) {
+      document.title = `${fullBrand} | Fine Minimalist Jewellery & Conscious Luxury`;
     }
   }, [storeSettings.brandName, storeSettings.brandSubtitle]);
 

@@ -3,11 +3,12 @@ import { X, Trash2, Sparkles, ArrowRight, ShieldCheck, MessageCircle, Info } fro
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../context/ProductContext";
+import { formatInlineBrandText } from "../../utils/security";
 
 export default function RequestCartDrawer() {
   const { storeSettings } = useProducts();
-  const brandName = storeSettings?.brandName || "AURA";
-  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
+  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
+  const brandSubtitle = formatInlineBrandText(storeSettings?.brandSubtitle ?? "ATELIER");
   const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
   const {
     requestCart,
@@ -39,7 +40,7 @@ export default function RequestCartDrawer() {
 
   // WhatsApp Bespoke Summary
   const generateWhatsAppRequest = () => {
-    let msg = `*${fullBrand.toUpperCase()} — BESPOKE MADE-TO-ORDER REQUEST*\n`;
+    let msg = `*${fullBrand} — BESPOKE MADE-TO-ORDER REQUEST*\n`;
     msg += `─────────────────────────\n`;
     msg += `Customer: ${currentUser?.name || "Patron"}\n`;
     msg += `Email: ${currentUser?.email || "Not specified"}\n\n`;

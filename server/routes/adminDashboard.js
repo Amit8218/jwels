@@ -6,11 +6,11 @@ import { sanitizeText } from "../../src/utils/security.js";
 const router = express.Router();
 
 const ALLOWED_TIERS = [
-  "Atelier Silver Patron",
-  "Atelier Gold Patron",
-  "Atelier VIP Circle",
-  "Atelier Manager",
-  "Atelier Owner",
+  "Silver Member",
+  "Gold Member",
+  "VIP Member",
+  "Store Manager",
+  "Store Owner",
 ];
 
 // GET /api/admin/dashboard — Complete live database overview for Admins only (never exposes password hashes)

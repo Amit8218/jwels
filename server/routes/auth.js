@@ -195,7 +195,7 @@ router.post("/auth/signup", authRateLimiter, (req, res) => {
 
   db.prepare(`
     INSERT INTO users (id, email, name, phone, role, tier, aura_points, salt, password_hash, is_super_admin, created_at)
-    VALUES (?, ?, ?, ?, 'customer', 'Atelier Silver Patron', 150, ?, ?, 0, ?)
+    VALUES (?, ?, ?, ?, 'customer', 'Silver Member', 150, ?, ?, 0, ?)
   `).run(id, cleanEmail, cleanName, cleanPhone || "+91 98000 00000", salt, hash, now);
 
   const token = signSessionToken({ userId: id, role: "customer" });
@@ -317,7 +317,7 @@ router.post("/admin/staff", requireAdmin, (req, res) => {
   if (existing) {
     // Promote existing customer to admin with the assigned staff passcode
     db.prepare(`
-      UPDATE users SET role = 'admin', tier = 'Atelier Manager', salt = ?, password_hash = ? WHERE id = ?
+      UPDATE users SET role = 'admin', tier = 'Store Manager', salt = ?, password_hash = ? WHERE id = ?
     `).run(salt, hash, existing.id);
   } else {
     const staffName = cleanEmail
@@ -327,7 +327,7 @@ router.post("/admin/staff", requireAdmin, (req, res) => {
 
     db.prepare(`
       INSERT INTO users (id, email, name, phone, role, tier, aura_points, salt, password_hash, is_super_admin, created_at)
-      VALUES (?, ?, ?, '+91 98765 00000', 'admin', 'Atelier Manager', 500, ?, ?, 0, ?)
+      VALUES (?, ?, ?, '+91 98765 00000', 'admin', 'Store Manager', 500, ?, ?, 0, ?)
     `).run(generateId("usr_admin"), cleanEmail, staffName, salt, hash, now);
   }
 
@@ -354,7 +354,7 @@ router.delete("/admin/staff/:email", requireAdmin, (req, res) => {
   }
 
   // Downgrade back to standard customer immediately (and next request loses admin rights)
-  db.prepare("UPDATE users SET role = 'customer', tier = 'Atelier Silver Patron' WHERE id = ?").run(
+  db.prepare("UPDATE users SET role = 'customer', tier = 'Silver Member' WHERE id = ?").run(
     target.id
   );
 

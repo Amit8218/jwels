@@ -409,7 +409,7 @@ export default function PaymentGatewayModal({
                       {upiVerified && (
                         <p className="text-[11px] text-emerald-600 flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3" />
-                          <span>Verified Patron UPI ID</span>
+                          <span>Verified Customer UPI ID</span>
                         </p>
                       )}
                     </div>

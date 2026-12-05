@@ -213,7 +213,7 @@ export default function StoreManagerModal() {
   const handleAdminLogout = async () => {
     setIsStoreManagerOpen(false);
     await logout();
-    showToast("Signed out of Atelier Store Manager.");
+    showToast("Signed out of Store Manager.");
   };
 
   const handleOpenAdd = () => {
@@ -249,7 +249,7 @@ export default function StoreManagerModal() {
     const res = await resetCatalogToDefaults();
     setShowResetConfirm(false);
     if (res?.success) {
-      showToast("Restored original curated atelier catalogue.");
+      showToast("Restored original default catalogue.");
     } else {
       showToast(res?.error || "Failed to reset catalog.", "error");
     }
@@ -288,10 +288,10 @@ export default function StoreManagerModal() {
       { status, statusStep }
     );
     if (res.success) {
-      showToast(`Bespoke deposit ${reqId} updated (${status}).`);
+      showToast(`Request ${reqId} updated (${status}).`);
       await loadDashboard();
     } else {
-      showToast(res.error || "Failed to update bespoke request.", "error");
+      showToast(res.error || "Failed to update item request.", "error");
     }
   };
 
@@ -301,10 +301,10 @@ export default function StoreManagerModal() {
       updates
     );
     if (res.success) {
-      showToast("Patron database record updated.");
+      showToast("Customer database record updated.");
       await loadDashboard();
     } else {
-      showToast(res.error || "Failed to update patron record.", "error");
+      showToast(res.error || "Failed to update customer record.", "error");
     }
   };
 
@@ -408,7 +408,7 @@ export default function StoreManagerModal() {
                 </span>
               </div>
               <p className="hidden sm:block text-xs text-stone-500 font-light mt-0.5">
-                Direct SQLite control for users, stock inventory, orders, bespoke deposits, subscriptions &amp; staff
+                Direct SQLite control for users, stock inventory, orders, 50% deposit requests, subscriptions &amp; staff
               </p>
             </div>
           </div>
@@ -537,7 +537,7 @@ export default function StoreManagerModal() {
             }`}
           >
             <Sparkles className={`w-3.5 h-3.5 ${activeView === "requests" ? "text-gold-400" : "text-gold-600"}`} />
-            <span>Bespoke</span>
+            <span>Requests</span>
             <span className={`text-[10px] px-1.5 py-0.2 rounded font-sans font-medium ${activeView === "requests" ? "bg-amber-500/30 text-amber-200" : "bg-amber-100 text-amber-800"}`}>
               {dashboardData.customRequests.length}
             </span>
@@ -663,7 +663,7 @@ export default function StoreManagerModal() {
 
           <div className="p-3 bg-rose-50/60 border border-rose-200">
             <span className="text-[10px] uppercase tracking-wider text-rose-800 font-medium block">
-              Sold Out / Bespoke
+              Sold Out / On Request
             </span>
             <div className="flex items-baseline gap-1.5 mt-1">
               <span className="font-serif text-xl sm:text-2xl text-rose-900 font-normal">
@@ -1190,7 +1190,7 @@ export default function StoreManagerModal() {
               <input
                 type="email"
                 required
-                placeholder="Staff email (e.g. manager@atelier.com)"
+                placeholder="Staff email (e.g. manager@example.com)"
                 value={newAdminEmail}
                 onChange={(e) => setNewAdminEmail(e.target.value)}
                 className="w-full bg-white border border-sand-300 pl-9 pr-3 py-2 text-xs text-noir-950 font-light focus:outline-none focus:border-gold-500 shadow-sm"
@@ -1230,7 +1230,7 @@ export default function StoreManagerModal() {
               </span>
             </div>
             <span className="text-[11px] text-stone-500 font-light hidden sm:inline">
-              Permissions: Full Atelier Catalog &amp; Inventory Edit
+              Permissions: Full Catalog &amp; Inventory Edit
             </span>
           </div>
 
@@ -1357,8 +1357,8 @@ export default function StoreManagerModal() {
             <span>
               Live SQLite overview synced •{" "}
               <strong>{dashboardData.orders.length}</strong> orders,{" "}
-              <strong>{dashboardData.customRequests.length}</strong> bespoke deposits,{" "}
-              <strong>{dashboardData.users.length}</strong> patrons
+              <strong>{dashboardData.customRequests.length}</strong> 50% deposit requests,{" "}
+              <strong>{dashboardData.users.length}</strong> users
             </span>
           </div>
         ) : activeView === "orders" ? (
@@ -1372,7 +1372,7 @@ export default function StoreManagerModal() {
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-600" />
             <span>
-              <strong>{dashboardData.customRequests.length}</strong> bespoke 50% deposit records
+              <strong>{dashboardData.customRequests.length}</strong> 50% deposit request records
             </span>
           </div>
         ) : activeView === "users" ? (

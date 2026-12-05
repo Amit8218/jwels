@@ -141,7 +141,7 @@ export default function RequestCheckoutModal() {
 
   const getWhatsAppRequestSlip = () => {
     const text =
-      `Hello ${recipientName}! I've paid the 50% Advance Booking Deposit for Bespoke Request #${requestId}.\n\n` +
+      `Hello ${recipientName}! I've paid the 50% Advance Booking Deposit for Requested Item #${requestId}.\n\n` +
       `Customer: ${formData.name}\n` +
       `Email: ${formData.email}\n` +
       `50% Deposit Paid: ₹${requestDepositAmount.toLocaleString("en-IN")}\n` +
@@ -168,10 +168,10 @@ export default function RequestCheckoutModal() {
           <div className="flex items-center justify-between p-5 border-b border-sand-200 bg-sand-100/60">
             <div>
               <span className="text-[10px] uppercase tracking-widest text-gold-600 font-medium block">
-                {step === "form" ? "Bespoke Request Registration" : "Custom Request Registered"}
+                {step === "form" ? "Request Item (50% Deposit)" : "Item Request Registered"}
               </span>
               <h3 className="font-serif text-xl text-noir-950 font-normal">
-                {step === "form" ? "50% Advance Booking Deposit" : "Bespoke Commission Confirmed"}
+                {step === "form" ? "50% Advance Booking Deposit" : "Request Confirmed"}
               </h3>
             </div>
             <button
@@ -195,14 +195,14 @@ export default function RequestCheckoutModal() {
                   <span>50% Advance Booking Guarantee</span>
                 </div>
                 <p className="text-[11px] text-stone-700 font-light leading-relaxed">
-                  You are paying only <strong>50% (₹{requestDepositAmount.toLocaleString("en-IN")})</strong> right now to begin the artisan handcrafting process. The remaining 50% (₹{requestRemainingBalance.toLocaleString("en-IN")}) will be requested when your piece finishes quality assay and is ready to dispatch.
+                  You are paying only <strong>50% (₹{requestDepositAmount.toLocaleString("en-IN")})</strong> right now to confirm product availability and book this item. The remaining 50% (₹{requestRemainingBalance.toLocaleString("en-IN")}) will be requested once the item is ready to dispatch.
                 </p>
               </div>
 
               {/* User Record Link Notice */}
               <div>
                 <h4 className="text-xs uppercase tracking-widest text-noir-900 font-medium mb-3 flex items-center justify-between">
-                  <span>1. Patron Record Details</span>
+                  <span>1. Customer Details</span>
                   <span className="text-[10px] text-emerald-700 font-medium bg-emerald-50 px-2 py-0.5 border border-emerald-200">
                     Logged in as {currentUser?.name}
                   </span>
@@ -356,13 +356,13 @@ export default function RequestCheckoutModal() {
 
               <div>
                 <span className="text-[11px] uppercase tracking-widest text-gold-600 font-medium block mb-1">
-                  Bespoke Commission Logged
+                  Item Request Logged
                 </span>
                 <h3 className="font-serif text-2xl sm:text-3xl text-noir-950 font-normal">
-                  Your Bespoke Request Is Registered
+                  Your Item Request Is Registered
                 </h3>
                 <p className="text-xs text-stone-500 font-light mt-2 max-w-md mx-auto leading-relaxed">
-                  Bespoke reference <strong className="font-mono text-noir-900">{requestId}</strong> has been saved under your account (<strong>{formData.email}</strong>). 50% booking deposit was authorized.
+                  Request reference <strong className="font-mono text-noir-900">{requestId}</strong> has been saved under your account (<strong>{formData.email}</strong>). 50% booking deposit was authorized.
                 </p>
               </div>
 
@@ -377,11 +377,11 @@ export default function RequestCheckoutModal() {
                   <span className="font-medium text-noir-900">₹{requestRemainingBalance.toLocaleString("en-IN")} (On Dispatch)</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-stone-500 font-light">Estimated Handcrafting:</span>
+                  <span className="text-stone-500 font-light">Estimated Availability:</span>
                   <span className="font-medium text-gold-800">7–10 Business Days</span>
                 </div>
                 <div className="flex justify-between pt-2 border-t border-sand-200">
-                  <span className="text-stone-500 font-light">Registered Patron:</span>
+                  <span className="text-stone-500 font-light">Customer Name:</span>
                   <span className="font-medium text-noir-900">{formData.name}</span>
                 </div>
               </div>
@@ -396,7 +396,7 @@ export default function RequestCheckoutModal() {
                   }}
                   className="w-full bg-noir-950 hover:bg-gold-600 text-sand-50 py-3 px-4 text-xs uppercase tracking-widest font-semibold transition-colors shadow-sm flex items-center justify-center gap-2"
                 >
-                  <span>View in My Custom Requests</span>
+                  <span>View in My Requested Items</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
 

@@ -295,7 +295,7 @@ export default function QuickViewModal() {
                     </span>
                   </div>
                   <p className="text-[11px] text-stone-600 font-light leading-relaxed pt-1">
-                    This piece is currently sold out in ready stock. You can request custom casting by paying a <strong>50% advance booking deposit</strong> today. Remaining 50% balance is payable upon final inspection before dispatch.
+                    This piece is currently sold out in ready stock. You can request this item by paying a <strong>50% advance booking deposit</strong> today to check availability and reserve it. Remaining 50% balance is payable once it is ready to dispatch.
                   </p>
                 </div>
               ) : (
@@ -409,7 +409,7 @@ export default function QuickViewModal() {
                 {isSoldOut ? (
                   <span className="text-[11px] text-gold-700 flex items-center gap-1 font-medium ml-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-gold-500 animate-pulse" />
-                    Made to Order (7-10 Days Casting)
+                    Made to Order (7-10 Days)
                   </span>
                 ) : (
                   <span className="text-[11px] text-emerald-800 flex items-center gap-1 font-light ml-2">
@@ -471,7 +471,7 @@ export default function QuickViewModal() {
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>
-                  {isSoldOut ? "Send Bespoke Request on WhatsApp" : "Order Directly on WhatsApp"}
+                  {isSoldOut ? "Request Item on WhatsApp" : "Order Directly on WhatsApp"}
                 </span>
               </a>
 
@@ -534,7 +534,7 @@ export default function QuickViewModal() {
                       </p>
                     ) : reviewsData.reviews.length === 0 ? (
                       <p className="text-xs text-stone-500 font-light py-3 px-3 bg-white border border-sand-200 text-center">
-                        No reviews yet. Patrons who purchase this piece can rate it from{" "}
+                        No reviews yet. Customers who purchase this piece can rate it from{" "}
                         <strong>My Orders</strong>.
                       </p>
                     ) : (

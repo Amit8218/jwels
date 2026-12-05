@@ -38,7 +38,7 @@ export function initDatabase(customPath = DB_PATH) {
       phone TEXT DEFAULT '',
       instagram TEXT DEFAULT '',
       role TEXT NOT NULL CHECK(role IN ('customer', 'admin')),
-      tier TEXT NOT NULL DEFAULT 'Atelier Silver Patron',
+      tier TEXT NOT NULL DEFAULT 'Silver Member',
       aura_points INTEGER NOT NULL DEFAULT 100,
       salt TEXT NOT NULL,
       password_hash TEXT NOT NULL,
@@ -281,7 +281,7 @@ function seedInitialData(db) {
   if (!existingSA) {
     db.prepare(`
       INSERT INTO users (id, email, name, phone, role, tier, aura_points, salt, password_hash, is_super_admin, created_at)
-      VALUES (?, ?, ?, ?, 'admin', 'Atelier Owner', 9999, ?, ?, 1, ?)
+      VALUES (?, ?, ?, ?, 'admin', 'Store Owner', 9999, ?, ?, 1, ?)
     `).run("usr_super_admin", SUPER_ADMIN_EMAIL, "Master Admin", "+91 98000 00000", saSalt, saHash, now);
   } else {
     db.prepare(`
@@ -298,7 +298,7 @@ function seedInitialData(db) {
     const { salt, hash } = hashPassword("DemoPatron#2026");
     db.prepare(`
       INSERT INTO users (id, email, name, phone, instagram, role, tier, aura_points, salt, password_hash, is_super_admin, created_at)
-      VALUES (?, ?, ?, ?, ?, 'customer', 'Atelier Gold Patron', 480, ?, ?, 0, ?)
+      VALUES (?, ?, ?, ?, ?, 'customer', 'Gold Member', 480, ?, ?, 0, ?)
     `).run(
       "usr_kiara_01",
       "kiara.sharma@example.com",
@@ -361,7 +361,7 @@ function seedInitialData(db) {
       1495,
       "Instant UPI (50% Deposit)",
       "PAY_ADV_782104",
-      "Atelier Handcrafting in Progress",
+      "Checking Product Availability",
       2,
       "Nov 14, 2026",
       JSON.stringify([
@@ -379,6 +379,16 @@ function seedInitialData(db) {
       "Nov 02, 2026"
     );
   }
+
+  // Upgrade legacy luxury labels on persisted databases
+  db.prepare("UPDATE users SET tier = 'Silver Member' WHERE tier = 'Atelier Silver Patron'").run();
+  db.prepare("UPDATE users SET tier = 'Gold Member' WHERE tier = 'Atelier Gold Patron'").run();
+  db.prepare("UPDATE users SET tier = 'VIP Member' WHERE tier = 'Atelier VIP Circle'").run();
+  db.prepare("UPDATE users SET tier = 'Store Manager' WHERE tier = 'Atelier Manager'").run();
+  db.prepare("UPDATE users SET tier = 'Store Owner' WHERE tier = 'Atelier Owner'").run();
+  db.prepare("UPDATE orders SET status = 'Preparing Order' WHERE status = 'Handcrafting in Atelier'").run();
+  db.prepare("UPDATE custom_requests SET status = 'Checking Product Availability' WHERE status = 'Atelier Handcrafting in Progress'").run();
+  db.prepare("UPDATE custom_requests SET status = 'Item Ready — Balance Requested' WHERE status = 'Assay Complete — Balance Requested'").run();
 }
 
 export function mapProductRow(row) {

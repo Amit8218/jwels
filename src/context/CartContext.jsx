@@ -207,7 +207,7 @@ export function CartProvider({ children }) {
       ];
     });
 
-    showToast(`Added "${product.name}" to Request Bag. Lock custom casting with 50% deposit.`);
+    showToast(`Added "${product.name}" to Request Item list. Reserve availability with 50% deposit.`);
     setIsRequestCartOpen(true);
   };
 

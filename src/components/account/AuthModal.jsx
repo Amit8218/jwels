@@ -74,7 +74,7 @@ export default function AuthModal() {
     try {
       const res = await loginAsDemo();
       if (res.success) {
-        showToast("Signed in as Patron Kiara Sharma");
+        showToast("Signed in as Kiara Sharma");
         setIsAuthModalOpen(false);
       } else {
         setErrorMsg(res.error || "Demo sign-in unavailable.");
@@ -94,7 +94,7 @@ export default function AuthModal() {
               {resolveStoreBrand(storeSettings).fullBrand}
             </span>
             <h3 className="font-serif text-xl sm:text-2xl text-noir-950 font-normal">
-              {authMode === "login" ? "Sign In to Your Account" : "Create Patron Account"}
+              {authMode === "login" ? "Sign In to Your Account" : "Create New Account"}
             </h3>
           </div>
           <button
@@ -134,7 +134,7 @@ export default function AuthModal() {
                 : "text-stone-500 hover:text-stone-900"
             }`}
           >
-            New Patron
+            New User
           </button>
         </div>
 
@@ -200,7 +200,7 @@ export default function AuthModal() {
                     setEmail(e.target.value);
                     setErrorMsg("");
                   }}
-                  placeholder="patron@example.com"
+                  placeholder="user@example.com"
                   className="w-full bg-white border border-sand-300 pl-9 pr-3 py-2 text-xs text-noir-950 focus:outline-none focus:border-gold-500 font-light"
                 />
               </div>

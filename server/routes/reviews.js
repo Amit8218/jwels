@@ -141,7 +141,7 @@ router.post("/reviews", requireAuth, (req, res) => {
     month: "short",
     year: "numeric",
   });
-  const authorName = sanitizeText(req.user.name || "Verified Patron", 80);
+  const authorName = sanitizeText(req.user.name || "Verified Buyer", 80);
 
   let reviewId;
   if (existing) {

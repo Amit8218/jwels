@@ -160,13 +160,13 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                 )}
               </button>
 
-              {/* Bespoke Request Bag Trigger */}
+              {/* Request Item Trigger */}
               <button
                 type="button"
                 onClick={() => setIsRequestCartOpen(true)}
                 className="p-1 sm:p-1.5 text-noir-900 hover:text-gold-600 transition-colors relative flex items-center gap-1"
-                title="Bespoke Request Bag (Made-to-Order 50% Deposit)"
-                aria-label="Open Request Bag"
+                title="Request Item (Out-of-Stock 50% Deposit)"
+                aria-label="Open Request Item"
               >
                 <Sparkles className="w-5 h-5 stroke-[1.5] text-gold-600" />
                 {requestCount > 0 && (
@@ -297,7 +297,7 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                     <span>{currentUser ? `Account (${currentUser.name})` : "Sign In / Register"}</span>
                   </span>
                   {currentUser && (
-                    <span className="text-[10px] bg-gold-100 text-gold-700 px-2 py-0.5 font-sans lowercase">
+                    <span className="text-[10px] bg-gold-100 text-gold-700 px-2 py-0.5 font-sans">
                       {currentUser.tier}
                     </span>
                   )}
@@ -323,7 +323,7 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                 >
                   <span className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-gold-600" />
-                    <span>Request Bag (50% Deposit)</span>
+                    <span>Request Item (50% Deposit)</span>
                   </span>
                   {requestCount > 0 && (
                     <span className="bg-gold-500 text-white text-[10px] px-2 py-0.5 rounded-full font-sans">
@@ -348,7 +348,7 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
               </div>
             </div>
 
-            {/* Bottom: Instagram & WhatsApp Concierge */}
+            {/* Bottom: WhatsApp Support */}
             <div className="pt-6 border-t border-sand-200">
               <a
                 href={buildWhatsAppUrl(
@@ -360,7 +360,7 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-2 bg-noir-950 text-sand-50 py-3 text-xs uppercase tracking-widest rounded-none hover:bg-gold-600 transition-colors"
               >
-                <span>WhatsApp Concierge</span>
+                <span>WhatsApp Support</span>
               </a>
               <p className="text-[10px] text-center text-sand-400 mt-3 font-light tracking-wider">
                 Crafted for Instagram & Social Shoppers

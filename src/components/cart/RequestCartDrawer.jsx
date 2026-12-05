@@ -36,9 +36,9 @@ export default function RequestCartDrawer() {
     setIsRequestCheckoutOpen(true);
   };
 
-  // WhatsApp Bespoke Summary
+  // WhatsApp Request Summary
   const generateWhatsAppRequest = () => {
-    let msg = `*${fullBrand} — BESPOKE MADE-TO-ORDER REQUEST*\n`;
+    let msg = `*${fullBrand} — ITEM REQUEST (50% DEPOSIT)*\n`;
     msg += `─────────────────────────\n`;
     if (contactName) msg += `To: ${contactName}\n`;
     msg += `Customer: ${currentUser?.name || "Guest Customer"}\n`;
@@ -54,7 +54,7 @@ export default function RequestCartDrawer() {
     msg += `*50% Advance Booking Deposit Due: ₹${requestDepositAmount.toLocaleString("en-IN")}*\n`;
     msg += `Balance Due on Final Dispatch: ₹${requestRemainingBalance.toLocaleString("en-IN")}\n`;
     msg += `─────────────────────────\n`;
-    msg += `Please confirm bespoke crafting slot and payment link!`;
+    msg += `Please confirm product availability and payment link!`;
 
     return buildWhatsAppUrl(storeSettings, msg);
   };
@@ -75,7 +75,7 @@ export default function RequestCartDrawer() {
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-gold-600 stroke-[1.8]" />
               <h3 className="font-serif text-lg tracking-wide text-noir-950 uppercase font-normal">
-                Request Bag ({requestCount})
+                Request Item ({requestCount})
               </h3>
             </div>
             <button
@@ -94,7 +94,7 @@ export default function RequestCartDrawer() {
               <span>50% Advance Booking Policy</span>
             </div>
             <p className="text-[11px] text-stone-700 font-light leading-relaxed">
-              These sold-out heirlooms are made-to-order. Pay only a <strong>50% advance booking deposit</strong> today to initiate custom crafting. Remaining 50% is due once your piece is inspected and ready for dispatch.
+              These sold-out items are arranged on request. Pay only a <strong>50% advance booking deposit</strong> today to check product availability and reserve your piece. Remaining 50% is due once the item is ready for dispatch.
             </p>
           </div>
         </div>
@@ -107,10 +107,10 @@ export default function RequestCartDrawer() {
                 <Sparkles className="w-7 h-7 stroke-[1.2]" />
               </div>
               <h4 className="font-serif text-lg text-noir-900 mb-1">
-                Your Request Bag is empty
+                No requested items yet
               </h4>
               <p className="text-xs text-stone-500 font-light max-w-xs mb-6">
-                Whenever a piece is sold out, tap "Request Piece" to commission an artisan made-to-order creation.
+                Whenever a piece is sold out, tap "Request Piece" to check product availability with a 50% booking deposit.
               </p>
               <button
                 type="button"
@@ -193,7 +193,7 @@ export default function RequestCartDrawer() {
                     </div>
 
                     <span className="text-[10px] text-stone-400 font-light">
-                      Casting: 7-10 Days
+                      Availability: 7-10 Days
                     </span>
                   </div>
                 </div>
@@ -251,7 +251,7 @@ export default function RequestCartDrawer() {
             </div>
 
             <p className="text-[10px] text-center text-stone-400 font-light">
-              Hallmarked 925 / 18k Vermeil • Recorded under your Patron Account
+              Quality Checked • Recorded under your Account
             </p>
           </div>
         )}

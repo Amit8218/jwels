@@ -100,7 +100,7 @@ export default function CartDrawer() {
             className="flex-1 py-3 text-center text-stone-500 hover:text-gold-700 hover:bg-sand-100 transition-colors flex items-center justify-center gap-1.5"
           >
             <Sparkles className="w-3.5 h-3.5 text-gold-600" />
-            <span>Request Bag (50% Dep) {requestCount > 0 ? `(${requestCount})` : ""}</span>
+            <span>Request Item (50% Dep) {requestCount > 0 ? `(${requestCount})` : ""}</span>
           </button>
         </div>
 

@@ -501,7 +501,7 @@ export default function CheckoutModal() {
 
               <div>
                 <span className="text-[11px] uppercase tracking-widest text-gold-600 font-medium block mb-1">
-                  Thank You, {formData.name || "Valued Patron"}
+                  Thank You, {formData.name || "Valued Customer"}
                 </span>
                 <h3 className="font-serif text-2xl sm:text-3xl text-noir-950 font-normal">
                   Your Heirloom Is Being Handcrafted

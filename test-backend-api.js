@@ -460,7 +460,7 @@ try {
     const custUserPatch = await apiCall(`/api/admin/users/${patron.id}`, {
       method: "PATCH",
       cookie: customerCookie,
-      body: { tier: "Atelier VIP Circle", auraPoints: 999 },
+      body: { tier: "VIP Member", auraPoints: 999 },
     });
     assert.equal(custUserPatch.status, 403);
 
@@ -477,14 +477,14 @@ try {
     });
     assert.equal(custSubDel.status, 403);
 
-    // Admin updates patron tier + Aura points
+    // Admin updates customer tier + Aura points
     const adminUserPatch = await apiCall(`/api/admin/users/${patron.id}`, {
       method: "PATCH",
       cookie: adminCookie,
-      body: { tier: "Atelier VIP Circle", auraPoints: 750 },
+      body: { tier: "VIP Member", auraPoints: 750 },
     });
     assert.equal(adminUserPatch.status, 200);
-    assert.equal(adminUserPatch.json.tier, "Atelier VIP Circle");
+    assert.equal(adminUserPatch.json.tier, "VIP Member");
     assert.equal(adminUserPatch.json.auraPoints, 750);
 
     // Admin updates order stage + tracking number
@@ -499,11 +499,11 @@ try {
     });
     assert.equal(adminOrdPatch.status, 200);
 
-    // Admin updates bespoke 50% request stage
+    // Admin updates 50% request stage
     const adminReqPatch = await apiCall(`/api/admin/requests/${reqItem.id}/status`, {
       method: "PATCH",
       cookie: adminCookie,
-      body: { status: "Assay Complete — Balance Requested", statusStep: 3 },
+      body: { status: "Item Ready — Balance Requested", statusStep: 3 },
     });
     assert.equal(adminReqPatch.status, 200);
 
@@ -520,12 +520,12 @@ try {
     const updatedOrd = dashAfter.json.orders.find((o) => o.id === order.id);
     const updatedReq = dashAfter.json.customRequests.find((r) => r.id === reqItem.id);
 
-    assert.equal(updatedPatron.tier, "Atelier VIP Circle");
+    assert.equal(updatedPatron.tier, "VIP Member");
     assert.equal(updatedPatron.auraPoints, 750);
     assert.equal(updatedOrd.status, "Out for Delivery");
     assert.equal(updatedOrd.statusStep, 3);
     assert.equal(updatedOrd.trackingNumber, "BLUEDART-TEST-991");
-    assert.equal(updatedReq.status, "Assay Complete — Balance Requested");
+    assert.equal(updatedReq.status, "Item Ready — Balance Requested");
     assert.equal(updatedReq.statusStep, 3);
     assert.equal(
       dashAfter.json.subscribers.some((s) => s.email === "shopper@example.com"),

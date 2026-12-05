@@ -43,22 +43,22 @@ import BrandWordmark from "../common/BrandWordmark";
 
 const ORDER_STAGES = [
   { step: 1, label: "Order Placed" },
-  { step: 2, label: "Handcrafting in Atelier" },
+  { step: 2, label: "Preparing Order" },
   { step: 3, label: "Out for Delivery" },
   { step: 4, label: "Delivered" },
 ];
 
 const BESPOKE_STAGES = [
   { step: 1, label: "Deposit Received" },
-  { step: 2, label: "Atelier Handcrafting in Progress" },
-  { step: 3, label: "Assay Complete — Balance Requested" },
+  { step: 2, label: "Checking Product Availability" },
+  { step: 3, label: "Item Ready — Balance Requested" },
   { step: 4, label: "Dispatched & Delivered" },
 ];
 
-const PATRON_TIERS = [
-  "Atelier Silver Patron",
-  "Atelier Gold Patron",
-  "Atelier VIP Circle",
+const MEMBER_TIERS = [
+  "Silver Member",
+  "Gold Member",
+  "VIP Member",
 ];
 
 function QuickRestockControl({ productId, onRestock }) {
@@ -157,7 +157,7 @@ export function DashboardOverviewPanel({
           className="p-4 bg-white border border-sand-200 hover:border-gold-400 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between text-stone-400">
-            <span className="text-[10px] uppercase tracking-wider font-medium">Bespoke (50%)</span>
+            <span className="text-[10px] uppercase tracking-wider font-medium">Requests (50%)</span>
             <Sparkles className="w-3.5 h-3.5 text-gold-600" />
           </div>
           <p className="font-serif text-xl sm:text-2xl text-noir-950 mt-1.5">
@@ -180,7 +180,7 @@ export function DashboardOverviewPanel({
             {metrics?.totalUsers || 0}
           </p>
           <span className="text-[10px] text-stone-500 font-light block mt-0.5">
-            {metrics?.totalCustomers || 0} Patrons • {metrics?.totalAdmins || 1} Admins
+            {metrics?.totalCustomers || 0} Customers • {metrics?.totalAdmins || 1} Admins
           </span>
         </div>
 
@@ -579,11 +579,11 @@ export function BespokeRequestsPanel({
 
   const handleExport = () => {
     downloadCsv(
-      `aura-bespoke-requests-${new Date().toISOString().slice(0, 10)}.csv`,
+      `requested-items-${new Date().toISOString().slice(0, 10)}.csv`,
       [
         { label: "Request ID", key: "id" },
         { label: "Date", key: "createdAt" },
-        { label: "Patron", key: "userName" },
+        { label: "Customer", key: "userName" },
         { label: "Email", key: "userEmail" },
         { label: "Phone", key: "userPhone" },
         { label: "Full Price", key: "fullAmount" },
@@ -593,7 +593,7 @@ export function BespokeRequestsPanel({
       ],
       filtered
     );
-    showToast(`Exported ${filtered.length} bespoke request(s).`);
+    showToast(`Exported ${filtered.length} item request(s).`);
   };
 
   return (
@@ -603,7 +603,7 @@ export function BespokeRequestsPanel({
           <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search Bespoke ID, patron name, email..."
+            placeholder="Search Request ID, customer name, email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full bg-sand-50 border border-sand-200 pl-9 pr-3 py-1.5 text-xs text-noir-950 focus:outline-none focus:border-gold-500"
@@ -621,7 +621,7 @@ export function BespokeRequestsPanel({
 
       {filtered.length === 0 ? (
         <div className="py-12 text-center bg-white border border-sand-200 text-xs text-stone-500">
-          No bespoke 50% deposit requests found.
+          No 50% deposit item requests found.
         </div>
       ) : (
         <div className="space-y-3">
@@ -680,7 +680,7 @@ export function BespokeRequestsPanel({
                     <a
                       href={buildWhatsAppUrl(
                         req.userPhone,
-                        `Hello ${req.userName || "Customer"}, update regarding your ${brandName} Bespoke Request #${req.id}: ${req.status}.${
+                        `Hello ${req.userName || "Customer"}, update regarding your ${brandName} Request #${req.id}: ${req.status}.${
                           contactName ? `\n\nRegards, ${contactName}` : ""
                         }`
                       )}
@@ -803,7 +803,7 @@ export function UsersDatabasePanel({ users, onUpdateUser, showToast }) {
         <table className="w-full text-left border-collapse min-w-[720px]">
           <thead>
             <tr className="bg-sand-100/80 border-b border-sand-200 text-[10px] uppercase tracking-wider text-stone-500">
-              <th className="py-3 px-4 font-medium">Patron / Account</th>
+              <th className="py-3 px-4 font-medium">Customer / Account</th>
               <th className="py-3 px-4 font-medium">Role</th>
               <th className="py-3 px-4 font-medium">Membership Tier</th>
               <th className="py-3 px-4 font-medium">Aura Points</th>
@@ -843,7 +843,7 @@ export function UsersDatabasePanel({ users, onUpdateUser, showToast }) {
                       onChange={(e) => onUpdateUser(u.id, { tier: e.target.value })}
                       className="bg-sand-50 border border-sand-200 px-2 py-1 text-[11px] text-noir-900 focus:outline-none focus:border-gold-500"
                     >
-                      {PATRON_TIERS.map((t) => (
+                      {MEMBER_TIERS.map((t) => (
                         <option key={t} value={t}>
                           {t}
                         </option>
@@ -1028,7 +1028,7 @@ export function ReviewsManagementPanel({ reviews, onDeleteReview }) {
 
       {filtered.length === 0 ? (
         <div className="py-12 text-center bg-white border border-sand-200 text-xs text-stone-500">
-          No customer product reviews recorded yet. Patrons can submit reviews from their Order details.
+          No customer product reviews recorded yet. Customers can submit reviews from their Order details.
         </div>
       ) : (
         <div className="space-y-3">

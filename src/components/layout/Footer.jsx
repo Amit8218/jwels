@@ -46,7 +46,7 @@ export default function Footer({ onOpenRingGuide }) {
         {/* Main Footer Links & Newsletter */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 py-14 border-b border-white/10">
           {/* Brand Info */}
-          <div className="md:col-span-4 space-y-4">
+          <div className="md:col-span-5 space-y-4">
             <BrandWordmark
               brandName={rawBrandName}
               brandSubtitle={brandSubtitle}
@@ -69,37 +69,8 @@ export default function Footer({ onOpenRingGuide }) {
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="md:col-span-2 space-y-3">
-            <p className="text-[11px] uppercase tracking-widest text-gold-400 font-medium">
-              Collections
-            </p>
-            <ul className="space-y-2 text-xs text-sand-300 font-light">
-              <li>
-                <a href="#shop-collection" className="hover:text-gold-300 transition-colors">
-                  The Celestial Solitaires
-                </a>
-              </li>
-              <li>
-                <a href="#shop-collection" className="hover:text-gold-300 transition-colors">
-                  Liquid Herringbone
-                </a>
-              </li>
-              <li>
-                <a href="#shop-collection" className="hover:text-gold-300 transition-colors">
-                  Baguette Eternity Bands
-                </a>
-              </li>
-              <li>
-                <a href="#shop-collection" className="hover:text-gold-300 transition-colors">
-                  Sculptural Dome Hoops
-                </a>
-              </li>
-            </ul>
-          </div>
-
           {/* Customer Care */}
-          <div className="md:col-span-2 space-y-3">
+          <div className="md:col-span-3 space-y-3">
             <p className="text-[11px] uppercase tracking-widest text-gold-400 font-medium">
               Client Care
             </p>
@@ -186,7 +157,6 @@ export default function Footer({ onOpenRingGuide }) {
           <div className="flex items-center space-x-6">
             <span>Privacy Policy</span>
             <span>Terms of Service</span>
-            <span>Hallmark Authenticity</span>
           </div>
         </div>
       </div>

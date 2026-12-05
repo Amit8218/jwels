@@ -70,7 +70,7 @@ export default function AnnouncementBar() {
             rel="noopener noreferrer"
             className="hover:text-gold-300 transition-colors flex items-center gap-1"
           >
-            <span>Concierge Support</span>
+            <span>WhatsApp Support</span>
             <ArrowRight className="w-2.5 h-2.5" />
           </a>
         </div>

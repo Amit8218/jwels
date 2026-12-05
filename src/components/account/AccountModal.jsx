@@ -130,7 +130,7 @@ export default function AccountModal() {
       setIsAddingAddress(false);
       setNewAddr({
         tag: "Home",
-        name: currentUser.name || "Patron",
+        name: currentUser.name || "Customer",
         street: "",
         city: "",
         state: "Maharashtra",
@@ -169,10 +169,10 @@ export default function AccountModal() {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-serif text-lg sm:text-xl text-noir-950 font-normal">
-                  {currentUser.name || "Valued Patron"}
+                  {currentUser.name || "Valued Customer"}
                 </h3>
                 <span className="bg-gold-400/20 text-gold-700 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-medium border border-gold-400/40">
-                  {currentUser.tier || `${brandName} Patron`}
+                  {currentUser.tier || "Member"}
                 </span>
               </div>
               <p className="text-xs text-stone-500 font-light">
@@ -242,7 +242,7 @@ export default function AccountModal() {
             }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-gold-600" />
-            <span>Bespoke Requests ({customRequestsList.length})</span>
+            <span>Requested Items ({customRequestsList.length})</span>
           </button>
 
           <button
@@ -286,7 +286,7 @@ export default function AccountModal() {
                 setIsStoreManagerOpen(true);
               }}
               className="flex items-center gap-1.5 px-4 py-3.5 transition-colors whitespace-nowrap font-medium ml-auto text-gold-800 hover:text-gold-950 bg-gold-400/15"
-              title="Open Atelier Store & Inventory Manager"
+              title="Open Store & Inventory Manager"
             >
               <Sliders className="w-3.5 h-3.5 text-gold-600" />
               <span>Store Manager</span>
@@ -336,12 +336,12 @@ export default function AccountModal() {
 
                   <div className="p-5 bg-white border border-sand-200 space-y-3">
                     <p className="text-[11px] uppercase tracking-widest text-stone-400 font-medium">
-                      Real-Time Atelier Tracking
+                      Order Tracking
                     </p>
                     <div className="grid grid-cols-4 gap-2 text-center relative">
                       {[
                         { step: 1, title: "Order Placed", desc: "Payment Verified" },
-                        { step: 2, title: "In Atelier", desc: "Handcrafted & Polished" },
+                        { step: 2, title: "Preparing Order", desc: "Packed & Checked" },
                         { step: 3, title: "Dispatched", desc: "Insured Air Courier" },
                         { step: 4, title: "Delivered", desc: "Doorstep Received" },
                       ].map((s) => {
@@ -628,10 +628,10 @@ export default function AccountModal() {
                 <div>
                   <h4 className="font-serif text-base text-noir-950 font-medium flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-gold-600" />
-                    <span>Bespoke & Made-to-Order Commissions</span>
+                    <span>Requested Items (50% Deposit)</span>
                   </h4>
                   <p className="text-xs text-stone-500 font-light mt-0.5">
-                    Track your 50% deposit requests and artisan casting status. Linked to: <strong>{currentUser.email}</strong>
+                    Track your 50% deposit requests and product availability status. Linked to: <strong>{currentUser.email}</strong>
                   </p>
                 </div>
               </div>
@@ -640,10 +640,10 @@ export default function AccountModal() {
                 <div className="py-12 text-center bg-white border border-sand-200 p-6">
                   <Sparkles className="w-10 h-10 text-stone-300 mx-auto mb-2" />
                   <p className="font-serif text-base text-stone-600">
-                    No custom made-to-order requests yet.
+                    No requested items yet.
                   </p>
                   <p className="text-xs text-stone-400 font-light mt-1 max-w-sm mx-auto">
-                    When you request a sold-out piece by placing a 50% advance booking deposit, your commission and casting tracking will appear here.
+                    When you request a sold-out piece with a 50% advance booking deposit, product availability and tracking will appear here.
                   </p>
                 </div>
               ) : (
@@ -665,11 +665,11 @@ export default function AccountModal() {
                               Request {req.id}
                             </span>
                             <span className="text-[10px] uppercase tracking-wider bg-gold-100 text-gold-800 px-2.5 py-0.5 font-medium border border-gold-300">
-                              {req.status || "Atelier Casting Initiated"}
+                              {req.status || "Checking Product Availability"}
                             </span>
                           </div>
                           <p className="text-xs text-stone-500 font-light mt-0.5">
-                            Commissioned on {req.date} • Registered to <strong>{req.userEmail || currentUser.email}</strong>
+                            Requested on {req.date} • Linked to <strong>{req.userEmail || currentUser.email}</strong>
                           </p>
                         </div>
 
@@ -683,16 +683,16 @@ export default function AccountModal() {
                         </div>
                       </div>
 
-                      {/* 4-Stage Casting progress */}
+                      {/* 4-Stage Product Availability progress */}
                       <div className="p-3.5 bg-sand-50 border border-sand-200 space-y-2">
                         <p className="text-[10px] uppercase tracking-widest text-stone-400 font-medium">
-                          Atelier Handcrafting Stages
+                          Product Availability Stages
                         </p>
                         <div className="grid grid-cols-4 gap-2 text-center text-xs">
                           {[
                             { step: 1, label: "50% Paid & Booked" },
-                            { step: 2, label: "Atelier Casting" },
-                            { step: 3, label: "Hallmark Assay" },
+                            { step: 2, label: "Product Availability" },
+                            { step: 3, label: "Quality Check" },
                             { step: 4, label: "Final 50% & Dispatch" }
                           ].map((s) => {
                             const isDone = (req.statusStep || 1) >= s.step;
@@ -781,14 +781,14 @@ export default function AccountModal() {
                         <a
                           href={buildWhatsAppUrl(
                             storeSettings,
-                            `Hello ${recipientName}! Inquiring about status for Bespoke Request #${req.id} (Customer: ${req.userName || currentUser.name}, ${req.userEmail || currentUser.email}).`
+                            `Hello ${recipientName}! Inquiring about product availability for Request #${req.id} (Customer: ${req.userName || currentUser.name}, ${req.userEmail || currentUser.email}).`
                           )}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-gold-700 hover:text-gold-800 underline flex items-center gap-1 font-medium text-[11px]"
                         >
                           <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
-                          <span>Chat with Artisan on WhatsApp</span>
+                          <span>Chat on WhatsApp</span>
                         </a>
                       </div>
                     </div>
@@ -986,7 +986,7 @@ export default function AccountModal() {
                       {brandName} Privilege Card
                     </span>
                     <h4 className="font-serif text-2xl text-sand-50 font-normal mt-1">
-                      {currentUser.tier || "Gold Patron"}
+                      {currentUser.tier || "Gold Member"}
                     </h4>
                   </div>
                   <Sparkles className="w-6 h-6 text-gold-400" />
@@ -1027,10 +1027,10 @@ export default function AccountModal() {
                 </div>
                 <div className="p-4 bg-white border border-sand-200">
                   <h5 className="font-serif text-sm text-noir-950 font-medium mb-1">
-                    {brandName} Concierge
+                    {brandName} Support
                   </h5>
                   <p className="text-stone-500 text-[11px]">
-                    Direct 24/7 WhatsApp consultation with our master Jaipur & Milan gemologists.
+                    Direct WhatsApp help for sizing, product availability, and order updates.
                   </p>
                 </div>
               </div>

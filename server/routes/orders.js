@@ -335,7 +335,7 @@ router.post("/orders", checkoutLimiter, (req, res) => {
         id, user_id, customer_name, customer_email, customer_phone, shipping_address,
         subtotal, discount_amount, promo_code, shipping_fee, total,
         payment_method, payment_id, payment_status, status, status_step, tracking_number, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Handcrafting in Atelier', 2, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Preparing Order', 2, ?, ?)
     `).run(
       orderId,
       req.user?.id || null,
@@ -395,7 +395,7 @@ router.post("/orders", checkoutLimiter, (req, res) => {
     order: {
       id: orderId,
       date: createdDate,
-      status: "Handcrafting in Atelier",
+      status: "Preparing Order",
       statusStep: 2,
       total: calc.total,
       subtotal: calc.subtotal,
@@ -434,7 +434,7 @@ router.post("/requests", requireAuth, checkoutLimiter, (req, res) => {
   const shippingAddress = sanitizeText(String(customer?.shippingAddress || ""), 300);
 
   if (!userName || !isValidEmail(userEmail) || !userPhone || !shippingAddress) {
-    return res.status(400).json({ success: false, error: "Complete patron and delivery details are required." });
+    return res.status(400).json({ success: false, error: "Complete customer and delivery details are required." });
   }
 
   const db = getDb();
@@ -495,7 +495,7 @@ router.post("/requests", requireAuth, checkoutLimiter, (req, res) => {
         id, user_id, user_name, user_email, user_phone, shipping_address,
         full_amount, advance_paid, balance_due, payment_method, payment_id,
         status, status_step, estimated_ready, items_json, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Atelier Handcrafting in Progress', 2, '10-14 Business Days', ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Checking Product Availability', 2, '10-14 Business Days', ?, ?)
     `).run(
       reqId,
       req.user.id,
@@ -532,7 +532,7 @@ router.post("/requests", requireAuth, checkoutLimiter, (req, res) => {
       balanceDue,
       paymentMethod: sanitizeText(String(paymentMethodLabel || "UPI 50% Deposit"), 80),
       paymentId: finalPaymentId,
-      status: "Atelier Handcrafting in Progress",
+      status: "Checking Product Availability",
       statusStep: 2,
       estimatedReady: "10-14 Business Days",
       items: storedItems,

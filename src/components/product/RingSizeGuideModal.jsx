@@ -205,7 +205,7 @@ export default function RingSizeGuideModal() {
               className="text-xs uppercase tracking-wider text-noir-900 hover:text-gold-600 flex items-center gap-1 font-medium whitespace-nowrap"
             >
               <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
-              <span>Ask Our Concierge</span>
+              <span>Ask on WhatsApp</span>
             </a>
           </div>
         </div>

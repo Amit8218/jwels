@@ -37,6 +37,7 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
 
   const navLinks = [
     { id: "all", label: "Shop All" },
+    { id: "bestsellers", label: "Bestsellers" },
     { id: "necklaces", label: "Necklaces" },
     { id: "rings", label: "Rings" },
     { id: "earrings", label: "Earrings" },

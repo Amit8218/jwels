@@ -41,13 +41,25 @@ function ShopContent() {
     DEFAULT_STORE_SETTINGS.brandName
   );
 
-  // Dynamic category counts synced with live products inventory
+  const isBestsellerProduct = (p) =>
+    String(p?.badge || "").trim().toLowerCase() === "bestseller";
+
+  // Dynamic category counts synced with live products inventory (with Bestsellers right next to All Collections)
   const dynamicCategories = useMemo(() => {
-    return CATEGORIES.map((cat) => ({
+    const allCat = CATEGORIES.find((c) => c.id === "all") || { id: "all", label: "All Collections" };
+    const restCats = CATEGORIES.filter((c) => c.id !== "all");
+    const ordered = [
+      allCat,
+      { id: "bestsellers", label: "Bestsellers" },
+      ...restCats,
+    ];
+    return ordered.map((cat) => ({
       ...cat,
       count:
         cat.id === "all"
           ? products.length
+          : cat.id === "bestsellers"
+          ? products.filter(isBestsellerProduct).length
           : products.filter((p) => p.category === cat.id).length,
     }));
   }, [products]);
@@ -56,8 +68,10 @@ function ShopContent() {
   const filteredProducts = useMemo(() => {
     let result = [...products];
 
-    // Filter by Category
-    if (activeCategory !== "all") {
+    // Filter by Category or Bestseller badge
+    if (activeCategory === "bestsellers") {
+      result = result.filter(isBestsellerProduct);
+    } else if (activeCategory !== "all") {
       result = result.filter((p) => p.category === activeCategory);
     }
 
@@ -78,19 +92,6 @@ function ShopContent() {
     return result;
   }, [products, activeCategory, sortBy, showInStockOnly]);
 
-  const scrollToShop = () => {
-    const el = document.getElementById("shop-collection");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  const handleBestsellersFilter = () => {
-    setActiveCategory("all");
-    setSortBy("rating");
-    scrollToShop();
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-sand-50 selection:bg-gold-200 selection:text-noir-900 pb-16 lg:pb-0">
       {/* Toast notifications */}
@@ -107,27 +108,15 @@ function ShopContent() {
 
       {/* Main Page Flow */}
       <main className="flex-1">
-        {/* Cinematic Hero */}
-        <Hero
-          onExploreClick={scrollToShop}
-          onBestsellerClick={handleBestsellersFilter}
-        />
+        {/* Compact Hero Tagline */}
+        <Hero />
 
-        {/* The Collection Grid */}
-        <section id="shop-collection" className="py-14 sm:py-20 scroll-mt-14">
+        {/* The Collection Grid (Immediately visible above the fold) */}
+        <section id="shop-collection" className="pt-4 pb-12 sm:pt-6 sm:pb-16 scroll-mt-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Header */}
-            <div className="text-center max-w-xl mx-auto mb-8 sm:mb-12">
-              <span className="text-[10px] uppercase tracking-widest text-gold-600 font-medium block mb-1">
-                Curated Heirloom Pieces
-              </span>
-              <h2 className="font-serif text-2xl sm:text-4xl text-noir-950 font-light">
-                The Core {brandName} Collection
-              </h2>
-              <p className="text-xs sm:text-sm text-stone-500 font-light mt-2">
-                Hand-finished in solid sterling silver and 18k thick gold vermeil.
-              </p>
-            </div>
+            <h2 className="font-serif text-lg sm:text-2xl text-noir-950 font-light text-center mb-3 sm:mb-5">
+              The {brandName} Collection
+            </h2>
 
             {/* Filter and Sorting Controls */}
             <FilterSort

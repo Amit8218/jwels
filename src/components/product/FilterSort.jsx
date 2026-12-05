@@ -23,16 +23,16 @@ export default function FilterSort({
   };
 
   return (
-    <div className="mb-8 space-y-4">
+    <div className="mb-4 sm:mb-6 space-y-2.5">
       {/* Category Pills Bar */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+      <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1.5 scrollbar-none">
         {categories.map((cat) => {
           const isSelected = activeCategory === cat.id;
           return (
             <button
               key={cat.id}
               onClick={() => onSelectCategory(cat.id)}
-              className={`whitespace-nowrap px-4 py-2 text-xs uppercase tracking-widest font-light transition-all rounded-none border ${
+              className={`whitespace-nowrap px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs uppercase tracking-widest font-light transition-all rounded-none border ${
                 isSelected
                   ? "bg-noir-950 text-sand-50 border-noir-950 font-normal shadow-sm"
                   : "bg-sand-100/60 text-noir-800 border-sand-200/80 hover:border-noir-900"
@@ -44,11 +44,24 @@ export default function FilterSort({
         })}
       </div>
 
-      {/* Secondary Controls Bar: Stock Toggle & Sort */}
-      <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-sand-200/60">
-        {/* Right side: In-stock checkbox & Sort Dropdown */}
-        <div className="flex items-center gap-4 ml-auto">
-          {/* In Stock toggle */}
+      {/* Compact Single-Row Controls & Count Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sand-200/60 text-xs">
+        <div className="flex items-center gap-2.5 text-sand-400 font-light">
+          <span>
+            <strong className="font-medium text-noir-900">{totalItems}</strong> pieces
+          </span>
+          {hasActiveFilters && (
+            <button
+              onClick={resetFilters}
+              className="flex items-center gap-1 text-[11px] text-gold-600 hover:text-gold-700 underline"
+            >
+              <X className="w-3 h-3" />
+              <span>Clear</span>
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-3 ml-auto">
           <label className="flex items-center gap-1.5 cursor-pointer text-xs text-stone-600 font-light select-none">
             <input
               type="checkbox"
@@ -59,8 +72,7 @@ export default function FilterSort({
             <span className="text-[11px]">In Stock Only</span>
           </label>
 
-          {/* Sort By Selector */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <ArrowUpDown className="w-3.5 h-3.5 text-stone-400" />
             <select
               value={sortBy}
@@ -74,23 +86,6 @@ export default function FilterSort({
             </select>
           </div>
         </div>
-      </div>
-
-      {/* Status Bar */}
-      <div className="flex items-center justify-between text-xs text-sand-400 font-light pt-1">
-        <span>
-          Displaying <strong className="font-medium text-noir-900">{totalItems}</strong> handcrafted pieces
-        </span>
-
-        {hasActiveFilters && (
-          <button
-            onClick={resetFilters}
-            className="flex items-center gap-1 text-[11px] text-gold-600 hover:text-gold-700 underline"
-          >
-            <X className="w-3 h-3" />
-            <span>Clear Filters</span>
-          </button>
-        )}
       </div>
     </div>
   );

@@ -96,11 +96,6 @@ export default function Footer({ onOpenRingGuide }) {
                   Sculptural Dome Hoops
                 </a>
               </li>
-              <li>
-                <a href="#shop-collection" className="hover:text-gold-300 transition-colors">
-                  Men's & Unisex Chains
-                </a>
-              </li>
             </ul>
           </div>
 

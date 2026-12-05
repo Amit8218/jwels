@@ -12,7 +12,7 @@ import {
 
 const router = express.Router();
 
-const ALLOWED_CATEGORIES = ["necklaces", "rings", "earrings", "bracelets", "unisex"];
+const ALLOWED_CATEGORIES = ["necklaces", "rings", "earrings", "bracelets"];
 const ALLOWED_MODES = ["auto", "force_in_stock", "force_sold_out"];
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=900&auto=format&fit=crop";

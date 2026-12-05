@@ -241,11 +241,12 @@ export function seedProducts(db, clearExisting = false) {
 function seedInitialData(db) {
   const now = new Date().toISOString();
 
-  // 1. Seed products if catalog is empty
+  // 1. Seed products if catalog is empty & migrate retired categories cleanly
   const productCount = db.prepare("SELECT COUNT(*) as cnt FROM products").get().cnt;
   if (productCount === 0) {
     seedProducts(db, false);
   }
+  db.exec("UPDATE products SET category = 'necklaces' WHERE category = 'unisex';");
 
   // 1b. Ensure store branding settings row exists
   const settingsExists = db.prepare("SELECT id FROM store_settings WHERE id = 1").get();

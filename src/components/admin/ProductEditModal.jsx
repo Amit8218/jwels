@@ -32,7 +32,6 @@ const CATEGORY_OPTIONS = [
   { id: "rings", label: "Rings & Bands" },
   { id: "earrings", label: "Earrings & Huggies" },
   { id: "bracelets", label: "Bracelets & Cuffs" },
-  { id: "unisex", label: "Unisex & Men's Minimal" },
 ];
 
 const BADGE_OPTIONS = [

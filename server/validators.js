@@ -1,4 +1,4 @@
-export const ALLOWED_CATEGORIES = ["necklaces", "rings", "earrings", "bracelets", "unisex"];
+export const ALLOWED_CATEGORIES = ["necklaces", "rings", "earrings", "bracelets"];
 export const ALLOWED_AVAILABILITY_MODES = ["auto", "force_in_stock", "force_sold_out"];
 export const FREE_SHIPPING_THRESHOLD = 2499;
 export const STANDARD_SHIPPING_FEE = 199;

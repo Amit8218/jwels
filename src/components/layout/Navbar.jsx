@@ -44,7 +44,6 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
     { id: "rings", label: "Rings" },
     { id: "earrings", label: "Earrings" },
     { id: "bracelets", label: "Bracelets" },
-    { id: "unisex", label: "Unisex & Men" },
   ];
 
   const handleCategoryClick = (id) => {
@@ -109,7 +108,7 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
             </div>
 
             {/* Right: Actions (Admin, Search, Account, Wishlist, Bespoke, Bag) */}
-            <div className="flex items-center justify-end space-x-1 sm:space-x-2.5 shrink-0 whitespace-nowrap">
+            <div className="flex items-center justify-end space-x-0.5 sm:space-x-2.5 shrink-0 whitespace-nowrap">
               {/* Store Manager Button */}
               {isAdminLoggedIn && (
                 <button
@@ -127,7 +126,7 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
-                className="p-1.5 text-noir-900 hover:text-gold-600 transition-colors"
+                className="p-1 sm:p-1.5 text-noir-900 hover:text-gold-600 transition-colors"
                 aria-label="Search Collection"
               >
                 <Search className="w-5 h-5 stroke-[1.5]" />
@@ -167,7 +166,7 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
               <button
                 type="button"
                 onClick={() => setIsRequestCartOpen(true)}
-                className="p-1.5 text-noir-900 hover:text-gold-600 transition-colors relative flex items-center gap-1"
+                className="p-1 sm:p-1.5 text-noir-900 hover:text-gold-600 transition-colors relative flex items-center gap-1"
                 title="Bespoke Request Bag (Made-to-Order 50% Deposit)"
                 aria-label="Open Request Bag"
               >
@@ -182,7 +181,7 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
-                className="p-1.5 text-noir-900 hover:text-gold-600 transition-colors relative flex items-center gap-1.5"
+                className="p-1 sm:p-1.5 text-noir-900 hover:text-gold-600 transition-colors relative flex items-center gap-1.5"
                 aria-label="Open Shopping Bag"
               >
                 <ShoppingBag className="w-5 h-5 stroke-[1.5]" />

@@ -56,7 +56,6 @@ const CATEGORIES = [
   { id: "rings", label: "Rings" },
   { id: "earrings", label: "Earrings" },
   { id: "bracelets", label: "Bracelets" },
-  { id: "unisex", label: "Unisex & Men" },
 ];
 
 // Buffered stock input commits on blur/Enter to avoid racing PATCH calls while typing

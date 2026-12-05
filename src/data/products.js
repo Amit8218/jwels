@@ -230,8 +230,8 @@ export const PRODUCTS = [
   },
   {
     id: "mens-cuban-chain",
-    name: "Roma Flat Curb Chain (Unisex)",
-    category: "unisex",
+    name: "Roma Flat Curb Chain",
+    category: "necklaces",
     price: 3990,
     originalPrice: 4990,
     rating: 4.9,
@@ -314,7 +314,7 @@ export const CATEGORIES = [
   {
     id: "necklaces",
     label: "Necklaces & Pendants",
-    count: 4,
+    count: 5,
     image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=600&auto=format&fit=crop"
   },
   {
@@ -334,12 +334,6 @@ export const CATEGORIES = [
     label: "Bracelets & Cuffs",
     count: 2,
     image: "https://images.unsplash.com/photo-1618522755367-bcbb050438b6?q=80&w=600&auto=format&fit=crop"
-  },
-  {
-    id: "unisex",
-    label: "Unisex & Men's Minimal",
-    count: 1,
-    image: "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?q=80&w=600&auto=format&fit=crop"
   }
 ];
 

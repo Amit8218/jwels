@@ -8,7 +8,6 @@ import Navbar from "./components/layout/Navbar";
 import MobileBottomNav from "./components/layout/MobileBottomNav";
 import Footer from "./components/layout/Footer";
 import Hero from "./components/sections/Hero";
-import CategoryShowcase from "./components/sections/CategoryShowcase";
 import BrandStory from "./components/sections/BrandStory";
 import InstagramFeed from "./components/sections/InstagramFeed";
 import CustomerReviews from "./components/sections/CustomerReviews";
@@ -38,6 +37,17 @@ function ShopContent() {
   const { setIsRingGuideOpen } = useCart();
   const { products, storeSettings } = useProducts();
   const brandName = formatInlineBrandText(storeSettings?.brandName, "Signature");
+
+  // Dynamic category counts synced with live products inventory
+  const dynamicCategories = useMemo(() => {
+    return CATEGORIES.map((cat) => ({
+      ...cat,
+      count:
+        cat.id === "all"
+          ? products.length
+          : products.filter((p) => p.category === cat.id).length,
+    }));
+  }, [products]);
 
   // Filtered and Sorted Products from dynamic ProductContext
   const filteredProducts = useMemo(() => {
@@ -100,13 +110,7 @@ function ShopContent() {
           onBestsellerClick={handleBestsellersFilter}
         />
 
-        {/* Visual Category Showcase */}
-        <CategoryShowcase
-          categories={CATEGORIES}
-          onSelectCategory={setActiveCategory}
-        />
-
-        {/* The Atelier Collection Grid */}
+        {/* The Collection Grid */}
         <section id="shop-collection" className="py-14 sm:py-20 scroll-mt-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Header */}
@@ -124,7 +128,7 @@ function ShopContent() {
 
             {/* Filter and Sorting Controls */}
             <FilterSort
-              categories={CATEGORIES}
+              categories={dynamicCategories}
               activeCategory={activeCategory}
               onSelectCategory={setActiveCategory}
               sortBy={sortBy}

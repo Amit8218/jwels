@@ -23,13 +23,13 @@ export default function BrandWordmark({
   let nameClasses = "";
   if (variant === "header") {
     if (lineCount >= 3) {
-      nameClasses = "text-xs sm:text-base lg:text-lg tracking-[0.08em] sm:tracking-[0.12em] leading-[1.15]";
+      nameClasses = "text-[15px] sm:text-xl lg:text-2xl tracking-[0.09em] sm:tracking-[0.12em] leading-[1.12]";
     } else if (lineCount === 2) {
-      nameClasses = "text-sm sm:text-xl tracking-[0.08em] sm:tracking-[0.14em] leading-[1.15]";
+      nameClasses = "text-base sm:text-2xl lg:text-[26px] tracking-[0.09em] sm:tracking-[0.14em] leading-[1.15]";
     } else if (maxLineLen > 9) {
-      nameClasses = "text-sm sm:text-xl lg:text-2xl tracking-[0.08em] sm:tracking-[0.14em] leading-tight";
+      nameClasses = "text-base sm:text-2xl lg:text-3xl tracking-[0.08em] sm:tracking-[0.14em] leading-tight";
     } else {
-      nameClasses = "text-lg sm:text-3xl tracking-[0.16em] sm:tracking-[0.22em] leading-none";
+      nameClasses = "text-xl sm:text-3xl lg:text-4xl tracking-[0.16em] sm:tracking-[0.22em] leading-none";
     }
   } else if (variant === "footer") {
     if (lineCount >= 3) {
@@ -53,7 +53,7 @@ export default function BrandWordmark({
   let logoClasses = "";
   if (variant === "header") {
     logoClasses =
-      "h-12 sm:h-14 lg:h-16 w-auto max-w-[150px] rounded-xl object-contain contrast-[1.06] shadow-sm ring-1 ring-noir-950/20 bg-white shrink-0";
+      "h-14 sm:h-[72px] lg:h-20 w-auto max-w-[170px] rounded-xl object-contain contrast-[1.06] shadow-sm ring-1 ring-noir-950/20 bg-white shrink-0";
   } else if (variant === "footer") {
     logoClasses =
       "h-14 w-auto max-w-[150px] rounded-xl object-contain contrast-[1.06] shrink-0 ring-1 ring-white/25 bg-white/10 shadow-sm";

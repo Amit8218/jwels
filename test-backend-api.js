@@ -619,7 +619,7 @@ try {
   await check("Store Settings: enforces 401/403 RBAC, blocks bad URLs, and persists custom brand/logo", async () => {
     const initial = await apiCall("/api/settings");
     assert.equal(initial.status, 200);
-    assert.equal(initial.json.settings.brandName, "Girl With Pearl");
+    assert.equal(initial.json.settings.brandName, "GIRL\nwith PEARL");
     assert.equal(initial.json.settings.logoUrl, "/girl-with-pearl-logo.webp");
 
     const unauth = await apiCall("/api/admin/settings", {
@@ -674,12 +674,13 @@ try {
       method: "PATCH",
       cookie: adminCookie,
       body: {
-        brandName: "Girl With Pearl",
+        brandName: "GIRL\nwith PEARL",
         brandSubtitle: "",
         logoUrl: "/girl-with-pearl-logo.webp",
       },
     });
     assert.equal(keepDefaultLogo.status, 200);
+    assert.equal(keepDefaultLogo.json.settings.brandName, "GIRL\nwith PEARL");
     assert.equal(keepDefaultLogo.json.settings.logoUrl, "/girl-with-pearl-logo.webp");
 
     const clearedLogo = await apiCall("/api/admin/settings", {

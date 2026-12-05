@@ -1213,7 +1213,7 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
               maxLength={120}
               value={brandName}
               onChange={(e) => setBrandName(e.target.value)}
-              placeholder={"GIRLS\n     with\n PEARL"}
+              placeholder={"GIRL\nwith PEARL"}
               className="w-full bg-sand-50 border border-sand-200 px-3.5 py-2 font-serif text-base tracking-[0.12em] leading-[1.2] text-noir-950 whitespace-pre focus:outline-none focus:border-gold-500 resize-y"
             />
             <p className="text-[11px] text-stone-500 font-light mt-1">
@@ -1309,7 +1309,7 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
             className="text-xs text-stone-500 hover:text-noir-950 underline flex items-center gap-1 font-light"
           >
             <RotateCcw className="w-3 h-3" />
-            <span>Reset to Default (Girl With Pearl)</span>
+            <span>Reset to Default (GIRL / with PEARL)</span>
           </button>
 
           <button

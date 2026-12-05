@@ -248,16 +248,18 @@ function seedInitialData(db) {
   }
   db.exec("UPDATE products SET category = 'necklaces' WHERE category = 'unisex';");
 
-  // 1b. Ensure store branding settings row exists (and migrate legacy uncustomized AURA placeholder)
+  // 1b. Ensure store branding settings row exists (and upgrade uncustomized legacy defaults)
+  const defaultBrand = "GIRL\nwith PEARL";
+  const defaultLogo = "/girl-with-pearl-logo.webp";
   const settingsExists = db.prepare("SELECT id FROM store_settings WHERE id = 1").get();
   if (!settingsExists) {
     db.prepare(
-      "INSERT INTO store_settings (id, brand_name, brand_subtitle, logo_url, updated_at) VALUES (1, 'Girl With Pearl', '', '/girl-with-pearl-logo.webp', ?)"
-    ).run(now);
+      "INSERT INTO store_settings (id, brand_name, brand_subtitle, logo_url, updated_at) VALUES (1, ?, '', ?, ?)"
+    ).run(defaultBrand, defaultLogo, now);
   } else {
     db.prepare(
-      "UPDATE store_settings SET brand_name = 'Girl With Pearl', brand_subtitle = '', logo_url = '/girl-with-pearl-logo.webp', updated_at = ? WHERE id = 1 AND brand_name = 'AURA' AND brand_subtitle = 'ATELIER' AND logo_url = ''"
-    ).run(now);
+      "UPDATE store_settings SET brand_name = ?, brand_subtitle = '', logo_url = ?, updated_at = ? WHERE id = 1 AND ((brand_name = 'AURA' AND brand_subtitle = 'ATELIER' AND logo_url = '') OR (brand_name = 'Girl With Pearl' AND brand_subtitle = '' AND logo_url = ?))"
+    ).run(defaultBrand, defaultLogo, now, defaultLogo);
   }
 
   // 2. Ensure Super Admin exists & matches .env configuration

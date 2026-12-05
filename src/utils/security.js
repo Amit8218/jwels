@@ -171,7 +171,7 @@ export function formatInlineBrandText(input, fallback = "") {
 }
 
 export const DEFAULT_STORE_SETTINGS = {
-  brandName: "Girl With Pearl",
+  brandName: "GIRL\nwith PEARL",
   brandSubtitle: "",
   logoUrl: "/girl-with-pearl-logo.webp",
 };

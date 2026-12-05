@@ -53,7 +53,7 @@ export function ProductProvider({ children }) {
     return null;
   }, []);
 
-  const SETTINGS_CACHE_KEY = "gwp_store_settings_v2";
+  const SETTINGS_CACHE_KEY = "gwp_store_settings_v3";
   const [storeSettings, setStoreSettings] = useState(() => {
     try {
       const cached = localStorage.getItem(SETTINGS_CACHE_KEY);

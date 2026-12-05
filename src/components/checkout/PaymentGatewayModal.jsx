@@ -13,7 +13,7 @@ import {
   Sparkles,
   RefreshCw
 } from "lucide-react";
-import { generateSecureRandomDigits, sanitizeText, formatInlineBrandText } from "../../utils/security";
+import { generateSecureRandomDigits, sanitizeText, resolveStoreBrand } from "../../utils/security";
 import { apiPost } from "../../utils/api";
 import { useProducts } from "../../context/ProductContext";
 
@@ -35,9 +35,7 @@ export default function PaymentGatewayModal({
 
   // Card State
   const { storeSettings } = useProducts();
-  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
-  const brandSubtitle = formatInlineBrandText(storeSettings?.brandSubtitle ?? "ATELIER");
-  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
+  const { brandName, brandSubtitle, fullBrand, logoUrl } = resolveStoreBrand(storeSettings);
 
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
@@ -207,9 +205,9 @@ export default function PaymentGatewayModal({
         {/* Top Header */}
         <div className="bg-sand-100 p-4 sm:p-5 border-b border-sand-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            {storeSettings?.logoUrl ? (
+            {logoUrl ? (
               <img
-                src={storeSettings.logoUrl}
+                src={logoUrl}
                 alt={brandName}
                 className="w-9 h-9 rounded-lg object-contain bg-white ring-1 ring-sand-300 shadow-sm shrink-0"
               />

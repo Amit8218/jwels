@@ -5,16 +5,13 @@ import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
 import { apiPost } from "../../utils/api";
 import BrandWordmark from "../common/BrandWordmark";
-import { formatInlineBrandText } from "../../utils/security";
+import { resolveStoreBrand } from "../../utils/security";
 
 export default function Footer({ onOpenRingGuide }) {
   const { showToast } = useCart();
   const { storeSettings } = useProducts();
-  const rawBrandName = storeSettings?.brandName || "AURA";
-  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
-  const logoUrl = storeSettings?.logoUrl || "";
-  const brandName = formatInlineBrandText(rawBrandName, "AURA");
-  const fullBrand = [brandName, formatInlineBrandText(brandSubtitle)].filter(Boolean).join(" ");
+  const { rawBrandName, rawSubtitle: brandSubtitle, logoUrl, brandName, fullBrand } =
+    resolveStoreBrand(storeSettings);
 
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);

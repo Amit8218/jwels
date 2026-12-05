@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Sparkles, ShieldCheck, Truck, ArrowRight } from "lucide-react";
 import { useProducts } from "../../context/ProductContext";
-import { formatInlineBrandText } from "../../utils/security";
+import { resolveStoreBrand } from "../../utils/security";
 
 const ANNOUNCEMENTS = [
   {
@@ -24,9 +24,7 @@ const ANNOUNCEMENTS = [
 export default function AnnouncementBar() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const { storeSettings } = useProducts();
-  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
-  const brandSubtitle = formatInlineBrandText(storeSettings?.brandSubtitle ?? "ATELIER");
-  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
+  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
 
   useEffect(() => {
     const timer = setInterval(() => {

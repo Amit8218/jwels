@@ -3,13 +3,11 @@ import { X, Trash2, Sparkles, ArrowRight, ShieldCheck, MessageCircle, Info } fro
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../context/ProductContext";
-import { formatInlineBrandText } from "../../utils/security";
+import { resolveStoreBrand } from "../../utils/security";
 
 export default function RequestCartDrawer() {
   const { storeSettings } = useProducts();
-  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
-  const brandSubtitle = formatInlineBrandText(storeSettings?.brandSubtitle ?? "ATELIER");
-  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
+  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
   const {
     requestCart,
     requestCount,

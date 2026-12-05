@@ -346,10 +346,10 @@ export default function ProductEditModal() {
         {/* Header */}
         <div className="shrink-0 px-4 sm:px-5 py-3.5 sm:py-4 bg-sand-100 border-b border-sand-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            {storeSettings?.logoUrl ? (
+            {(storeSettings?.logoUrl ?? "/girl-with-pearl-logo.webp") ? (
               <img
-                src={storeSettings.logoUrl}
-                alt={(storeSettings.brandName || "Brand Logo").replace(/\s+/g, " ").trim()}
+                src={storeSettings?.logoUrl ?? "/girl-with-pearl-logo.webp"}
+                alt={(storeSettings?.brandName || "Girl With Pearl").replace(/\s+/g, " ").trim()}
                 className="w-9 h-9 rounded-xl object-contain bg-white shadow-sm ring-1 ring-noir-950/15 shrink-0"
               />
             ) : (

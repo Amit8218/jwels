@@ -26,7 +26,12 @@ import {
   X,
 } from "lucide-react";
 import { downloadCsv } from "../../utils/exportCsv";
-import { validateImageFile, isValidImageUrl, sanitizeBrandText } from "../../utils/security";
+import {
+  validateImageFile,
+  isValidImageUrl,
+  sanitizeBrandText,
+  DEFAULT_STORE_SETTINGS,
+} from "../../utils/security";
 import { apiPost } from "../../utils/api";
 import BrandWordmark from "../common/BrandWordmark";
 
@@ -1063,9 +1068,15 @@ export function ReviewsManagementPanel({ reviews, onDeleteReview }) {
 // 7. STORE BRANDING & LOGO SETTINGS PANEL (Admin Only)
 // ------------------------------------------------------------------
 export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast }) {
-  const [brandName, setBrandName] = useState(storeSettings?.brandName || "AURA");
-  const [brandSubtitle, setBrandSubtitle] = useState(storeSettings?.brandSubtitle ?? "ATELIER");
-  const [logoUrl, setLogoUrl] = useState(storeSettings?.logoUrl || "");
+  const [brandName, setBrandName] = useState(
+    storeSettings?.brandName || DEFAULT_STORE_SETTINGS.brandName
+  );
+  const [brandSubtitle, setBrandSubtitle] = useState(
+    storeSettings?.brandSubtitle ?? DEFAULT_STORE_SETTINGS.brandSubtitle
+  );
+  const [logoUrl, setLogoUrl] = useState(
+    storeSettings?.logoUrl ?? DEFAULT_STORE_SETTINGS.logoUrl
+  );
   const [urlInput, setUrlInput] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -1073,9 +1084,9 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
 
   useEffect(() => {
     if (storeSettings) {
-      setBrandName(storeSettings.brandName || "AURA");
-      setBrandSubtitle(storeSettings.brandSubtitle ?? "ATELIER");
-      setLogoUrl(storeSettings.logoUrl || "");
+      setBrandName(storeSettings.brandName || DEFAULT_STORE_SETTINGS.brandName);
+      setBrandSubtitle(storeSettings.brandSubtitle ?? DEFAULT_STORE_SETTINGS.brandSubtitle);
+      setLogoUrl(storeSettings.logoUrl ?? DEFAULT_STORE_SETTINGS.logoUrl);
     }
   }, [storeSettings]);
 
@@ -1146,14 +1157,10 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
   const handleResetDefault = async () => {
     setIsSaving(true);
     try {
-      setBrandName("AURA");
-      setBrandSubtitle("ATELIER");
-      setLogoUrl("");
-      await onSaveSettings({
-        brandName: "AURA",
-        brandSubtitle: "ATELIER",
-        logoUrl: "",
-      });
+      setBrandName(DEFAULT_STORE_SETTINGS.brandName);
+      setBrandSubtitle(DEFAULT_STORE_SETTINGS.brandSubtitle);
+      setLogoUrl(DEFAULT_STORE_SETTINGS.logoUrl);
+      await onSaveSettings({ ...DEFAULT_STORE_SETTINGS });
     } finally {
       setIsSaving(false);
     }
@@ -1174,7 +1181,7 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
           {/* Light Header Preview */}
           <div className="p-4 bg-sand-50 border border-sand-200 flex items-center justify-center min-h-[88px]">
             <BrandWordmark
-              brandName={brandName || "AURA"}
+              brandName={brandName || DEFAULT_STORE_SETTINGS.brandName}
               brandSubtitle={brandSubtitle}
               logoUrl={logoUrl}
               variant="previewLight"
@@ -1184,7 +1191,7 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
           {/* Dark Footer Preview */}
           <div className="p-4 bg-noir-950 border border-noir-900 flex items-center justify-center min-h-[88px]">
             <BrandWordmark
-              brandName={brandName || "AURA"}
+              brandName={brandName || DEFAULT_STORE_SETTINGS.brandName}
               brandSubtitle={brandSubtitle}
               logoUrl={logoUrl}
               variant="previewDark"
@@ -1302,7 +1309,7 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
             className="text-xs text-stone-500 hover:text-noir-950 underline flex items-center gap-1 font-light"
           >
             <RotateCcw className="w-3 h-3" />
-            <span>Reset to Default (AURA ATELIER)</span>
+            <span>Reset to Default (Girl With Pearl)</span>
           </button>
 
           <button

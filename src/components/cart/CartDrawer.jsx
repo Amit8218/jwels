@@ -2,13 +2,11 @@ import React, { useState } from "react";
 import { X, Trash2, ShoppingBag, ArrowRight, Truck, Tag, MessageCircle, Sparkles } from "lucide-react";
 import { useCart, FREE_SHIPPING_THRESHOLD } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
-import { formatInlineBrandText } from "../../utils/security";
+import { resolveStoreBrand } from "../../utils/security";
 
 export default function CartDrawer() {
   const { storeSettings } = useProducts();
-  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
-  const brandSubtitle = formatInlineBrandText(storeSettings?.brandSubtitle ?? "ATELIER");
-  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
+  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
   const {
     cart,
     cartCount,

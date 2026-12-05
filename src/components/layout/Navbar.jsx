@@ -4,7 +4,7 @@ import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../context/ProductContext";
 import BrandWordmark from "../common/BrandWordmark";
-import { formatInlineBrandText } from "../../utils/security";
+import { resolveStoreBrand } from "../../utils/security";
 
 export default function Navbar({ onSelectCategory, activeCategory }) {
   const {
@@ -21,11 +21,8 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
   const { currentUser, setIsAuthModalOpen, setIsAccountModalOpen } = useAuth();
   const { setIsStoreManagerOpen, isAdminLoggedIn, storeSettings } = useProducts();
 
-  const rawBrandName = storeSettings?.brandName || "AURA";
-  const brandSubtitle = storeSettings?.brandSubtitle ?? "ATELIER";
-  const logoUrl = storeSettings?.logoUrl || "";
-  const brandName = formatInlineBrandText(rawBrandName, "AURA");
-  const fullBrand = [brandName, formatInlineBrandText(brandSubtitle)].filter(Boolean).join(" ");
+  const { rawBrandName, rawSubtitle: brandSubtitle, logoUrl, brandName, fullBrand } =
+    resolveStoreBrand(storeSettings);
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

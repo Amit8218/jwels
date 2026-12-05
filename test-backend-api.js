@@ -619,7 +619,8 @@ try {
   await check("Store Settings: enforces 401/403 RBAC, blocks bad URLs, and persists custom brand/logo", async () => {
     const initial = await apiCall("/api/settings");
     assert.equal(initial.status, 200);
-    assert.equal(initial.json.settings.brandName, "AURA");
+    assert.equal(initial.json.settings.brandName, "Girl With Pearl");
+    assert.equal(initial.json.settings.logoUrl, "/girl-with-pearl-logo.webp");
 
     const unauth = await apiCall("/api/admin/settings", {
       method: "PATCH",
@@ -668,6 +669,26 @@ try {
       verifyGet.json.settings.logoUrl,
       "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=200"
     );
+
+    const keepDefaultLogo = await apiCall("/api/admin/settings", {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: {
+        brandName: "Girl With Pearl",
+        brandSubtitle: "",
+        logoUrl: "/girl-with-pearl-logo.webp",
+      },
+    });
+    assert.equal(keepDefaultLogo.status, 200);
+    assert.equal(keepDefaultLogo.json.settings.logoUrl, "/girl-with-pearl-logo.webp");
+
+    const clearedLogo = await apiCall("/api/admin/settings", {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: { logoUrl: "" },
+    });
+    assert.equal(clearedLogo.status, 200);
+    assert.equal(clearedLogo.json.settings.logoUrl, "");
   });
 } finally {
   server.close();

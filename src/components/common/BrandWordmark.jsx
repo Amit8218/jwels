@@ -1,4 +1,5 @@
 import React from "react";
+import { DEFAULT_STORE_SETTINGS } from "../../utils/security";
 
 /**
  * Shared brand logo + wordmark renderer used across Navbar, Mobile Drawer, Footer,
@@ -6,12 +7,12 @@ import React from "react";
  * multi-line breaks, and leading spaces entered in Store Branding settings.
  */
 export default function BrandWordmark({
-  brandName = "AURA",
-  brandSubtitle = "",
-  logoUrl = "",
+  brandName = DEFAULT_STORE_SETTINGS.brandName,
+  brandSubtitle = DEFAULT_STORE_SETTINGS.brandSubtitle,
+  logoUrl = DEFAULT_STORE_SETTINGS.logoUrl,
   variant = "header",
 }) {
-  const rawName = (brandName || "AURA").replace(/\r\n?/g, "\n");
+  const rawName = (brandName || DEFAULT_STORE_SETTINGS.brandName).replace(/\r\n?/g, "\n");
   const lines = rawName.split("\n");
   const lineCount = lines.length;
   const maxLineLen = Math.max(...lines.map((l) => l.trim().length), 0);

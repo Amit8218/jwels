@@ -170,6 +170,22 @@ export function formatInlineBrandText(input, fallback = "") {
   return collapsed || fallback;
 }
 
+export const DEFAULT_STORE_SETTINGS = {
+  brandName: "Girl With Pearl",
+  brandSubtitle: "",
+  logoUrl: "/girl-with-pearl-logo.webp",
+};
+
+export function resolveStoreBrand(storeSettings) {
+  const rawBrandName = storeSettings?.brandName || DEFAULT_STORE_SETTINGS.brandName;
+  const rawSubtitle = storeSettings?.brandSubtitle ?? DEFAULT_STORE_SETTINGS.brandSubtitle;
+  const logoUrl = storeSettings?.logoUrl ?? DEFAULT_STORE_SETTINGS.logoUrl;
+  const brandName = formatInlineBrandText(rawBrandName, DEFAULT_STORE_SETTINGS.brandName);
+  const brandSubtitle = formatInlineBrandText(rawSubtitle);
+  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
+  return { rawBrandName, rawSubtitle, logoUrl, brandName, brandSubtitle, fullBrand };
+}
+
 // Strict raster-only image MIME types (SVG excluded intentionally to prevent Stored XSS)
 export const ALLOWED_IMAGE_TYPES = [
   "image/jpeg",

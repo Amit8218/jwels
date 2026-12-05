@@ -19,7 +19,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../context/ProductContext";
 import PaymentGatewayModal from "../checkout/PaymentGatewayModal";
 import { apiPost } from "../../utils/api";
-import { formatInlineBrandText } from "../../utils/security";
+import { resolveStoreBrand } from "../../utils/security";
 
 export default function CheckoutModal() {
   const {
@@ -38,9 +38,7 @@ export default function CheckoutModal() {
 
   const { currentUser, refreshProfile, setIsAccountModalOpen, setIsAuthModalOpen } = useAuth();
   const { refreshProducts, storeSettings } = useProducts();
-  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
-  const brandSubtitle = formatInlineBrandText(storeSettings?.brandSubtitle ?? "ATELIER");
-  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
+  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
 
   const [step, setStep] = useState("form"); // 'form' | 'success'
   const [paymentMethod, setPaymentMethod] = useState("upi"); // 'upi' | 'card' | 'cod'

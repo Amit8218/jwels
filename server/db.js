@@ -248,11 +248,15 @@ function seedInitialData(db) {
   }
   db.exec("UPDATE products SET category = 'necklaces' WHERE category = 'unisex';");
 
-  // 1b. Ensure store branding settings row exists
+  // 1b. Ensure store branding settings row exists (and migrate legacy uncustomized AURA placeholder)
   const settingsExists = db.prepare("SELECT id FROM store_settings WHERE id = 1").get();
   if (!settingsExists) {
     db.prepare(
-      "INSERT INTO store_settings (id, brand_name, brand_subtitle, logo_url, updated_at) VALUES (1, 'AURA', 'ATELIER', '', ?)"
+      "INSERT INTO store_settings (id, brand_name, brand_subtitle, logo_url, updated_at) VALUES (1, 'Girl With Pearl', '', '/girl-with-pearl-logo.webp', ?)"
+    ).run(now);
+  } else {
+    db.prepare(
+      "UPDATE store_settings SET brand_name = 'Girl With Pearl', brand_subtitle = '', logo_url = '/girl-with-pearl-logo.webp', updated_at = ? WHERE id = 1 AND brand_name = 'AURA' AND brand_subtitle = 'ATELIER' AND logo_url = ''"
     ).run(now);
   }
 

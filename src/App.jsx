@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { CartProvider, useCart } from "./context/CartContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ProductProvider, useProducts } from "./context/ProductContext";
-import { formatInlineBrandText } from "./utils/security";
+import { DEFAULT_STORE_SETTINGS, formatInlineBrandText } from "./utils/security";
 import AnnouncementBar from "./components/layout/AnnouncementBar";
 import Navbar from "./components/layout/Navbar";
 import MobileBottomNav from "./components/layout/MobileBottomNav";
@@ -36,7 +36,10 @@ function ShopContent() {
 
   const { setIsRingGuideOpen } = useCart();
   const { products, storeSettings } = useProducts();
-  const brandName = formatInlineBrandText(storeSettings?.brandName, "Signature");
+  const brandName = formatInlineBrandText(
+    storeSettings?.brandName,
+    DEFAULT_STORE_SETTINGS.brandName
+  );
 
   // Dynamic category counts synced with live products inventory
   const dynamicCategories = useMemo(() => {

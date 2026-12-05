@@ -4,13 +4,13 @@ import { InstagramIcon } from "../common/Icons";
 import { INSTAGRAM_POSTS } from "../../data/products";
 import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
-import { formatInlineBrandText } from "../../utils/security";
+import { resolveStoreBrand } from "../../utils/security";
 
 export default function InstagramFeed() {
   const { setQuickViewProduct } = useCart();
   const { products, storeSettings } = useProducts();
-  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
-  const socialSlug = brandName.toLowerCase().replace(/[^a-z0-9]+/g, "") || "aura";
+  const { brandName } = resolveStoreBrand(storeSettings);
+  const socialSlug = brandName.toLowerCase().replace(/[^a-z0-9]+/g, "") || "girlwithpearl";
   const socialHandle = `@${socialSlug}`;
 
   const handlePostClick = (productId) => {

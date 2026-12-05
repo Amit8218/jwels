@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react";
 import { PRODUCTS as DEFAULT_PRODUCTS } from "../data/products";
 import { computeProductAvailability } from "../utils/productAvailability";
+import { DEFAULT_STORE_SETTINGS, formatInlineBrandText } from "../utils/security";
 import { apiGet, apiPost, apiPatch, apiDelete } from "../utils/api";
 import { useAuth } from "./AuthContext";
 
@@ -52,7 +53,7 @@ export function ProductProvider({ children }) {
     return null;
   }, []);
 
-  const SETTINGS_CACHE_KEY = "aura_store_settings_v1";
+  const SETTINGS_CACHE_KEY = "gwp_store_settings_v2";
   const [storeSettings, setStoreSettings] = useState(() => {
     try {
       const cached = localStorage.getItem(SETTINGS_CACHE_KEY);
@@ -62,18 +63,14 @@ export function ProductProvider({ children }) {
           return {
             brandName: parsed.brandName,
             brandSubtitle: parsed.brandSubtitle ?? "",
-            logoUrl: parsed.logoUrl || "",
+            logoUrl: parsed.logoUrl ?? DEFAULT_STORE_SETTINGS.logoUrl,
           };
         }
       }
     } catch {
       // ignore storage errors
     }
-    return {
-      brandName: "AURA",
-      brandSubtitle: "ATELIER",
-      logoUrl: "",
-    };
+    return { ...DEFAULT_STORE_SETTINGS };
   });
 
   const refreshSettings = useCallback(async () => {
@@ -96,8 +93,11 @@ export function ProductProvider({ children }) {
   }, [refreshProducts, refreshSettings]);
 
   useEffect(() => {
-    const cleanName = (storeSettings.brandName || "AURA").replace(/\s+/g, " ").trim() || "AURA";
-    const cleanSub = (storeSettings.brandSubtitle || "").replace(/\s+/g, " ").trim();
+    const cleanName = formatInlineBrandText(
+      storeSettings.brandName,
+      DEFAULT_STORE_SETTINGS.brandName
+    );
+    const cleanSub = formatInlineBrandText(storeSettings.brandSubtitle);
     const fullBrand = [cleanName, cleanSub].filter(Boolean).join(" ");
     if (typeof document !== "undefined" && fullBrand) {
       document.title = `${fullBrand} | Fine Minimalist Jewellery & Conscious Luxury`;

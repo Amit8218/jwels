@@ -39,7 +39,7 @@ import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { apiGet, apiPatch, apiDelete } from "../../utils/api";
 import { downloadCsv } from "../../utils/exportCsv";
-import { formatInlineBrandText } from "../../utils/security";
+import { DEFAULT_STORE_SETTINGS, resolveStoreBrand } from "../../utils/security";
 import {
   DashboardOverviewPanel,
   OrdersManagementPanel,
@@ -386,10 +386,10 @@ export default function StoreManagerModal() {
         {/* Top Header */}
         <div className="shrink-0 px-3.5 sm:px-7 py-3 sm:py-4 bg-sand-100/90 border-b border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            {storeSettings?.logoUrl ? (
+            {resolveStoreBrand(storeSettings).logoUrl ? (
               <img
-                src={storeSettings.logoUrl}
-                alt={formatInlineBrandText(storeSettings?.brandName, "Store Logo")}
+                src={resolveStoreBrand(storeSettings).logoUrl}
+                alt={resolveStoreBrand(storeSettings).brandName}
                 className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-contain bg-white shadow-sm ring-1 ring-noir-950/15 shrink-0"
               />
             ) : (
@@ -400,7 +400,7 @@ export default function StoreManagerModal() {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-serif text-lg sm:text-2xl text-noir-950 font-light truncate">
-                  {formatInlineBrandText(storeSettings?.brandName, "Store")} Admin Dashboard
+                  {resolveStoreBrand(storeSettings).brandName} Admin Dashboard
                 </h2>
                 <span className="bg-emerald-500/15 text-emerald-800 text-[10px] uppercase tracking-wider px-2 py-0.5 font-medium border border-emerald-400/40 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-emerald-600" />
@@ -1112,7 +1112,7 @@ export default function StoreManagerModal() {
           customRequests={dashboardData.customRequests}
           onUpdateRequestStatus={handleUpdateRequestStatus}
           showToast={showToast}
-          brandName={[formatInlineBrandText(storeSettings?.brandName, "AURA"), formatInlineBrandText(storeSettings?.brandSubtitle)].filter(Boolean).join(" ")}
+          brandName={resolveStoreBrand(storeSettings).fullBrand}
         />
       </div>
     )}
@@ -1399,9 +1399,9 @@ export default function StoreManagerModal() {
           <div className="flex items-center gap-2">
             <Palette className="w-4 h-4 text-gold-600" />
             <span>
-              Live store brand: <strong>{formatInlineBrandText(storeSettings?.brandName, "AURA")}</strong>{" "}
-              {formatInlineBrandText(storeSettings?.brandSubtitle)
-                ? `(${formatInlineBrandText(storeSettings?.brandSubtitle)})`
+              Live store brand: <strong>{resolveStoreBrand(storeSettings).brandName || DEFAULT_STORE_SETTINGS.brandName}</strong>{" "}
+              {resolveStoreBrand(storeSettings).brandSubtitle
+                ? `(${resolveStoreBrand(storeSettings).brandSubtitle})`
                 : ""}
             </span>
           </div>

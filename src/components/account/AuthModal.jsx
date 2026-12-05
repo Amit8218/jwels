@@ -3,7 +3,7 @@ import { X, Mail, Lock, User, Phone, ArrowRight, AlertCircle, Eye, EyeOff } from
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
-import { formatInlineBrandText } from "../../utils/security";
+import { resolveStoreBrand } from "../../utils/security";
 
 export default function AuthModal() {
   const {
@@ -53,7 +53,7 @@ export default function AuthModal() {
       } else {
         const res = await signup({ name, email, phone, password });
         if (res.success) {
-          showToast(`Welcome to ${[formatInlineBrandText(storeSettings?.brandName, "AURA"), formatInlineBrandText(storeSettings?.brandSubtitle)].filter(Boolean).join(" ")}, ${name || email.split("@")[0]}!`);
+          showToast(`Welcome to ${resolveStoreBrand(storeSettings).fullBrand}, ${name || email.split("@")[0]}!`);
           setIsAuthModalOpen(false);
           setName("");
           setEmail("");
@@ -91,7 +91,7 @@ export default function AuthModal() {
         <div className="p-5 sm:p-6 border-b border-sand-200 bg-sand-100/60 flex items-center justify-between">
           <div>
             <span className="text-[10px] tracking-widest text-gold-600 font-medium block mb-0.5">
-              {[formatInlineBrandText(storeSettings?.brandName, "AURA"), formatInlineBrandText(storeSettings?.brandSubtitle || "Circle")].filter(Boolean).join(" ")}
+              {resolveStoreBrand(storeSettings).fullBrand}
             </span>
             <h3 className="font-serif text-xl sm:text-2xl text-noir-950 font-normal">
               {authMode === "login" ? "Sign In to Your Account" : "Create Patron Account"}

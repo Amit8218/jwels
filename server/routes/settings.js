@@ -1,13 +1,21 @@
 import express from "express";
 import { getDb } from "../db.js";
 import { requireAdmin } from "../middleware/security.js";
-import { sanitizeBrandText, isValidImageUrl } from "../../src/utils/security.js";
+import {
+  DEFAULT_STORE_SETTINGS,
+  sanitizeBrandText,
+  isValidImageUrl,
+} from "../../src/utils/security.js";
 
 const router = express.Router();
 
 function isAllowedLogoUrl(url) {
   if (!url) return true;
-  if (typeof url === "string" && /^\/uploads\/[a-zA-Z0-9._-]+$/.test(url.trim())) {
+  const trimmed = typeof url === "string" ? url.trim() : "";
+  if (trimmed === DEFAULT_STORE_SETTINGS.logoUrl) {
+    return true;
+  }
+  if (/^\/uploads\/[a-zA-Z0-9._-]+$/.test(trimmed)) {
     return true;
   }
   return isValidImageUrl(url);
@@ -16,16 +24,16 @@ function isAllowedLogoUrl(url) {
 function rowToSettings(row) {
   if (!row) {
     return {
-      brandName: "AURA",
-      brandSubtitle: "ATELIER",
-      logoUrl: "",
+      brandName: DEFAULT_STORE_SETTINGS.brandName,
+      brandSubtitle: DEFAULT_STORE_SETTINGS.brandSubtitle,
+      logoUrl: DEFAULT_STORE_SETTINGS.logoUrl,
       updatedAt: new Date().toISOString(),
     };
   }
   return {
-    brandName: row.brand_name || "AURA",
-    brandSubtitle: row.brand_subtitle ?? "",
-    logoUrl: row.logo_url || "",
+    brandName: row.brand_name || DEFAULT_STORE_SETTINGS.brandName,
+    brandSubtitle: row.brand_subtitle ?? DEFAULT_STORE_SETTINGS.brandSubtitle,
+    logoUrl: row.logo_url ?? DEFAULT_STORE_SETTINGS.logoUrl,
     updatedAt: row.updated_at,
   };
 }

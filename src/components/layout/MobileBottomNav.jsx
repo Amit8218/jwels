@@ -3,7 +3,7 @@ import { Sparkles, Grid, Heart, ShoppingBag, User, Sliders } from "lucide-react"
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../context/ProductContext";
-import { formatInlineBrandText } from "../../utils/security";
+import { resolveStoreBrand } from "../../utils/security";
 
 export default function MobileBottomNav({ onSelectCategory, activeCategory }) {
   const {
@@ -45,7 +45,7 @@ export default function MobileBottomNav({ onSelectCategory, activeCategory }) {
         >
           <Sparkles className="w-4 h-4 stroke-[1.5]" />
           <span className="text-[9px] tracking-wider font-light mt-1 truncate max-w-[56px]">
-            {formatInlineBrandText(storeSettings?.brandName, "Home")}
+            {resolveStoreBrand(storeSettings).brandName}
           </span>
         </button>
 

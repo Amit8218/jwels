@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { X, Ruler, HelpCircle, MessageCircle, Sparkles } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
-import { formatInlineBrandText } from "../../utils/security";
+import { resolveStoreBrand } from "../../utils/security";
 
 const RING_SIZES = [
   { us: "US 5", indian: "Size 9-10", diameter: 15.7, circumference: 49.3 },
@@ -16,9 +16,7 @@ const RING_SIZES = [
 export default function RingSizeGuideModal() {
   const { isRingGuideOpen, setIsRingGuideOpen } = useCart();
   const { storeSettings } = useProducts();
-  const brandName = formatInlineBrandText(storeSettings?.brandName, "AURA");
-  const brandSubtitle = formatInlineBrandText(storeSettings?.brandSubtitle ?? "ATELIER");
-  const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
+  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
   const [activeTab, setActiveTab] = useState("chart"); // 'chart' | 'calculator'
   const [measuredMm, setMeasuredMm] = useState(16.5);
 

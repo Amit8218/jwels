@@ -8,7 +8,7 @@ import { resolveStoreBrand, buildWhatsAppUrl } from "../../utils/security";
 export default function CartDrawer() {
   const { storeSettings } = useProducts();
   const { currentUser } = useAuth();
-  const { fullBrand, contactName } = resolveStoreBrand(storeSettings);
+  const { brandName, fullBrand, contactName } = resolveStoreBrand(storeSettings);
   const {
     cart,
     cartCount,

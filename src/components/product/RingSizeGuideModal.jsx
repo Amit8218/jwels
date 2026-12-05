@@ -18,7 +18,7 @@ export default function RingSizeGuideModal() {
   const { isRingGuideOpen, setIsRingGuideOpen } = useCart();
   const { storeSettings } = useProducts();
   const { currentUser } = useAuth();
-  const { brandName, recipientName } = resolveStoreBrand(storeSettings);
+  const { brandName, fullBrand, recipientName } = resolveStoreBrand(storeSettings);
   const [activeTab, setActiveTab] = useState("chart"); // 'chart' | 'calculator'
   const [measuredMm, setMeasuredMm] = useState(16.5);
 

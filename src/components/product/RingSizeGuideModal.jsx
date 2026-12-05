@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { X, Ruler, HelpCircle, MessageCircle, Sparkles } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
-import { resolveStoreBrand } from "../../utils/security";
+import { useAuth } from "../../context/AuthContext";
+import { resolveStoreBrand, buildWhatsAppUrl } from "../../utils/security";
 
 const RING_SIZES = [
   { us: "US 5", indian: "Size 9-10", diameter: 15.7, circumference: 49.3 },
@@ -16,7 +17,8 @@ const RING_SIZES = [
 export default function RingSizeGuideModal() {
   const { isRingGuideOpen, setIsRingGuideOpen } = useCart();
   const { storeSettings } = useProducts();
-  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
+  const { currentUser } = useAuth();
+  const { brandName, recipientName } = resolveStoreBrand(storeSettings);
   const [activeTab, setActiveTab] = useState("chart"); // 'chart' | 'calculator'
   const [measuredMm, setMeasuredMm] = useState(16.5);
 
@@ -193,7 +195,11 @@ export default function RingSizeGuideModal() {
               <span>Still uncertain? We offer free doorstep size exchanges.</span>
             </div>
             <a
-              href={`https://wa.me/919876543210?text=${encodeURIComponent(`Hello ${fullBrand}, I'd like help confirming my ring size`)}`}
+              href={buildWhatsAppUrl(
+                storeSettings,
+                `Hello ${recipientName}, I'd like help confirming my ring size` +
+                  (currentUser?.name ? `\nCustomer: ${currentUser.name}` : "")
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs uppercase tracking-wider text-noir-900 hover:text-gold-600 flex items-center gap-1 font-medium whitespace-nowrap"

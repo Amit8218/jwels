@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Sparkles, ShieldCheck, Truck, ArrowRight } from "lucide-react";
 import { useProducts } from "../../context/ProductContext";
-import { resolveStoreBrand } from "../../utils/security";
+import { useAuth } from "../../context/AuthContext";
+import { resolveStoreBrand, buildWhatsAppUrl } from "../../utils/security";
 
 const ANNOUNCEMENTS = [
   {
@@ -24,7 +25,8 @@ const ANNOUNCEMENTS = [
 export default function AnnouncementBar() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const { storeSettings } = useProducts();
-  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
+  const { currentUser } = useAuth();
+  const { fullBrand, recipientName } = resolveStoreBrand(storeSettings);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -59,9 +61,11 @@ export default function AnnouncementBar() {
 
         <div className="hidden md:flex items-center gap-4 text-[10px] tracking-widest uppercase text-sand-300 font-light shrink-0">
           <a
-            href={`https://wa.me/919876543210?text=${encodeURIComponent(
-              `Hello ${fullBrand}, I'm inquiring about a jewellery piece`
-            )}`}
+            href={buildWhatsAppUrl(
+              storeSettings,
+              `Hello ${recipientName}, I'm inquiring about a jewellery piece` +
+                (currentUser?.name ? `\nCustomer: ${currentUser.name}` : "")
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-gold-300 transition-colors flex items-center gap-1"

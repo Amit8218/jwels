@@ -3,14 +3,16 @@ import { ArrowRight, Check } from "lucide-react";
 import { InstagramIcon } from "../common/Icons";
 import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
+import { useAuth } from "../../context/AuthContext";
 import { apiPost } from "../../utils/api";
 import BrandWordmark from "../common/BrandWordmark";
-import { resolveStoreBrand } from "../../utils/security";
+import { resolveStoreBrand, buildWhatsAppUrl } from "../../utils/security";
 
 export default function Footer({ onOpenRingGuide }) {
   const { showToast } = useCart();
   const { storeSettings } = useProducts();
-  const { rawBrandName, rawSubtitle: brandSubtitle, logoUrl, brandName, fullBrand } =
+  const { currentUser } = useAuth();
+  const { rawBrandName, rawSubtitle: brandSubtitle, logoUrl, brandName, fullBrand, recipientName } =
     resolveStoreBrand(storeSettings);
 
   const [email, setEmail] = useState("");
@@ -123,9 +125,11 @@ export default function Footer({ onOpenRingGuide }) {
               </li>
               <li>
                 <a
-                  href={`https://wa.me/919876543210?text=${encodeURIComponent(
-                    `Hello ${fullBrand}, I'd like to track my order`
-                  )}`}
+                  href={buildWhatsAppUrl(
+                    storeSettings,
+                    `Hello ${recipientName}, I'd like to track my order` +
+                      (currentUser?.name ? `\nCustomer: ${currentUser.name}` : "")
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-gold-300 transition-colors"

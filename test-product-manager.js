@@ -5,6 +5,9 @@ import {
   sanitizeText,
   sanitizeBrandText,
   formatInlineBrandText,
+  normalizeWhatsAppNumber,
+  buildWhatsAppUrl,
+  resolveStoreBrand,
   sanitizePrice,
   sanitizeStock,
   sanitizeCartQuantity,
@@ -347,6 +350,18 @@ assert(isValidImageUrl("data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+PC
 assert(
   isValidImageUrl("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=") === true,
   "Safe Base64 PNG image data URI accepted"
+);
+assert(
+  normalizeWhatsAppNumber("9811223344") === "919811223344",
+  "normalizeWhatsAppNumber auto-prefixes 91 for 10-digit Indian mobile"
+);
+assert(
+  buildWhatsAppUrl({ whatsappNumber: "" }, "Hi") === "https://wa.me/?text=Hi",
+  "buildWhatsAppUrl never falls back to a stranger hardcoded phone number"
+);
+assert(
+  resolveStoreBrand({ contactName: "Kongo Support", brandName: "GIRL\nwith PEARL" }).recipientName === "Kongo Support",
+  "resolveStoreBrand uses Admin contactName as WhatsApp recipient greeting when set"
 );
 
 console.log("\n=================================================================");

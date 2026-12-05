@@ -3,8 +3,10 @@ import { getDb } from "../db.js";
 import { requireAdmin } from "../middleware/security.js";
 import {
   DEFAULT_STORE_SETTINGS,
+  sanitizeText,
   sanitizeBrandText,
   isValidImageUrl,
+  normalizeWhatsAppNumber,
 } from "../../src/utils/security.js";
 
 const router = express.Router();
@@ -27,6 +29,8 @@ function rowToSettings(row) {
       brandName: DEFAULT_STORE_SETTINGS.brandName,
       brandSubtitle: DEFAULT_STORE_SETTINGS.brandSubtitle,
       logoUrl: DEFAULT_STORE_SETTINGS.logoUrl,
+      whatsappNumber: DEFAULT_STORE_SETTINGS.whatsappNumber,
+      contactName: DEFAULT_STORE_SETTINGS.contactName,
       updatedAt: new Date().toISOString(),
     };
   }
@@ -34,11 +38,13 @@ function rowToSettings(row) {
     brandName: row.brand_name || DEFAULT_STORE_SETTINGS.brandName,
     brandSubtitle: row.brand_subtitle ?? DEFAULT_STORE_SETTINGS.brandSubtitle,
     logoUrl: row.logo_url ?? DEFAULT_STORE_SETTINGS.logoUrl,
+    whatsappNumber: row.whatsapp_number || "",
+    contactName: row.contact_name || "",
     updatedAt: row.updated_at,
   };
 }
 
-// GET /api/settings — Public storefront brand name & logo
+// GET /api/settings — Public storefront brand name, logo & contact settings
 router.get("/settings", (_req, res) => {
   const db = getDb();
   const row = db.prepare("SELECT * FROM store_settings WHERE id = 1").get();
@@ -48,7 +54,7 @@ router.get("/settings", (_req, res) => {
   });
 });
 
-// PATCH /api/admin/settings — Update brand name, subtitle & logo (Admin Only)
+// PATCH /api/admin/settings — Update brand name, subtitle, logo & WhatsApp contact (Admin Only)
 router.patch("/admin/settings", requireAdmin, (req, res) => {
   const db = getDb();
   const existing = rowToSettings(
@@ -87,16 +93,35 @@ router.patch("/admin/settings", requireAdmin, (req, res) => {
     }
   }
 
+  let whatsappNumber = existing.whatsappNumber;
+  if (body.whatsappNumber !== undefined) {
+    const normalizedWa = normalizeWhatsAppNumber(body.whatsappNumber);
+    if (String(body.whatsappNumber).trim() !== "" && (normalizedWa.length < 10 || normalizedWa.length > 15)) {
+      return res.status(400).json({
+        success: false,
+        error: "Please enter a valid WhatsApp number (10-digit mobile or country code + number).",
+      });
+    }
+    whatsappNumber = normalizedWa;
+  }
+
+  const contactName =
+    body.contactName !== undefined
+      ? sanitizeText(String(body.contactName), 80)
+      : existing.contactName;
+
   const updatedAt = new Date().toISOString();
   db.prepare(
-    `INSERT INTO store_settings (id, brand_name, brand_subtitle, logo_url, updated_at)
-     VALUES (1, ?, ?, ?, ?)
+    `INSERT INTO store_settings (id, brand_name, brand_subtitle, logo_url, whatsapp_number, contact_name, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        brand_name = excluded.brand_name,
        brand_subtitle = excluded.brand_subtitle,
        logo_url = excluded.logo_url,
+       whatsapp_number = excluded.whatsapp_number,
+       contact_name = excluded.contact_name,
        updated_at = excluded.updated_at`
-  ).run(brandName, brandSubtitle, logoUrl, updatedAt);
+  ).run(brandName, brandSubtitle, logoUrl, whatsappNumber, contactName, updatedAt);
 
   const saved = rowToSettings(
     db.prepare("SELECT * FROM store_settings WHERE id = 1").get()

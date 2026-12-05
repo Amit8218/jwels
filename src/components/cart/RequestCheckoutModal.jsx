@@ -16,7 +16,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../context/ProductContext";
 import PaymentGatewayModal from "../checkout/PaymentGatewayModal";
 import { apiPost } from "../../utils/api";
-import { resolveStoreBrand } from "../../utils/security";
+import { resolveStoreBrand, buildWhatsAppUrl } from "../../utils/security";
 
 export default function RequestCheckoutModal() {
   const {
@@ -31,7 +31,7 @@ export default function RequestCheckoutModal() {
   } = useCart();
 
   const { storeSettings } = useProducts();
-  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
+  const { brandName, recipientName } = resolveStoreBrand(storeSettings);
 
   const { currentUser, refreshProfile, setIsAccountModalOpen } = useAuth();
 
@@ -140,15 +140,14 @@ export default function RequestCheckoutModal() {
   };
 
   const getWhatsAppRequestSlip = () => {
-    const text = encodeURIComponent(
-      `Hello ${fullBrand}! I've paid the 50% Advance Booking Deposit for Bespoke Request #${requestId}.\n\n` +
-      `Patron: ${formData.name}\n` +
+    const text =
+      `Hello ${recipientName}! I've paid the 50% Advance Booking Deposit for Bespoke Request #${requestId}.\n\n` +
+      `Customer: ${formData.name}\n` +
       `Email: ${formData.email}\n` +
       `50% Deposit Paid: ₹${requestDepositAmount.toLocaleString("en-IN")}\n` +
       `50% Balance on Dispatch: ₹${requestRemainingBalance.toLocaleString("en-IN")}\n\n` +
-      `Please confirm artisan casting commencement for my piece.`
-    );
-    return `https://wa.me/919876543210?text=${text}`;
+      `Please confirm artisan crafting commencement for my piece.`;
+    return buildWhatsAppUrl(storeSettings, text);
   };
 
   return (

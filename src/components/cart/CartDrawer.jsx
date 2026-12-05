@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { X, Trash2, ShoppingBag, ArrowRight, Truck, Tag, MessageCircle, Sparkles } from "lucide-react";
 import { useCart, FREE_SHIPPING_THRESHOLD } from "../../context/CartContext";
+import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../context/ProductContext";
-import { resolveStoreBrand } from "../../utils/security";
+import { resolveStoreBrand, buildWhatsAppUrl } from "../../utils/security";
 
 export default function CartDrawer() {
   const { storeSettings } = useProducts();
-  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
+  const { currentUser } = useAuth();
+  const { fullBrand, contactName } = resolveStoreBrand(storeSettings);
   const {
     cart,
     cartCount,
@@ -40,6 +42,8 @@ export default function CartDrawer() {
   // Generate complete WhatsApp order text
   const generateWhatsAppCheckout = () => {
     let message = `*${fullBrand} — NEW ORDER ENQUIRY*\n`;
+    if (contactName) message += `To: ${contactName}\n`;
+    if (currentUser?.name) message += `Customer: ${currentUser.name}\n`;
     message += `───────────────────\n`;
     cart.forEach((item, index) => {
       message += `${index + 1}. *${item.name}*\n`;
@@ -58,7 +62,7 @@ export default function CartDrawer() {
     message += `───────────────────\n`;
     message += `Please confirm availability and share payment link!`;
 
-    return `https://wa.me/919876543210?text=${encodeURIComponent(message)}`;
+    return buildWhatsAppUrl(storeSettings, message);
   };
 
   const handleApplyPromo = (e) => {

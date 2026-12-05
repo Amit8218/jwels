@@ -54,16 +54,16 @@ export default function BrandWordmark({
   let logoClasses = "";
   if (variant === "header") {
     logoClasses =
-      "h-14 sm:h-[72px] lg:h-20 w-auto max-w-[170px] rounded-xl object-contain contrast-[1.06] shadow-sm ring-1 ring-noir-950/20 bg-white shrink-0";
+      "h-20 sm:h-24 lg:h-28 w-auto max-w-[200px] rounded-2xl object-contain contrast-[1.06] shadow-md ring-1 ring-noir-950/20 shrink-0";
   } else if (variant === "footer") {
     logoClasses =
-      "h-14 w-auto max-w-[150px] rounded-xl object-contain contrast-[1.06] shrink-0 ring-1 ring-white/25 bg-white/10 shadow-sm";
+      "h-20 sm:h-24 w-auto max-w-[200px] rounded-2xl object-contain contrast-[1.06] shrink-0 ring-1 ring-white/25 shadow-md";
   } else if (isDark) {
     logoClasses =
-      "h-12 sm:h-14 w-auto max-w-[130px] rounded-xl object-contain contrast-[1.06] ring-1 ring-white/25 bg-white/10 shadow-sm shrink-0";
+      "h-16 sm:h-20 w-auto max-w-[160px] rounded-2xl object-contain contrast-[1.06] ring-1 ring-white/25 shadow-md shrink-0";
   } else {
     logoClasses =
-      "h-11 sm:h-12 w-auto max-w-[120px] rounded-xl object-contain contrast-[1.06] shadow-sm ring-1 ring-noir-950/20 bg-white shrink-0";
+      "h-16 sm:h-20 w-auto max-w-[160px] rounded-2xl object-contain contrast-[1.06] shadow-md ring-1 ring-noir-950/20 shrink-0";
   }
 
   const textColor = isDark

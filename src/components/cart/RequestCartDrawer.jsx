@@ -3,11 +3,11 @@ import { X, Trash2, Sparkles, ArrowRight, ShieldCheck, MessageCircle, Info } fro
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../context/ProductContext";
-import { resolveStoreBrand } from "../../utils/security";
+import { resolveStoreBrand, buildWhatsAppUrl } from "../../utils/security";
 
 export default function RequestCartDrawer() {
   const { storeSettings } = useProducts();
-  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
+  const { brandName, fullBrand, contactName } = resolveStoreBrand(storeSettings);
   const {
     requestCart,
     requestCount,
@@ -40,7 +40,8 @@ export default function RequestCartDrawer() {
   const generateWhatsAppRequest = () => {
     let msg = `*${fullBrand} — BESPOKE MADE-TO-ORDER REQUEST*\n`;
     msg += `─────────────────────────\n`;
-    msg += `Customer: ${currentUser?.name || "Patron"}\n`;
+    if (contactName) msg += `To: ${contactName}\n`;
+    msg += `Customer: ${currentUser?.name || "Guest Customer"}\n`;
     msg += `Email: ${currentUser?.email || "Not specified"}\n\n`;
     requestCart.forEach((item, idx) => {
       msg += `${idx + 1}. *${item.name}* (Sold Out Piece)\n`;
@@ -55,7 +56,7 @@ export default function RequestCartDrawer() {
     msg += `─────────────────────────\n`;
     msg += `Please confirm bespoke crafting slot and payment link!`;
 
-    return `https://wa.me/919876543210?text=${encodeURIComponent(msg)}`;
+    return buildWhatsAppUrl(storeSettings, msg);
   };
 
   return (

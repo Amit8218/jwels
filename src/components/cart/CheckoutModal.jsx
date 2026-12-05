@@ -19,7 +19,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../context/ProductContext";
 import PaymentGatewayModal from "../checkout/PaymentGatewayModal";
 import { apiPost } from "../../utils/api";
-import { resolveStoreBrand } from "../../utils/security";
+import { resolveStoreBrand, buildWhatsAppUrl } from "../../utils/security";
 
 export default function CheckoutModal() {
   const {
@@ -38,7 +38,7 @@ export default function CheckoutModal() {
 
   const { currentUser, refreshProfile, setIsAccountModalOpen, setIsAuthModalOpen } = useAuth();
   const { refreshProducts, storeSettings } = useProducts();
-  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
+  const { brandName, recipientName } = resolveStoreBrand(storeSettings);
 
   const [step, setStep] = useState("form"); // 'form' | 'success'
   const [paymentMethod, setPaymentMethod] = useState("upi"); // 'upi' | 'card' | 'cod'
@@ -175,16 +175,15 @@ export default function CheckoutModal() {
 
   // WhatsApp Order Confirmation Link
   const getWhatsAppConfirmationLink = () => {
-    const text = encodeURIComponent(
-      `Hello ${fullBrand}! I've placed Order #${orderId}.\n\n` +
+    const text =
+      `Hello ${recipientName}! I've placed Order #${orderId}.\n\n` +
       `Name: ${formData.name}\n` +
       `Phone: ${formData.phone}\n` +
       `City: ${formData.city} (${formData.pincode})\n` +
       `Payment: ${paymentMethod.toUpperCase()}\n` +
       `Total: ₹${total.toLocaleString("en-IN")}\n\n` +
-      `Please share tracking updates when dispatched.`
-    );
-    return `https://wa.me/919876543210?text=${text}`;
+      `Please share tracking updates when dispatched.`;
+    return buildWhatsAppUrl(storeSettings, text);
   };
 
   return (

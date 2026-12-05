@@ -168,9 +168,19 @@ export function initDatabase(customPath = DB_PATH) {
       brand_name TEXT NOT NULL DEFAULT 'AURA',
       brand_subtitle TEXT NOT NULL DEFAULT 'ATELIER',
       logo_url TEXT NOT NULL DEFAULT '',
+      whatsapp_number TEXT NOT NULL DEFAULT '',
+      contact_name TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL
     );
   `);
+
+  const settingsCols = db.prepare("PRAGMA table_info(store_settings)").all().map((c) => c.name);
+  if (!settingsCols.includes("whatsapp_number")) {
+    db.exec("ALTER TABLE store_settings ADD COLUMN whatsapp_number TEXT NOT NULL DEFAULT '';");
+  }
+  if (!settingsCols.includes("contact_name")) {
+    db.exec("ALTER TABLE store_settings ADD COLUMN contact_name TEXT NOT NULL DEFAULT '';");
+  }
 
   seedInitialData(db);
   dbInstance = db;

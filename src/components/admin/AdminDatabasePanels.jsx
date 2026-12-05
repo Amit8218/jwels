@@ -24,12 +24,18 @@ import {
   Check,
   Image as ImageIcon,
   X,
+  MessageCircle,
+  Phone,
+  User,
 } from "lucide-react";
 import { downloadCsv } from "../../utils/exportCsv";
 import {
   validateImageFile,
   isValidImageUrl,
+  sanitizeText,
   sanitizeBrandText,
+  normalizeWhatsAppNumber,
+  buildWhatsAppUrl,
   DEFAULT_STORE_SETTINGS,
 } from "../../utils/security";
 import { apiPost } from "../../utils/api";
@@ -551,7 +557,13 @@ export function OrdersManagementPanel({ orders, onUpdateOrderStatus, showToast }
 // ------------------------------------------------------------------
 // 3. BESPOKE 50% DEPOSIT REQUESTS PANEL
 // ------------------------------------------------------------------
-export function BespokeRequestsPanel({ customRequests, onUpdateRequestStatus, showToast, brandName = "Store" }) {
+export function BespokeRequestsPanel({
+  customRequests,
+  onUpdateRequestStatus,
+  showToast,
+  brandName = "Store",
+  contactName = "",
+}) {
   const [search, setSearch] = useState("");
 
   const filtered = (customRequests || []).filter((r) => {
@@ -664,17 +676,26 @@ export function BespokeRequestsPanel({ customRequests, onUpdateRequestStatus, sh
                     ))}
                   </select>
 
-                  <a
-                    href={`https://wa.me/${String(req.userPhone || "").replace(/\D/g, "") || "919876543210"}?text=${encodeURIComponent(
-                      `Hello ${req.userName}, update regarding your ${brandName} Bespoke Request #${req.id}: ${req.status}.`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-1.5 bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#128C7E] text-[11px] font-medium flex items-center gap-1"
-                  >
-                    <span>WhatsApp</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
+                  {normalizeWhatsAppNumber(req.userPhone) ? (
+                    <a
+                      href={buildWhatsAppUrl(
+                        req.userPhone,
+                        `Hello ${req.userName || "Customer"}, update regarding your ${brandName} Bespoke Request #${req.id}: ${req.status}.${
+                          contactName ? `\n\nRegards, ${contactName}` : ""
+                        }`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1.5 bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#128C7E] text-[11px] font-medium flex items-center gap-1"
+                    >
+                      <span>WhatsApp</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <span className="px-2.5 py-1.5 bg-sand-100 text-stone-400 text-[11px]">
+                      No Phone
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -1077,6 +1098,12 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
   const [logoUrl, setLogoUrl] = useState(
     storeSettings?.logoUrl ?? DEFAULT_STORE_SETTINGS.logoUrl
   );
+  const [whatsappNumber, setWhatsappNumber] = useState(
+    storeSettings?.whatsappNumber || ""
+  );
+  const [contactName, setContactName] = useState(
+    storeSettings?.contactName || ""
+  );
   const [urlInput, setUrlInput] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -1087,6 +1114,8 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
       setBrandName(storeSettings.brandName || DEFAULT_STORE_SETTINGS.brandName);
       setBrandSubtitle(storeSettings.brandSubtitle ?? DEFAULT_STORE_SETTINGS.brandSubtitle);
       setLogoUrl(storeSettings.logoUrl ?? DEFAULT_STORE_SETTINGS.logoUrl);
+      setWhatsappNumber(storeSettings.whatsappNumber || "");
+      setContactName(storeSettings.contactName || "");
     }
   }, [storeSettings]);
 
@@ -1141,13 +1170,22 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
       showToast("Please enter a brand name.", "error");
       return;
     }
+    const rawWa = whatsappNumber.trim();
+    const normalizedWa = normalizeWhatsAppNumber(rawWa);
+    if (rawWa && (normalizedWa.length < 10 || normalizedWa.length > 15)) {
+      showToast("Please enter a valid WhatsApp number (10-digit mobile or country code + digits).", "error");
+      return;
+    }
     const cleanedSubtitle = sanitizeBrandText(brandSubtitle, 120);
+    const cleanedContact = sanitizeText(contactName, 80);
     setIsSaving(true);
     try {
       await onSaveSettings({
         brandName: cleanedName,
         brandSubtitle: cleanedSubtitle,
         logoUrl: logoUrl.trim(),
+        whatsappNumber: normalizedWa,
+        contactName: cleanedContact,
       });
     } finally {
       setIsSaving(false);
@@ -1160,7 +1198,11 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
       setBrandName(DEFAULT_STORE_SETTINGS.brandName);
       setBrandSubtitle(DEFAULT_STORE_SETTINGS.brandSubtitle);
       setLogoUrl(DEFAULT_STORE_SETTINGS.logoUrl);
-      await onSaveSettings({ ...DEFAULT_STORE_SETTINGS });
+      await onSaveSettings({
+        brandName: DEFAULT_STORE_SETTINGS.brandName,
+        brandSubtitle: DEFAULT_STORE_SETTINGS.brandSubtitle,
+        logoUrl: DEFAULT_STORE_SETTINGS.logoUrl,
+      });
     } finally {
       setIsSaving(false);
     }
@@ -1298,6 +1340,63 @@ export function BrandSettingsPanel({ storeSettings, onSaveSettings, showToast })
               Use URL
             </button>
           </div>
+        </div>
+
+        {/* WhatsApp Order Number & Admin Contact Name */}
+        <div className="pt-4 border-t border-sand-200 space-y-4">
+          <div>
+            <h4 className="text-xs uppercase tracking-wider text-noir-900 font-medium flex items-center gap-1.5">
+              <MessageCircle className="w-4 h-4 text-[#25D366]" />
+              <span>WhatsApp Orders &amp; Store Contact Details</span>
+            </h4>
+            <p className="text-[11px] text-stone-500 font-light mt-0.5">
+              Customer jab WhatsApp par order, ring size ya support message bhejega toh isi number aur naam par aayega.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-noir-900 font-medium mb-1.5 flex items-center gap-1.5">
+                <Phone className="w-3.5 h-3.5 text-gold-600" />
+                <span>Store WhatsApp Number</span>
+              </label>
+              <input
+                type="tel"
+                maxLength={20}
+                value={whatsappNumber}
+                onChange={(e) => setWhatsappNumber(e.target.value)}
+                placeholder="e.g. 98XXXXXXXX ya 9198XXXXXXXX"
+                className="w-full bg-sand-50 border border-sand-200 px-3.5 py-2 text-sm text-noir-950 font-light focus:outline-none focus:border-gold-500"
+              />
+              <p className="text-[11px] text-stone-500 font-light mt-1">
+                10-digit Indian number par 91 apne aap lag jayega. Khali rakhne par WhatsApp sirf forward picker kholega.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-noir-900 font-medium mb-1.5 flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-gold-600" />
+                <span>Admin / Contact Person Name</span>
+              </label>
+              <input
+                type="text"
+                maxLength={80}
+                value={contactName}
+                onChange={(e) => setContactName(e.target.value)}
+                placeholder="e.g. Rahul Sharma ya Store Support"
+                className="w-full bg-sand-50 border border-sand-200 px-3.5 py-2 text-sm text-noir-950 font-light focus:outline-none focus:border-gold-500"
+              />
+              <p className="text-[11px] text-stone-500 font-light mt-1">
+                Jo naam yahan likhenge wohi WhatsApp messages me print hoga. Logged-in customer ka real name alag se dikhega.
+              </p>
+            </div>
+          </div>
+
+          {!normalizeWhatsAppNumber(whatsappNumber) && (
+            <div className="bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900">
+              Abhi Store WhatsApp Number set nahi hai. Apna business WhatsApp number save karein taaki customers ke orders seedhe aapke number par aayein.
+            </div>
+          )}
         </div>
 
         {/* Action Buttons */}

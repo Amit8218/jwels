@@ -174,7 +174,30 @@ export const DEFAULT_STORE_SETTINGS = {
   brandName: "GIRL\nwith PEARL",
   brandSubtitle: "",
   logoUrl: "/girl-with-pearl-logo.webp",
+  whatsappNumber: "",
+  contactName: "",
 };
+
+export function normalizeWhatsAppNumber(input) {
+  if (input === undefined || input === null) return "";
+  const digits = String(input).replace(/\D/g, "");
+  if (!digits) return "";
+  // Auto-prefix India country code 91 for standard 10-digit mobile numbers
+  if (digits.length === 10) return `91${digits}`;
+  return digits;
+}
+
+export function buildWhatsAppUrl(whatsappNumberOrSettings, message = "") {
+  const rawNum =
+    typeof whatsappNumberOrSettings === "object" && whatsappNumberOrSettings !== null
+      ? whatsappNumberOrSettings.whatsappNumber
+      : whatsappNumberOrSettings;
+  const digits = normalizeWhatsAppNumber(rawNum);
+  const encoded = encodeURIComponent(message || "");
+  return digits
+    ? `https://wa.me/${digits}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
+}
 
 export function resolveStoreBrand(storeSettings) {
   const rawBrandName = storeSettings?.brandName || DEFAULT_STORE_SETTINGS.brandName;
@@ -183,7 +206,20 @@ export function resolveStoreBrand(storeSettings) {
   const brandName = formatInlineBrandText(rawBrandName, DEFAULT_STORE_SETTINGS.brandName);
   const brandSubtitle = formatInlineBrandText(rawSubtitle);
   const fullBrand = [brandName, brandSubtitle].filter(Boolean).join(" ");
-  return { rawBrandName, rawSubtitle, logoUrl, brandName, brandSubtitle, fullBrand };
+  const whatsappNumber = normalizeWhatsAppNumber(storeSettings?.whatsappNumber || "");
+  const contactName = formatInlineBrandText(storeSettings?.contactName || "");
+  const recipientName = contactName || fullBrand;
+  return {
+    rawBrandName,
+    rawSubtitle,
+    logoUrl,
+    brandName,
+    brandSubtitle,
+    fullBrand,
+    whatsappNumber,
+    contactName,
+    recipientName,
+  };
 }
 
 // Strict raster-only image MIME types (SVG excluded intentionally to prevent Stored XSS)

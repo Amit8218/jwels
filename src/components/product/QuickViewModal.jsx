@@ -2,8 +2,9 @@ import React, { useState, useEffect, useCallback } from "react";
 import { X, Heart, Star, Truck, Sparkles, MessageCircle, Ruler, AlertCircle, Edit3, Layers, ChevronDown, ChevronUp, Trash2, CheckCircle } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
+import { useAuth } from "../../context/AuthContext";
 import { apiGet, apiDelete } from "../../utils/api";
-import { resolveStoreBrand } from "../../utils/security";
+import { resolveStoreBrand, buildWhatsAppUrl } from "../../utils/security";
 
 export default function QuickViewModal() {
   const {
@@ -18,7 +19,8 @@ export default function QuickViewModal() {
   } = useCart();
 
   const { setEditingProduct, isOwnerMode, isAdminLoggedIn, refreshProducts, storeSettings } = useProducts();
-  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
+  const { currentUser } = useAuth();
+  const { brandName, recipientName } = resolveStoreBrand(storeSettings);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedMetal, setSelectedMetal] = useState("");
@@ -94,23 +96,23 @@ export default function QuickViewModal() {
 
   // WhatsApp Order / Request Link generator
   const getWhatsAppLink = () => {
-    const text = encodeURIComponent(
+    const customerLine = currentUser?.name ? `\nCustomer: ${currentUser.name}` : "";
+    const text =
       isSoldOut
-        ? `Hello ${fullBrand}! I'd like to place a Bespoke Made-to-Order Request:\n` +
+        ? `Hello ${recipientName}! I'd like to place a Bespoke Made-to-Order Request:\n` +
           `Product: ${quickViewProduct.name} (Sold Out)\n` +
           (selectedMetal ? `Finish: ${selectedMetal}\n` : "") +
           `Size: ${selectedSize}\n` +
           `Full Retail: ₹${quickViewProduct.price}\n` +
           `50% Advance Booking Deposit: ₹${halfPrice * quantity}\n` +
-          `Quantity: ${quantity}`
-        : `Hello ${fullBrand}! I'd like to order:\n` +
+          `Quantity: ${quantity}${customerLine}`
+        : `Hello ${recipientName}! I'd like to order:\n` +
           `Product: ${quickViewProduct.name}\n` +
           (selectedMetal ? `Finish: ${selectedMetal}\n` : "") +
           `Size: ${selectedSize}\n` +
           `Price: ₹${quickViewProduct.price}\n` +
-          `Quantity: ${quantity}`
-    );
-    return `https://wa.me/919876543210?text=${text}`;
+          `Quantity: ${quantity}${customerLine}`;
+    return buildWhatsAppUrl(storeSettings, text);
   };
 
   return (

@@ -64,6 +64,8 @@ export function ProductProvider({ children }) {
             brandName: parsed.brandName,
             brandSubtitle: parsed.brandSubtitle ?? "",
             logoUrl: parsed.logoUrl ?? DEFAULT_STORE_SETTINGS.logoUrl,
+            whatsappNumber: parsed.whatsappNumber || "",
+            contactName: parsed.contactName || "",
           };
         }
       }

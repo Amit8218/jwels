@@ -4,7 +4,7 @@ import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../context/ProductContext";
 import BrandWordmark from "../common/BrandWordmark";
-import { resolveStoreBrand } from "../../utils/security";
+import { resolveStoreBrand, buildWhatsAppUrl } from "../../utils/security";
 
 export default function Navbar({ onSelectCategory, activeCategory }) {
   const {
@@ -21,7 +21,7 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
   const { currentUser, setIsAuthModalOpen, setIsAccountModalOpen } = useAuth();
   const { setIsStoreManagerOpen, isAdminLoggedIn, storeSettings } = useProducts();
 
-  const { rawBrandName, rawSubtitle: brandSubtitle, logoUrl, brandName, fullBrand } =
+  const { rawBrandName, rawSubtitle: brandSubtitle, logoUrl, brandName, recipientName } =
     resolveStoreBrand(storeSettings);
 
   const [isScrolled, setIsScrolled] = useState(false);
@@ -350,9 +350,11 @@ export default function Navbar({ onSelectCategory, activeCategory }) {
             {/* Bottom: Instagram & WhatsApp Concierge */}
             <div className="pt-6 border-t border-sand-200">
               <a
-                href={`https://wa.me/919876543210?text=${encodeURIComponent(
-                  `Hello ${fullBrand}, I'd like to place an order`
-                )}`}
+                href={buildWhatsAppUrl(
+                  storeSettings,
+                  `Hello ${recipientName}, I'd like to place an order` +
+                    (currentUser?.name ? `\nCustomer: ${currentUser.name}` : "")
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-2 bg-noir-950 text-sand-50 py-3 text-xs uppercase tracking-widest rounded-none hover:bg-gold-600 transition-colors"

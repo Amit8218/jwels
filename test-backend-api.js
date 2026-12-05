@@ -690,6 +690,22 @@ try {
     });
     assert.equal(clearedLogo.status, 200);
     assert.equal(clearedLogo.json.settings.logoUrl, "");
+
+    const badWa = await apiCall("/api/admin/settings", {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: { whatsappNumber: "12345" },
+    });
+    assert.equal(badWa.status, 400);
+
+    const savedWa = await apiCall("/api/admin/settings", {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: { whatsappNumber: "9876500001", contactName: "Store Owner Desk" },
+    });
+    assert.equal(savedWa.status, 200);
+    assert.equal(savedWa.json.settings.whatsappNumber, "919876500001");
+    assert.equal(savedWa.json.settings.contactName, "Store Owner Desk");
   });
 } finally {
   server.close();

@@ -335,9 +335,9 @@ export default function StoreManagerModal() {
   const handleSaveBrandSettings = async (updates) => {
     const res = await updateStoreSettings(updates);
     if (res?.success) {
-      showToast("Store brand name & logo updated live!");
+      showToast("Store brand, logo & WhatsApp settings updated live!");
     } else {
-      showToast(res?.error || "Failed to update brand settings.", "error");
+      showToast(res?.error || "Failed to update store settings.", "error");
     }
   };
 
@@ -601,7 +601,7 @@ export default function StoreManagerModal() {
             }`}
           >
             <Palette className={`w-3.5 h-3.5 ${activeView === "branding" ? "text-gold-400" : "text-gold-600"}`} />
-            <span>Brand &amp; Logo</span>
+            <span>Brand &amp; WhatsApp</span>
           </button>
 
           <button
@@ -1113,6 +1113,7 @@ export default function StoreManagerModal() {
           onUpdateRequestStatus={handleUpdateRequestStatus}
           showToast={showToast}
           brandName={resolveStoreBrand(storeSettings).fullBrand}
+          contactName={resolveStoreBrand(storeSettings).contactName}
         />
       </div>
     )}

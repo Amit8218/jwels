@@ -23,11 +23,11 @@ import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { useProducts } from "../../context/ProductContext";
 import { apiGet, apiPost } from "../../utils/api";
-import { resolveStoreBrand } from "../../utils/security";
+import { resolveStoreBrand, buildWhatsAppUrl } from "../../utils/security";
 
 export default function AccountModal() {
   const { storeSettings } = useProducts();
-  const { brandName, brandSubtitle, fullBrand } = resolveStoreBrand(storeSettings);
+  const { brandName, recipientName } = resolveStoreBrand(storeSettings);
   const {
     currentUser,
     isAccountModalOpen,
@@ -377,7 +377,10 @@ export default function AccountModal() {
                           </strong>
                         </span>
                         <a
-                          href="https://wa.me/919876543210?text=Tracking%20Update%20Request"
+                          href={buildWhatsAppUrl(
+                            storeSettings,
+                            `Hello ${recipientName}! Requesting tracking update for Order #${selectedOrder.id} (Customer: ${selectedOrder.customerName || currentUser.name}).`
+                          )}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-gold-600 hover:underline flex items-center gap-1 text-[11px]"
@@ -776,9 +779,10 @@ export default function AccountModal() {
                           </strong>
                         </span>
                         <a
-                          href={`https://wa.me/919876543210?text=${encodeURIComponent(
-                            `Hello ${fullBrand}! Inquiring about status for Bespoke Request #${req.id} (Registered to ${req.userEmail || currentUser.email}).`
-                          )}`}
+                          href={buildWhatsAppUrl(
+                            storeSettings,
+                            `Hello ${recipientName}! Inquiring about status for Bespoke Request #${req.id} (Customer: ${req.userName || currentUser.name}, ${req.userEmail || currentUser.email}).`
+                          )}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-gold-700 hover:text-gold-800 underline flex items-center gap-1 font-medium text-[11px]"
